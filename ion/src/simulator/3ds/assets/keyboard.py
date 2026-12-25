@@ -23,20 +23,20 @@ FONT_DIR = os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu")
 
 SMALL_FONT = "DejaVuSansCondensed-Bold.ttf"
 
-BACKGROUND = (38, 40, 46)
-SHIFT = (200, 0, 20)
-ALPHA = (0, 70, 190)
-BLACK = (0, 0, 0)
+BACKGROUND = (0, 0, 0)
+SHIFT = (255, 125, 125)
+ALPHA = (205, 205, 205)
 WHITE = (255, 255, 255)
 
-# Kind of key: (background, text)
-NUMBER = (WHITE, BLACK)
-FUNCTION = ((214, 219, 228), BLACK)
-OPERATOR = ((255, 219, 140), BLACK)
-NAVIGATION = ((70, 76, 90), WHITE)
-SHIFT_KEY = (SHIFT, WHITE)
-ALPHA_KEY = (ALPHA, WHITE)
-POWER_KEY = (BLACK, (255, 90, 90))
+# Kind of key: (background, text). The backgrounds are shades of gray, dark
+# enough for the light gray alpha labels.
+NUMBER = ((44, 44, 44), WHITE)
+FUNCTION = ((64, 64, 64), WHITE)
+OPERATOR = ((84, 84, 84), WHITE)
+NAVIGATION = ((112, 112, 112), WHITE)
+SHIFT_KEY = ((64, 64, 64), SHIFT)
+ALPHA_KEY = ((64, 64, 64), ALPHA)
+POWER_KEY = ((28, 28, 28), (255, 90, 90))
 
 # Ion key, kind, label, shift label, alpha label, width in cells.
 # A label starting with "@" is an icon.
