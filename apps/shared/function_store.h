@@ -22,8 +22,9 @@ public:
   ExpiringPointer<Function> modelForRecord(Ion::Storage::Record record) const { return ExpiringPointer<Function>(static_cast<Function *>(privateModelForRecord(record))); }
 protected:
   static bool isFunctionActive(ExpressionModelHandle * model, void * context) {
-    // An active function must be defined
-    return isModelDefined(model, context) && static_cast<Function *>(model)->isActive();
+    /* An active function must be defined. Surfaces are left out: they are not
+     * curves, and they have their own view. */
+    return isModelDefined(model, context) && static_cast<Function *>(model)->isActive() && !static_cast<Function *>(model)->isSurface();
   }
 };
 

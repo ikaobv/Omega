@@ -1,6 +1,7 @@
 #include <ion/keyboard.h>
 #include "platform.h"
 #include "main.h"
+#include "stereo.h"
 
 #include <3ds.h>
 #include <stdio.h>
@@ -18,6 +19,8 @@ namespace Ion {
 namespace Keyboard {
 
 bool m_heldLastFrame = false;
+static bool sPreviousScanSentAnalogInput = false;
+static u32 sDeferredKeys = 0;
 
 State scan() {
   Simulator::Main::refresh();
@@ -28,6 +31,20 @@ State scan() {
   
   State state;
 
+  /* Keys are only reported for a single scan, and getEvent ignores the keys that
+   * are down during its first scan. Since an analog input makes getEvent return,
+   * the next scan is always a first one: keep its keys for the following scan,
+   * and hold the analog input until they have been reported. */
+  if (sPreviousScanSentAnalogInput) {
+    sPreviousScanSentAnalogInput = false;
+    sDeferredKeys |= hidKeysDown();
+    bool newTouch = (touch.px != 0 || touch.py != 0) && !m_heldLastFrame;
+    if (sDeferredKeys == 0 && !newTouch) {
+      Simulator::Stereo::scan();
+      sPreviousScanSentAnalogInput = Simulator::Stereo::hasPendingInput();
+    }
+    return state;
+  }
 
   if (touch.px == 0 && touch.py == 0) {
     if (m_heldLastFrame) {
@@ -102,7 +119,8 @@ State scan() {
     }
   }
 
-  u32 kDown = hidKeysDown();
+  u32 kDown = hidKeysDown() | sDeferredKeys;
+  sDeferredKeys = 0;
 
   if (kDown & KEY_DUP) {
     state.setKey(Key::Up);
@@ -134,7 +152,18 @@ State scan() {
   if (kDown & KEY_SELECT) {
     state.setKey(Key::OnOff);
   }
-  
+  if (kDown & KEY_L) {
+    state.setKey(Key::Minus);
+  }
+  if (kDown & KEY_R) {
+    state.setKey(Key::Plus);
+  }
+
+  if (static_cast<uint64_t>(state) == 0) {
+    Simulator::Stereo::scan();
+    sPreviousScanSentAnalogInput = Simulator::Stereo::hasPendingInput();
+  }
+
   return state;
 }
 

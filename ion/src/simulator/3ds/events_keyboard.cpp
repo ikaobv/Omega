@@ -1,5 +1,6 @@
 #include "main.h"
 #include "platform.h"
+#include "stereo.h"
 #include "driver/common.h"
 
 #include <assert.h>
@@ -29,6 +30,8 @@ Event getPlatformEvent() {
 
   if (!aptMainLoop()) {
     result = Termination;
+  } else if (Simulator::Stereo::popPendingInput()) {
+    result = AnalogInput;
   }
   
   return result;

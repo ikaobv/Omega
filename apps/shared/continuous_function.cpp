@@ -1,7 +1,9 @@
 #include "continuous_function.h"
 #include "poincare_helpers.h"
 #include <apps/constant.h>
+#include <poincare/context_with_parent.h>
 #include <poincare/derivative.h>
+#include <poincare/float.h>
 #include <poincare/integral.h>
 #include <poincare/matrix.h>
 #include <poincare/multiplication.h>
@@ -19,6 +21,25 @@
 using namespace Poincare;
 
 namespace Shared {
+
+/* The expression of a surface contains UCodePointUnknown in place of x, but
+ * keeps y as a regular symbol. SurfaceContext prevents it from being replaced
+ * with the variable y that the user may have stored. As long as y has no value,
+ * it is left as is when reducing. */
+
+class SurfaceContext : public ContextWithParent {
+public:
+  SurfaceContext(Context * parentContext) : ContextWithParent(parentContext) {}
+  void setY(float y) { m_y = Float<float>::Builder(y); }
+  const Expression expressionForSymbolAbstract(const SymbolAbstract & symbol, bool clone, float unknownSymbolValue = NAN) override {
+    if (symbol.type() == ExpressionNode::Type::Symbol && strcmp(symbol.name(), "y") == 0) {
+      return clone && !m_y.isUninitialized() ? m_y.clone() : m_y;
+    }
+    return ContextWithParent::expressionForSymbolAbstract(symbol, clone, unknownSymbolValue);
+  }
+private:
+  Expression m_y;
+};
 
 void ContinuousFunction::DefaultName(char buffer[], size_t bufferSize) {
   constexpr int k_maxNumberOfDefaultLetterNames = 4;
@@ -86,6 +107,10 @@ int ContinuousFunction::derivativeNameWithArgument(char * buffer, size_t bufferS
 }
 
 Poincare::Expression ContinuousFunction::expressionReduced(Poincare::Context * context) const {
+  if (isSurface()) {
+    SurfaceContext surfaceContext(context);
+    return ExpressionModelHandle::expressionReduced(&surfaceContext);
+  }
   Poincare::Expression result = ExpressionModelHandle::expressionReduced(context);
   if (plotType() == PlotType::Parametric && (
       result.type() != Poincare::ExpressionNode::Type::Matrix ||
@@ -104,6 +129,7 @@ I18n::Message ContinuousFunction::parameterMessageName() const {
 CodePoint ContinuousFunction::symbol() const {
   switch (plotType()) {
   case PlotType::Cartesian:
+  case PlotType::Surface:
     return 'x';
   case PlotType::Polar:
     return UCodePointGreekSmallLetterTheta;
@@ -131,8 +157,9 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
   m_model.tidy();
 
   // Recompute the definition domain
-  double tMin = newPlotType == PlotType::Cartesian ? -INFINITY : 0.0;
-  double tMax = newPlotType == PlotType::Cartesian ? INFINITY : 2.0*Trigonometry::PiInAngleUnit(angleUnit);
+  bool infiniteDomain = newPlotType == PlotType::Cartesian || newPlotType == PlotType::Surface;
+  double tMin = infiniteDomain ? -INFINITY : 0.0;
+  double tMax = infiniteDomain ? INFINITY : 2.0*Trigonometry::PiInAngleUnit(angleUnit);
   setTMin(tMin);
   setTMax(tMax);
 
@@ -142,6 +169,10 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
   constexpr int previousTextContentMaxSize = Constant::MaxSerializedExpressionSize;
   char previousTextContent[previousTextContentMaxSize];
   m_model.text(this, previousTextContent, previousTextContentMaxSize, symbol());
+  if (newPlotType == PlotType::Surface && previousTextContent[0] == 0) {
+    // Set an example
+    strlcpy(previousTextContent, "sin(x)×cos(y)", previousTextContentMaxSize);
+  }
   setContent(previousTextContent, context);
 
   // Handle parametric function switch
@@ -174,7 +205,7 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
 }
 
 I18n::Message ContinuousFunction::ParameterMessageForPlotType(PlotType plotType) {
-  if (plotType == PlotType::Cartesian) {
+  if (plotType == PlotType::Cartesian || plotType == PlotType::Surface) {
     return I18n::Message::X;
   }
   if (plotType == PlotType::Polar) {
@@ -357,6 +388,22 @@ Coordinate2D<T> ContinuousFunction::templatedApproximateAtParameter(T t, Poincar
   return Coordinate2D<T>(
       PoincareHelpers::ApproximateWithValueForSymbol(e.childAtIndex(0), unknown, t, context),
       PoincareHelpers::ApproximateWithValueForSymbol(e.childAtIndex(1), unknown, t, context));
+}
+
+void ContinuousFunction::evaluateSurfaceRow(float xStart, float xStep, float y, float * values, int numberOfValues, Poincare::Context * context) const {
+  assert(isSurface());
+  constexpr int bufferSize = CodePoint::MaxCodePointCharLength + 1;
+  char unknown[bufferSize];
+  Poincare::SerializationHelper::CodePoint(unknown, bufferSize, UCodePointUnknown);
+  Expression e = expressionReduced(context);
+  SurfaceContext surfaceContext(context);
+  surfaceContext.setY(y);
+  Preferences * preferences = Preferences::sharedPreferences();
+  Preferences::ComplexFormat complexFormat = Expression::UpdatedComplexFormatWithExpressionInput(preferences->complexFormat(), e, &surfaceContext);
+  for (int i = 0; i < numberOfValues; i++) {
+    float x = xStart + i * xStep;
+    values[i] = x < tMin() || x > tMax() ? NAN : e.approximateWithValueForSymbol<float>(unknown, x, &surfaceContext, complexFormat, preferences->angleUnit());
+  }
 }
 
 Coordinate2D<double> ContinuousFunction::nextMinimumFrom(double start, double step, double max, Context * context) const {

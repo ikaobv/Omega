@@ -33,11 +33,13 @@ public:
   CodePoint symbol() const override;
   Poincare::Expression expressionReduced(Poincare::Context * context) const override;
 
+  // The types that are plotted as curves, thus without Surface
   static constexpr int k_numberOfPlotTypes = 3;
   enum class PlotType : uint8_t {
     Cartesian = 0,
     Polar = 1,
-    Parametric = 2
+    Parametric = 2,
+    Surface = 3 // z = f(x,y)
   };
   PlotType plotType() const;
   void setPlotType(PlotType plotType, Poincare::Preferences::AngleUnit angleUnit, Poincare::Context * context);
@@ -53,6 +55,11 @@ public:
   Poincare::Coordinate2D<double> evaluateXYAtParameter(double t, Poincare::Context * context) const override {
     return privateEvaluateXYAtParameter<double>(t, context);
   }
+
+  /* Evaluate a surface at y and x = xStart, xStart + xStep, etc. The domain of
+   * the function restricts x. */
+  bool isSurface() const override { return plotType() == PlotType::Surface; }
+  void evaluateSurfaceRow(float xStart, float xStep, float y, float * values, int numberOfValues, Poincare::Context * context) const;
 
   // Derivative
   bool displayDerivative() const;

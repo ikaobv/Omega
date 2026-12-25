@@ -6,6 +6,7 @@
 #include <poincare/zoom.h>
 #include <ion/display.h>
 #include <ion/unicode/utf8_decoder.h>
+#include <ion/unicode/utf8_helper.h>
 #include <algorithm>
 #include <assert.h>
 #include <cmath>
@@ -38,6 +39,13 @@ Function::NameNotCompliantError Function::BaseNameCompliant(const char * baseNam
     return NameNotCompliantError::ReservedName;
   }
   return NameNotCompliantError::None;
+}
+
+int Function::ArgumentByteLength(const char * nameWithArgument) {
+  if (UTF8Helper::HasCodePoint(nameWithArgument, ',')) {
+    return k_parenthesedXYArgumentByteLength;
+  }
+  return UTF8Helper::HasCodePoint(nameWithArgument, UCodePointGreekSmallLetterTheta) ? k_parenthesedThetaArgumentByteLength : k_parenthesedXNTArgumentByteLength;
 }
 
 bool Function::isActive() const {
@@ -73,7 +81,7 @@ int Function::nameWithArgument(char * buffer, size_t bufferSize) {
   assert(UTF8Decoder::CharSizeOfCodePoint(symbol()) <= 2);
   result += UTF8Decoder::CodePointToChars(symbol(), buffer+result, bufferSize-result);
   assert(result <= bufferSize);
-  result += strlcpy(buffer+result, ")", bufferSize-result);
+  result += strlcpy(buffer+result, isSurface() ? ",y)" : ")", bufferSize-result);
   return result;
 }
 

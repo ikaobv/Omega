@@ -40,6 +40,10 @@ void App::Snapshot::reset() {
   for (int i = 0; i < Shared::ContinuousFunction::k_numberOfPlotTypes; i++) {
     m_interval[i].reset();
   }
+#if GRAPH_SURFACES
+  m_surfaceWindow = SurfaceWindow();
+  m_surfaceCamera = SurfaceCamera();
+#endif
 }
 
 App::Descriptor * App::Snapshot::descriptor() {
@@ -66,10 +70,25 @@ App::App(Snapshot * snapshot) :
   m_valuesAlternateEmptyViewController(&m_valuesHeader, &m_valuesController, &m_valuesController),
   m_valuesHeader(&m_valuesStackViewController, &m_valuesAlternateEmptyViewController, &m_valuesController),
   m_valuesStackViewController(&m_tabViewController, &m_valuesHeader),
+#if GRAPH_SURFACES
+  m_surfaceController(&m_surfaceAlternateEmptyViewController, snapshot->surfaceWindow(), snapshot->surfaceCamera()),
+  m_surfaceAlternateEmptyViewController(&m_tabViewController, &m_surfaceController, &m_surfaceController),
+  m_tabViewController(&m_inputViewController, snapshot, &m_listStackViewController, &m_graphStackViewController, &m_valuesStackViewController, &m_surfaceAlternateEmptyViewController),
+#else
   m_tabViewController(&m_inputViewController, snapshot, &m_listStackViewController, &m_graphStackViewController, &m_valuesStackViewController),
+#endif
   m_inputViewController(&m_modalViewController, &m_tabViewController, this, this, this)
 {
 }
+
+#if GRAPH_SURFACES
+bool App::processEvent(Ion::Events::Event event) {
+  if (event == Ion::Events::AnalogInput) {
+    return m_surfaceController.handleAnalogInput();
+  }
+  return FunctionApp::processEvent(event);
+}
+#endif
 
 CodePoint App::XNT() {
   if (m_inputViewController.isEditing()) {

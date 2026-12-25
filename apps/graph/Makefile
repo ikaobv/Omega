@@ -34,6 +34,20 @@ app_graph_src = $(addprefix apps/graph/,\
   values/values_controller.cpp \
 )
 
+# See apps/graph/list/type_helper.h
+ifeq ($(PLATFORM),simulator)
+SFLAGS += -DGRAPH_SURFACES=1
+app_graph_test_src += $(addprefix apps/graph/surface/,\
+  surface_mesh.cpp \
+  surface_renderer.cpp \
+)
+app_graph_src += $(addprefix apps/graph/surface/,\
+  surface_controller.cpp \
+  surface_view.cpp \
+)
+tests_src += apps/graph/test/surface.cpp
+endif
+
 app_graph_src += $(app_graph_test_src)
 apps_src += $(app_graph_src)
 

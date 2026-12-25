@@ -49,7 +49,7 @@ bool ListController::textFieldDidFinishEditing(TextField * textField, const char
   assert(textField != nullptr);
   // Compute the new name
   size_t textLength = strlen(text);
-  size_t argumentLength = UTF8Helper::HasCodePoint(text, UCodePointGreekSmallLetterTheta) ? Function::k_parenthesedThetaArgumentByteLength : Function::k_parenthesedXNTArgumentByteLength;
+  size_t argumentLength = Function::ArgumentByteLength(text);
   constexpr int maxBaseNameSize = Function::k_maxNameWithArgumentSize;
   char baseName[maxBaseNameSize];
   if (textLength <= argumentLength) {
@@ -186,6 +186,9 @@ void ListController::setFunctionNameInTextField(ExpiringPointer<ContinuousFuncti
   assert(textField != nullptr);
   char bufferName[BufferTextView::k_maxNumberOfChar];
   function->nameWithArgument(bufferName, BufferTextView::k_maxNumberOfChar);
+  /* Cells are reused: the extension must never be longer than the text, and its
+   * length depends on the type of the function. */
+  static_cast<TextFieldWithMaxLengthAndExtension *>(textField)->setExtensionLength(Function::ArgumentByteLength(bufferName));
   textField->setText(bufferName);
 }
 

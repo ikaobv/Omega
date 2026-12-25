@@ -7,6 +7,7 @@
 #include <escher/message_table_cell_with_expression.h>
 #include <escher/stack_view_controller.h>
 #include <ion/storage.h>
+#include "type_helper.h"
 
 namespace Graph {
 
@@ -33,7 +34,7 @@ public:
 
   void setRecord(Ion::Storage::Record record) { m_record = record; }
 private:
-  constexpr static int k_numberOfTypes = 3;
+  constexpr static int k_numberOfTypes = PlotTypeHelper::NumberOfTypes;
   StackViewController * stackController() const;
   SelectableTableView m_selectableTableView;
   MessageTableCellWithExpression m_cells[k_numberOfTypes];

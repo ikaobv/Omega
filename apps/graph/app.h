@@ -5,6 +5,7 @@
 #include "continuous_function_store.h"
 #include "graph/graph_controller.h"
 #include "list/list_controller.h"
+#include "surface/surface_controller.h"
 #include "values/values_controller.h"
 #include "../shared/function_app.h"
 #include "../shared/interval.h"
@@ -31,11 +32,19 @@ public:
     Shared::Interval * intervalForType(Shared::ContinuousFunction::PlotType plotType) {
       return m_interval + static_cast<size_t>(plotType);
     }
+#if GRAPH_SURFACES
+    SurfaceWindow * surfaceWindow() { return &m_surfaceWindow; }
+    SurfaceCamera * surfaceCamera() { return &m_surfaceCamera; }
+#endif
   private:
     void tidy() override;
     ContinuousFunctionStore m_functionStore;
     Shared::InteractiveCurveViewRange m_graphRange;
     Shared::Interval m_interval[Shared::ContinuousFunction::k_numberOfPlotTypes];
+#if GRAPH_SURFACES
+    SurfaceWindow m_surfaceWindow;
+    SurfaceCamera m_surfaceCamera;
+#endif
   };
   static App * app() {
     return static_cast<App *>(Container::activeApp());
@@ -57,6 +66,9 @@ public:
   InputViewController * inputViewController() override {
     return &m_inputViewController;
   }
+#if GRAPH_SURFACES
+  bool processEvent(Ion::Events::Event event) override;
+#endif
 private:
   App(Snapshot * snapshot);
   ListController m_listController;
@@ -71,6 +83,10 @@ private:
   AlternateEmptyViewController m_valuesAlternateEmptyViewController;
   ButtonRowController m_valuesHeader;
   StackViewController m_valuesStackViewController;
+#if GRAPH_SURFACES
+  SurfaceController m_surfaceController;
+  AlternateEmptyViewController m_surfaceAlternateEmptyViewController;
+#endif
   TabViewController m_tabViewController;
   InputViewController m_inputViewController;
 };
