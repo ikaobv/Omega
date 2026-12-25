@@ -25,11 +25,11 @@ void quit() {
 }
 
 static constexpr int k_topScreenHeight = 240;
-static constexpr int k_topScreenMargin = (400 - Ion::Display::Width) / 2;
+static_assert(Ion::Display::Width == 400, "The whole width of the top screen should be used, see ION_DISPLAY_WIDTH");
 
 // The top screen is stored column by column, from bottom to top, in BGR.
 static inline u8 * topScreenPixel(u8 * framebuffer, int x, int y) {
-  return framebuffer + 3 * ((k_topScreenHeight - 1 - y) + (x + k_topScreenMargin) * k_topScreenHeight);
+  return framebuffer + 3 * ((k_topScreenHeight - 1 - y) + x * k_topScreenHeight);
 }
 
 static inline void writePixel(u8 * destination, KDColor color) {
