@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../apps_container.h"
 #include "graph_icon.h"
+#include "list/equation_library.h"
 #include <apps/i18n.h>
 
 using namespace Poincare;
@@ -93,9 +94,25 @@ Toolbox * App::toolboxForInputEventHandler(InputEventHandler * textInput) {
   MathToolbox * toolbox = static_cast<MathToolbox *>(FunctionApp::toolboxForInputEventHandler(textInput));
   if (m_inputViewController.isDisplayingModal()) {
     // A function is being edited
-    toolbox->setEquationReceiver(&m_inputViewController);
+    toolbox->setLibraryDelegate(this);
   }
   return toolbox;
+}
+
+bool App::didSelectInLibrary(const ToolboxMessageTree * section, const char * text) {
+  ContinuousFunction::PlotType plotType;
+  if (section == &EquationLibrary) {
+    // The type depends on the equation, which can still be modified
+    m_listController.resetPlotTypeToSet();
+  } else if (LibrarySectionHasPlotType(section, &plotType)) {
+    m_listController.setPlotTypeToSet(plotType);
+  } else {
+    return false;
+  }
+  /* Replace what is being edited: a whole function makes little sense inside
+   * another expression, and an equation makes none. */
+  m_inputViewController.setTextBody(text);
+  return true;
 }
 
 bool App::isAcceptableExpression(const Expression expression) {
@@ -110,6 +127,12 @@ bool App::isAcceptableExpression(const Expression expression) {
 
 CodePoint App::XNT() {
   if (m_inputViewController.isEditing()) {
+#if GRAPH_SURFACES
+    ContinuousFunction::PlotType plotType;
+    if (m_listController.hasPlotTypeToSet(&plotType)) {
+      return ContinuousFunction::SymbolForPlotType(plotType);
+    }
+#endif
     int selectedFunctionIndex = m_listController.selectedRow();
     Ion::Storage::Record record = functionStore()->recordAtIndex(selectedFunctionIndex);
     return functionStore()->modelForRecord(record)->symbol();

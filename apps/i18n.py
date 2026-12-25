@@ -30,7 +30,9 @@ def has_glyph(glyph):
     return glyph in codepoints
 
 def source_definition(i18n_string):
-    s = unicodedata.normalize("NFKD", i18n_string)
+    # The exponential constant would be decomposed into a plain letter "e", which
+    # is a variable in expressions
+    s = u"\u212f".join(unicodedata.normalize("NFKD", part) for part in i18n_string.split(u"\u212f"))
     result = u"\""
     i = 0
     length = len(s)

@@ -42,6 +42,7 @@ public:
     Surface = 3, // z = f(x,y)
     EquationSurface = 4 // Equation in x, y and z, such as x^2+y^2+z^2=9
   };
+  static CodePoint SymbolForPlotType(PlotType plotType);
   PlotType plotType() const;
   void setPlotType(PlotType plotType, Poincare::Preferences::AngleUnit angleUnit, Poincare::Context * context);
   static I18n::Message ParameterMessageForPlotType(PlotType plotType);

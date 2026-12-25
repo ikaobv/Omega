@@ -26,7 +26,9 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
   , m_surfacesButton(this, I18n::Message::SurfacesButton, Invocation([](void * context, void * sender) {
       static_cast<ListController *>(context)->openSurfaces();
       return true;
-    }, this), KDFont::SmallFont, Palette::ButtonText)
+    }, this), KDFont::SmallFont, Palette::ButtonText),
+  m_plotTypeToSet(ContinuousFunction::PlotType::Cartesian),
+  m_hasPlotTypeToSet(false)
 #endif
 {
 #if GRAPH_SURFACES
@@ -69,6 +71,12 @@ bool ListController::handleEvent(Ion::Events::Event event) {
   return Shared::FunctionListController::handleEvent(event);
 }
 
+void ListController::didEnterResponderChain(Responder * previousFirstResponder) {
+  // The edition is over, or has been aborted
+  resetPlotTypeToSet();
+  Shared::FunctionListController::didEnterResponderChain(previousFirstResponder);
+}
+
 bool ListController::editSelectedRecordWithText(const char * text) {
   /* Equations can only be drawn as surfaces: do not require the user to choose
    * the right type first. Those that give z are better drawn as functions of x
@@ -77,8 +85,8 @@ bool ListController::editSelectedRecordWithText(const char * text) {
   char functionText[functionTextSize]; // Has to be in the same scope as text
   App * app = App::app();
   Poincare::Expression e = Poincare::Expression::Parse(text, app->localContext());
+  Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
   if (!e.isUninitialized() && e.type() == Poincare::ExpressionNode::Type::Equal) {
-    Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
     ExpiringPointer<ContinuousFunction> function = modelStore()->modelForRecord(record);
     bool isFunctionOfXY = SurfaceFunction::EquationGivesZ(e);
     function->setPlotType(isFunctionOfXY ? ContinuousFunction::PlotType::Surface : ContinuousFunction::PlotType::EquationSurface, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
@@ -86,6 +94,8 @@ bool ListController::editSelectedRecordWithText(const char * text) {
       PoincareHelpers::Serialize(e.childAtIndex(1), functionText, functionTextSize);
       text = functionText;
     }
+  } else if (m_hasPlotTypeToSet) {
+    modelStore()->modelForRecord(record)->setPlotType(m_plotTypeToSet, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
   }
   bool result = Shared::FunctionListController::editSelectedRecordWithText(text);
   computeTitlesColumnWidth();
