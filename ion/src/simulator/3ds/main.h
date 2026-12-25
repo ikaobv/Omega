@@ -12,6 +12,10 @@ void setNeedsRefresh();
 void refresh();
 void relayout();
 
+// Once requested, every run loop gets a Termination event
+void requestExit();
+bool isExitRequested();
+
 }
 }
 }
