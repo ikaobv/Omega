@@ -28,7 +28,7 @@ public:
   void willDisplayCellForIndex(HighlightCell * cell, int index) override;
 private:
   SelectableTableView m_selectableTableView;
-  MessageTableCell m_cells[MatrixStore::k_numberOfOperations];
+  MessageTableCellWithMessage m_cells[MatrixStore::k_numberOfOperations];
   MatrixStore * m_store;
 };
 

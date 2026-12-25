@@ -28,10 +28,12 @@ public:
   int reusableCellCount() const override { return k_maxNumberOfCells; }
   void willDisplayCellForIndex(HighlightCell * cell, int index) override;
 private:
-  static constexpr int k_maxNumberOfCells = 3;
-  // A square matrix only has one
-  int numberOfDimensions() const { return m_store->isSquare() ? 1 : 2; }
-  int dimension(int index) const { return index == 0 ? m_store->numberOfRows() : m_store->numberOfColumns(); }
+  static constexpr int k_maxNumberOfCells = 4;
+  bool isProduct() const { return m_store->operation() == MatrixStore::Operation::Product; }
+  // A square matrix only has one, and the matrices of a product share one
+  int numberOfDimensions() const { return m_store->isSquare() ? 1 : isProduct() ? 3 : 2; }
+  int dimension(int index) const { return index == 0 ? m_store->numberOfRows() : index == 1 ? m_store->numberOfColumns() : m_store->secondNumberOfColumns(); }
+  bool setDimension(int index, int n) { return index == 0 ? m_store->setNumberOfRows(n) : index == 1 ? m_store->setNumberOfColumns(n) : m_store->setSecondNumberOfColumns(n); }
   SelectableTableView m_selectableTableView;
   MessageTableCellWithBuffer m_cells[k_maxNumberOfCells];
   MatrixStore * m_store;

@@ -10,7 +10,7 @@ namespace Matrices {
  * text and possibly a matrix. */
 
 struct SolutionItem {
-  static constexpr int k_textSize = 384;
+  static constexpr int k_textSize = 576;
   static constexpr int k_noteSize = 64;
   char text[k_textSize];
   char note[k_noteSize]; // Why this step is done

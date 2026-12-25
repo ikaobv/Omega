@@ -53,6 +53,28 @@ int Solution::BestPivot(const ValueMatrix & matrix, int firstRow, int column) {
   return best;
 }
 
+void Solution::computeSum() {
+  for (int i = 0; i < m_initialMatrix.numberOfRows(); i++) {
+    for (int j = 0; j < m_initialMatrix.numberOfColumns(); j++) {
+      m_finalMatrix.setValue(i, j, m_initialMatrix.value(i, j) + m_secondMatrix.value(i, j));
+    }
+  }
+}
+
+void Solution::computeProduct() {
+  assert(m_initialMatrix.numberOfColumns() == m_secondMatrix.numberOfRows());
+  m_finalMatrix = ValueMatrix(m_initialMatrix.numberOfRows(), m_secondMatrix.numberOfColumns());
+  for (int i = 0; i < m_finalMatrix.numberOfRows(); i++) {
+    for (int j = 0; j < m_finalMatrix.numberOfColumns(); j++) {
+      Value sum(0);
+      for (int k = 0; k < m_secondMatrix.numberOfRows(); k++) {
+        sum = sum + m_initialMatrix.value(i, k) * m_secondMatrix.value(k, j);
+      }
+      m_finalMatrix.setValue(i, j, sum);
+    }
+  }
+}
+
 void Solution::compute(const MatrixStore * store) {
   using Operation = MatrixStore::Operation;
   m_operation = store->operation();
@@ -65,6 +87,16 @@ void Solution::compute(const MatrixStore * store) {
   m_status = Status::Success;
   for (int8_t & row : m_pivotRows) {
     row = -1;
+  }
+
+  if (store->hasTwoMatrices()) {
+    m_secondMatrix = store->secondMatrix();
+    if (m_operation == Operation::Sum) {
+      computeSum();
+    } else {
+      computeProduct();
+    }
+    return;
   }
 
   int rows = store->numberOfRows();

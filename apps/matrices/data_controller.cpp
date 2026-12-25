@@ -26,6 +26,12 @@ DataController::DataController(Responder * parentResponder, InputEventHandlerDel
     controller->stackController()->push(&controller->m_sizeController);
     return true;
   }, this), KDFont::SmallFont),
+  m_matrixButton(this, I18n::Message::MatrixEditB, Invocation([](void * context, void * sender) {
+    DataController * controller = static_cast<DataController *>(context);
+    controller->header()->setSelectedButton(-1);
+    controller->editSecondMatrix(!controller->m_store->isEditingSecondMatrix());
+    return true;
+  }, this), KDFont::SmallFont),
   m_solveButton(this, I18n::Message::MatrixCompute, Invocation([](void * context, void * sender) {
     static_cast<TabViewController *>(static_cast<DataController *>(context)->tabController())->setActiveTab(1);
     return true;
@@ -41,14 +47,31 @@ DataController::DataController(Responder * parentResponder, InputEventHandlerDel
 }
 
 Button * DataController::buttonAtIndex(int index, ButtonRowController::Position position) const {
-  assert(position == ButtonRowController::Position::Top && index >= 0 && index < k_numberOfButtons);
-  const Button * buttons[] = {&m_operationButton, &m_sizeButton, &m_solveButton};
-  return const_cast<Button *>(buttons[index]);
+  assert(position == ButtonRowController::Position::Top && index >= 0 && index < numberOfButtons(position));
+  const Button * buttons[] = {&m_operationButton, &m_sizeButton, &m_matrixButton, &m_solveButton};
+  bool skipMatrixButton = !m_store->hasTwoMatrices() && index == 2;
+  return const_cast<Button *>(buttons[index + skipMatrixButton]);
+}
+
+void DataController::reloadHeader() {
+  m_matrixButton.setMessage(m_store->isEditingSecondMatrix() ? I18n::Message::MatrixEditA : I18n::Message::MatrixEditB);
+  // This also lays out the other buttons
+  header()->setMessageOfButtonAtIndex(OperationController::OperationName(m_store->operation()), 0);
+}
+
+void DataController::editSecondMatrix(bool second) {
+  selectableTableView()->deselectTable();
+  m_store->editSecondMatrix(second);
+  reloadHeader();
+  selectableTableView()->setContentOffset(KDPointZero, true);
+  selectCellAtLocation(0, 1);
+  // This also makes the cell the first responder
+  selectableTableView()->reloadData();
 }
 
 void DataController::viewWillAppear() {
   // The operation may have changed
-  header()->setMessageOfButtonAtIndex(OperationController::OperationName(m_store->operation()), 0);
+  reloadHeader();
   // Come back to the button that displayed the previous view
   int button = header()->selectedButton();
   EditableCellTableViewController::viewWillAppear();
@@ -119,10 +142,12 @@ bool DataController::textFieldDidFinishEditing(TextField * textField, const char
       selectableTableView()->selectCellAtLocation(column + 1, row);
     } else if (row + 1 < numberOfRows()) {
       selectableTableView()->selectCellAtLocation(0, row + 1);
+    } else if (m_store->hasTwoMatrices() && !m_store->isEditingSecondMatrix()) {
+      editSecondMatrix(true);
     } else {
       // Everything is entered: another press computes the result
       selectableTableView()->deselectTable();
-      header()->setSelectedButton(k_solveButtonIndex);
+      header()->setSelectedButton(numberOfButtons(ButtonRowController::Position::Top) - 1);
     }
   } else {
     selectableTableView()->handleEvent(event);
@@ -149,12 +174,12 @@ void DataController::willDisplayCellAtLocation(HighlightCell * cell, int i, int 
     StoreTitleCell * titleCell = static_cast<StoreTitleCell *>(cell);
     titleCell->setEven(true);
     titleCell->setSeparatorLeft(isConstant);
-    titleCell->setColor(isConstant ? Palette::DataColor[1] : Palette::DataColor[0]);
+    titleCell->setColor(isConstant || m_store->isEditingSecondMatrix() ? Palette::DataColor[1] : Palette::DataColor[0]);
     char name[4] = {'b', 0};
     if (m_store->isSystem() && !isConstant) {
       SolutionText::SetUnknownName(i, name, sizeof(name));
     } else if (!isConstant) {
-      name[0] = 'C';
+      name[0] = !m_store->hasTwoMatrices() ? 'C' : m_store->isEditingSecondMatrix() ? 'B' : 'A';
       name[1] = '1' + i;
       name[2] = 0;
     }

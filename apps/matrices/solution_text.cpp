@@ -56,6 +56,11 @@ public:
     bool hasParentheses = factor.isExact() && !factor.isInteger();
     return *this << (hasParentheses ? "(" : "") << factor << (hasParentheses ? ")·" : "·");
   }
+  // Write "3", or "(-3)" and "(1/2)" for a term of a calculation
+  TextWriter & writeTerm(const Value & value) {
+    bool hasParentheses = value.isNegative() || (value.isExact() && !value.isInteger());
+    return *this << (hasParentheses ? "(" : "") << value << (hasParentheses ? ")" : "");
+  }
   // Write " + 3·" or " - (1/2)·"
   TextWriter & writeAddedFactor(const Value & factor) {
     return (*this << (factor.isNegative() ? " - " : " + ")).writeFactor(factor.absoluteValue());
@@ -88,6 +93,14 @@ static void reset(const Solution * solution, SolutionItem * item) {
   item->hasMatrix = false;
   item->isDeterminant = solution->operation() == Operation::Determinant;
   item->highlightedRow = -1;
+}
+
+static bool hasTwoMatrices(const Solution * solution) {
+  return solution->operation() == Operation::Sum || solution->operation() == Operation::Product;
+}
+
+static const char * sumOrProductName(const Solution * solution) {
+  return solution->operation() == Operation::Sum ? "A + B" : "A·B";
 }
 
 int SolutionText::NumberOfResults(const Solution * solution) {
@@ -155,6 +168,12 @@ void SolutionText::SetResult(const Solution * solution, int index, SolutionItem 
     case Operation::Determinant:
       (text << "det(A) ").writeEquality(solution->determinant());
       return;
+    case Operation::Sum:
+    case Operation::Product:
+      text << sumOrProductName(solution) << " =";
+      item->hasMatrix = true;
+      item->matrix = solution->finalMatrix();
+      return;
     default:
     {
       assert(solution->operation() == Operation::Inverse);
@@ -176,9 +195,56 @@ void SolutionText::SetResult(const Solution * solution, int index, SolutionItem 
   }
 }
 
+/* The sum and the product: both matrices, the calculation of each coefficient
+ * and the result. */
+
+static void setCoefficientStep(const Solution * solution, int row, int column, SolutionItem * item) {
+  TextWriter text(item->text, SolutionItem::k_textSize);
+  const ValueMatrix & a = solution->initialMatrix();
+  const ValueMatrix & b = solution->secondMatrix();
+  text << "c" << row + 1 << column + 1 << " = ";
+  if (solution->operation() == Operation::Sum) {
+    text << a.value(row, column) << " + ";
+    text.writeTerm(b.value(row, column));
+  } else {
+    for (int k = 0; k < b.numberOfRows(); k++) {
+      text << (k > 0 ? " + " : "");
+      text.writeTerm(a.value(row, k)) << "·";
+      text.writeTerm(b.value(k, column));
+    }
+    TextWriter(item->note, SolutionItem::k_noteSize).write(I18n::Message::MatrixRowByColumnNote, row + 1, column + 1);
+  }
+  text << " ";
+  const Value & result = solution->finalMatrix().value(row, column);
+  text << (result.isExact() ? "= " : "≈ ") << result;
+}
+
+static void setTwoMatricesStep(const Solution * solution, int index, SolutionItem * item) {
+  TextWriter text(item->text, SolutionItem::k_textSize);
+  if (index > 1 && index < SolutionText::NumberOfSteps(solution) - 1) {
+    int columns = solution->finalMatrix().numberOfColumns();
+    setCoefficientStep(solution, (index - 2) / columns, (index - 2) % columns, item);
+    return;
+  }
+  item->hasMatrix = true;
+  if (index == 0) {
+    text << "A =";
+    item->matrix = solution->initialMatrix();
+  } else if (index == 1) {
+    text << "B =";
+    item->matrix = solution->secondMatrix();
+  } else {
+    text << "C = " << sumOrProductName(solution) << " =";
+    item->matrix = solution->finalMatrix();
+  }
+}
+
 // The initial matrix, the row operations and the conclusion
 
 int SolutionText::NumberOfSteps(const Solution * solution) {
+  if (hasTwoMatrices(solution)) {
+    return 3 + solution->finalMatrix().numberOfRows() * solution->finalMatrix().numberOfColumns();
+  }
   return solution->numberOfRowOperations() + 2;
 }
 
@@ -217,9 +283,8 @@ static void setConclusion(const Solution * solution, SolutionItem * item) {
       bool changesSign = solution->determinantChangesSign();
       text << (changesSign ? "-(" : "");
       for (int i = 0; i < matrix.numberOfRows(); i++) {
-        const Value & value = matrix.value(i, i);
-        bool hasParentheses = matrix.numberOfRows() > 1 && (value.isNegative() || (value.isExact() && !value.isInteger()));
-        text << (i > 0 ? "·" : "") << (hasParentheses ? "(" : "") << value << (hasParentheses ? ")" : "");
+        text << (i > 0 ? "·" : "");
+        text.writeTerm(matrix.value(i, i));
       }
       text << (changesSign ? ") " : " ");
       text.writeEquality(solution->determinant());
@@ -233,6 +298,10 @@ static void setConclusion(const Solution * solution, SolutionItem * item) {
 
 void SolutionText::SetStep(const Solution * solution, int index, SolutionItem * item) {
   reset(solution, item);
+  if (hasTwoMatrices(solution)) {
+    setTwoMatricesStep(solution, index, item);
+    return;
+  }
   if (index == NumberOfSteps(solution) - 1) {
     setConclusion(solution, item);
     return;
@@ -247,6 +316,7 @@ void SolutionText::SetStep(const Solution * solution, int index, SolutionItem * 
     if (isAugmented) {
       text << (solution->operation() == Operation::System ? " [A|b]" : " [A|I]");
     }
+    note << (item->isDeterminant ? I18n::Message::MatrixGaussMethod : I18n::Message::MatrixGaussJordanMethod);
     return;
   }
   const RowOperation & operation = solution->rowOperation(index - 1);

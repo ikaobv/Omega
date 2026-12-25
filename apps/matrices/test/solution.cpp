@@ -108,6 +108,46 @@ QUIZ_CASE(matrices_system) {
   quiz_assert(s.status() == Status::InfinitelyManySolutions);
 }
 
+static void solveTwoMatrices(Solution * solution, Operation operation, int rows, int columns, int secondColumns, std::initializer_list<int> a, std::initializer_list<int> b) {
+  MatrixStore store;
+  store.setOperation(operation);
+  store.setNumberOfRows(rows);
+  store.setNumberOfColumns(columns);
+  store.setSecondNumberOfColumns(secondColumns);
+  for (bool second : {false, true}) {
+    store.editSecondMatrix(second);
+    int n = store.numberOfEditableColumns();
+    std::initializer_list<int> values = second ? b : a;
+    quiz_assert(static_cast<int>(values.size()) == store.numberOfEditableRows() * n);
+    int k = 0;
+    for (int value : values) {
+      store.setValue(k / n, k % n, Value(value));
+      k++;
+    }
+  }
+  // The result does not depend on the matrix that is being edited
+  solution->compute(&store);
+}
+
+QUIZ_CASE(matrices_sum) {
+  Solution s;
+  solveTwoMatrices(&s, Operation::Sum, 2, 3, 6, {1, 2, 3, 4, 5, 6}, {10, -2, 0, 1, 1, -7});
+  quiz_assert(s.status() == Status::Success);
+  assert_final_matrix_is(s, 0, {"11", "0", "3", "5", "6", "-1"});
+}
+
+QUIZ_CASE(matrices_product) {
+  Solution s;
+  solveTwoMatrices(&s, Operation::Product, 2, 3, 2, {1, 2, 3, 4, 5, 6}, {7, 8, 9, 10, 11, 12});
+  assert_final_matrix_is(s, 0, {"58", "64", "139", "154"});
+  // A row by a column, and a column by a row
+  solveTwoMatrices(&s, Operation::Product, 1, 3, 1, {1, -2, 3}, {4, 5, 6});
+  assert_final_matrix_is(s, 0, {"12"});
+  solveTwoMatrices(&s, Operation::Product, 2, 1, 3, {2, -1}, {1, 0, 5});
+  quiz_assert(s.finalMatrix().numberOfRows() == 2 && s.finalMatrix().numberOfColumns() == 3);
+  assert_final_matrix_is(s, 0, {"2", "0", "10", "-1", "0", "-5"});
+}
+
 QUIZ_CASE(matrices_reduced_form) {
   Solution s;
   solve(&s, Operation::ReducedForm, 3, 4, {
