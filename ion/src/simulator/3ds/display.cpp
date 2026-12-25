@@ -5,7 +5,7 @@
 #include <ion/display.h>
 #include <string.h>
 
-#include "keyboard.h"
+#include "keyboard_image.h"
 
 namespace Ion {
 namespace Simulator {
@@ -81,7 +81,7 @@ void draw() {
   }
 
   u8* fb = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
-  memcpy(fb, keyboard_bgr, keyboard_bgr_len);
+  memcpy(fb, k_keyboardImage, sizeof(k_keyboardImage));
   
   gfxFlushBuffers();
   gfxSwapBuffers();

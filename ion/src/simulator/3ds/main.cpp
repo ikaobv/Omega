@@ -47,6 +47,7 @@ namespace Simulator {
 namespace Main {
 
 static bool sNeedsRefresh = false;
+static bool sExitRequested = false;
 
 void init() {
   // Run at 804 MHz with the L2 cache on New 3DS. No effect on other models.
@@ -94,6 +95,14 @@ void refresh() {
   Display::draw();
   
   sNeedsRefresh = false;
+}
+
+void requestExit() {
+  sExitRequested = true;
+}
+
+bool isExitRequested() {
+  return sExitRequested;
 }
 
 void quit() {
