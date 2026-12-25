@@ -57,14 +57,17 @@ protected:
   KDCoordinate baseline(int j);
   void resetMemoizationForIndex(int index) override;
   void shiftMemoization(bool newCellIsUnder) override;
+  TabViewController * tabController() const;
+  void didChangeModelsList() override;
   SelectableTableView m_selectableTableView;
+  EvenOddCell m_emptyCell;
+  Button m_plotButton;
+  Button m_valuesButton;
 private:
   static constexpr KDCoordinate k_minTitleColumnWidth = 65;
   static constexpr KDCoordinate k_functionTitleSumOfMargins = 25;
-  TabViewController * tabController() const;
   InputViewController * inputController() override;
   KDCoordinate maxFunctionNameWidth();
-  void didChangeModelsList() override;
   virtual KDCoordinate privateBaseline(int j) const;
   KDCoordinate notMemoizedCumulatedHeightFromIndex(int j) override {
     return TableViewDataSource::cumulatedHeightFromIndex(j);
@@ -78,9 +81,6 @@ private:
   virtual HighlightCell * expressionCells(int index) = 0;
   virtual void willDisplayTitleCellAtIndex(HighlightCell * cell, int j) = 0;
   KDCoordinate nameWidth(int nameLength) const;
-  EvenOddCell m_emptyCell;
-  Button m_plotButton;
-  Button m_valuesButton;
   KDCoordinate m_titlesColumnWidth;
   KDCoordinate m_memoizedCellBaseline[k_memoizedCellsCount];
 };

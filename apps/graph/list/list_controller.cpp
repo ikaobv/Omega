@@ -20,7 +20,18 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
   },
   m_expressionCells{},
   m_parameterController(this, this, I18n::Message::FunctionColor, I18n::Message::DeleteFunction, inputEventHandlerDelegate)
+#if GRAPH_SURFACES
+  , m_surfacesButton(this, I18n::Message::SurfacesButton, Invocation([](void * context, void * sender) {
+      static_cast<ListController *>(context)->openSurfaces();
+      return true;
+    }, this), KDFont::SmallFont, Palette::ButtonText)
+#endif
 {
+#if GRAPH_SURFACES
+  // Shorter labels to make room for the third button
+  m_plotButton.setMessage(I18n::Message::CurvesButton);
+  m_valuesButton.setMessage(I18n::Message::ValuesTab);
+#endif
   for (int i = 0; i < k_maxNumberOfDisplayableRows; i++) {
     m_expressionCells[i].setLeftMargin(k_expressionMargin);
   }
@@ -29,6 +40,37 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
 const char * ListController::title() {
   return I18n::translate(I18n::Message::FunctionTab);
 }
+
+#if GRAPH_SURFACES
+int ListController::numberOfButtons(ButtonRowController::Position position) const {
+  return position == ButtonRowController::Position::Bottom ? 3 : 0;
+}
+
+Button * ListController::buttonAtIndex(int index, ButtonRowController::Position position) const {
+  if (position == ButtonRowController::Position::Top) {
+    return nullptr;
+  }
+  const Button * buttons[] = {&m_plotButton, &m_surfacesButton, &m_valuesButton};
+  return const_cast<Button *>(buttons[index]);
+}
+
+void ListController::openSurfaces() {
+  ContinuousFunctionStore * store = modelStore();
+  if (store->numberOfActiveSurfaces() == 0) {
+    Ion::Storage::Record::ErrorStatus error = store->addEmptyModel();
+    if (error == Ion::Storage::Record::ErrorStatus::NotEnoughSpaceAvailable) {
+      return;
+    }
+    assert(error == Ion::Storage::Record::ErrorStatus::None);
+    Ion::Storage::Record record = store->recordAtIndex(store->numberOfModels() - 1);
+    store->modelForRecord(record)->setPlotType(ContinuousFunction::PlotType::Surface, Poincare::Preferences::sharedPreferences()->angleUnit(), App::app()->localContext());
+    didChangeModelsList();
+    selectableTableView()->reloadData(false);
+  }
+  constexpr int k_surfacesTab = 3;
+  tabController()->setActiveTab(k_surfacesTab);
+}
+#endif
 
 void ListController::renameSelectedFunction() {
   assert(selectedColumn() == 0);
