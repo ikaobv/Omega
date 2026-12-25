@@ -44,6 +44,8 @@ app_graph_test_src += $(addprefix apps/graph/surface/,\
   surface_renderer.cpp \
 )
 app_graph_src += $(addprefix apps/graph/surface/,\
+  scene_controller.cpp \
+  scene_view.cpp \
   surface_controller.cpp \
   surface_view.cpp \
 )
