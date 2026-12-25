@@ -25,6 +25,8 @@ public:
   static constexpr int k_maxRowLength = 41;
 
   SurfaceFunction(const Shared::ContinuousFunction * function, Poincare::Context * context);
+  /* Whether the equation, as parsed, is z=f(x,y). */
+  static bool EquationGivesZ(const Poincare::Expression & equation);
   bool isFast() const { return m_numberOfInstructions > 0; }
   // Evaluate at x = xStart, xStart + xStep, etc. The domain of the function restricts x.
   void evaluateRow(float xStart, float xStep, float y, float z, float * values, int numberOfValues);

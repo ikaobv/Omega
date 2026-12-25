@@ -8,6 +8,16 @@ class MathToolbox : public Toolbox {
 public:
   MathToolbox();
   const ToolboxMessageTree * rootModel() const override;
+#if GRAPH_SURFACES
+  /* The toolbox has sections with the usual curves and surfaces if there is a
+   * delegate to receive them. */
+  class LibraryDelegate {
+  public:
+    // Return false if the section does not belong to the library
+    virtual bool didSelectInLibrary(const ToolboxMessageTree * section, const char * text) = 0;
+  };
+  void setLibraryDelegate(LibraryDelegate * delegate) { m_libraryDelegate = delegate; }
+#endif
 protected:
   bool selectLeaf(int selectedRow) override;
   MessageTableCellWithMessage * leafCellAtIndex(int index) override;
@@ -19,6 +29,9 @@ private:
 
   MessageTableCellWithMessage m_leafCells[k_maxNumberOfDisplayedRows];
   MessageTableCellWithChevron m_nodeCells[k_maxNumberOfDisplayedRows];
+#if GRAPH_SURFACES
+  LibraryDelegate * m_libraryDelegate;
+#endif
 };
 
 #endif

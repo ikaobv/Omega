@@ -1,5 +1,6 @@
 #include <quiz.h>
 #include "helper.h"
+#include "../list/equation_library.h"
 #include "../surface/equation_mesh.h"
 #include "../surface/surface_function.h"
 #include "../surface/surface_mesh.h"
@@ -269,6 +270,142 @@ QUIZ_CASE(graph_equation_name) {
   quiz_assert(store.numberOfActiveFunctions() == 0);
   quiz_assert(store.numberOfActiveSurfaces() == 1);
   store.removeAll();
+}
+
+/* Library */
+
+QUIZ_CASE(graph_equation_gives_z) {
+  GlobalContext globalContext;
+  auto givesZ = [&](const char * text) { return SurfaceFunction::EquationGivesZ(Expression::Parse(text, &globalContext)); };
+  quiz_assert(givesZ("z=x^2-y^2"));
+  quiz_assert(givesZ("z=2"));
+  quiz_assert(!givesZ("z=x+z^2"));
+  quiz_assert(!givesZ("z^2=x"));
+  quiz_assert(!givesZ("x+y=z"));
+}
+
+QUIZ_CASE(graph_equation_library) {
+  Preferences::AngleUnit previousAngleUnit = Preferences::sharedPreferences()->angleUnit();
+  Preferences::sharedPreferences()->setAngleUnit(Preferences::AngleUnit::Radian);
+  static EquationMesh mesh;
+  // Messages are not available in tests: these are those of base.universal.i18n
+  constexpr const char * equations[] = {
+    "x+y+z=2",
+    "x^2+y^2+z^2=4",
+    "(√(x^2+y^2)-3)^2+z^2=1",
+    "z=x^2-y^2",
+    "z=x^3-3×x×y^2",
+    "z=x^2+y^2",
+    "x^2/9+y^2/4+z^2=1",
+    "x^2+y^2=4",
+    "x^2+y^2=z^2",
+    "x^2+y^2-z^2=1",
+    "z^2-x^2-y^2=1",
+    "z=x^2",
+    "z=sin(x)×cos(y)",
+    "z=cos(√(x^2+y^2))",
+    "z=sin(√(x^2+y^2))/√(x^2+y^2)",
+    "z=ℯ^(-(x^2+y^2)/4)",
+    "x^2+y^2=cosh(z)^2",
+    "x×sin(z/2)=y×cos(z/2)",
+    "x^2=y^2×z",
+    "x^4+y^4+z^4=16",
+    "x^4+y^4+z^4-5×(x^2+y^2+z^2)=-10",
+    "sin(x)×cos(y)+sin(y)×cos(z)+sin(z)×cos(x)=0",
+    "cos(x)+cos(y)+cos(z)=0",
+    "(x^2+9/4×y^2+z^2-1)^3=(x^2+9/80×y^2)×z^3",
+  };
+  quiz_assert(sizeof(equations) / sizeof(equations[0]) == EquationLibrary.numberOfChildren());
+  for (const char * text : equations) {
+    GlobalContext globalContext;
+    Expression e = Expression::Parse(text, &globalContext);
+    quiz_assert(!e.isUninitialized() && e.type() == ExpressionNode::Type::Equal);
+    ContinuousFunctionStore store;
+    if (SurfaceFunction::EquationGivesZ(e)) {
+      ContinuousFunction * f = addFunction(text + strlen("z="), ContinuousFunction::PlotType::Surface, &store, &globalContext);
+      SurfaceFunction function(f, &globalContext);
+      quiz_assert(function.isFast() && std::isfinite(function.evaluate(1.0f, 2.0f, 0.0f)));
+    } else {
+      ContinuousFunction * f = addFunction(text, ContinuousFunction::PlotType::EquationSurface, &store, &globalContext);
+      SurfaceFunction function(f, &globalContext);
+      mesh.clear();
+      mesh.append(&function, EquationMesh::InterestingHalfWidth(&function), KDColorRed);
+      quiz_assert(mesh.numberOfQuadrilaterals() > 0);
+    }
+    store.removeAll();
+  }
+  Preferences::sharedPreferences()->setAngleUnit(previousAngleUnit);
+}
+
+QUIZ_CASE(graph_function_library) {
+  // Messages are not available in tests: these are those of base.universal.i18n
+  constexpr const char * cartesianCurves[] = {
+    "2×x+1",
+    "x^2-4",
+    "x^3-3×x",
+    "x^4-4×x^2",
+    "√(x)",
+    "root(x,3)",
+    "abs(x)-2",
+    "floor(x)",
+    "1/x",
+    "(x+1)/(x-2)",
+    "sin(x)",
+    "cos(x)",
+    "tan(x)",
+    "atan(x)",
+    "ℯ^x",
+    "ln(x)",
+    "log(x)",
+    "ℯ^(-x^2)",
+    "cosh(x)",
+    "tanh(x)",
+    "√(4-x^2)",
+  };
+  constexpr const char * polarCurves[] = {
+    "2",
+    "2×(1+cos(θ))",
+    "1+2×cos(θ)",
+    "3×cos(3×θ)",
+    "3×cos(2×θ)",
+    "√(4×cos(2×θ))",
+    "θ/2",
+  };
+  constexpr const char * parametricCurves[] = {
+    "[[2×cos(t)][2×sin(t)]]",
+    "[[3×cos(t)][2×sin(t)]]",
+    "[[2×cos(t)+cos(2×t)][2×sin(t)-sin(2×t)]]",
+    "[[2×cos(t)^3][2×sin(t)^3]]",
+    "[[2×sin(3×t)][2×sin(2×t)]]",
+  };
+  constexpr int numberOfCartesianCurves = sizeof(cartesianCurves) / sizeof(cartesianCurves[0]);
+  constexpr int numberOfPolarCurves = sizeof(polarCurves) / sizeof(polarCurves[0]);
+  constexpr int numberOfParametricCurves = sizeof(parametricCurves) / sizeof(parametricCurves[0]);
+  // The last two children are the polar and the parametric sections
+  quiz_assert(FunctionLibrary.numberOfChildren() == numberOfCartesianCurves + 2);
+  const ToolboxMessageTree * polarSection = static_cast<const ToolboxMessageTree *>(FunctionLibrary.childAtIndex(numberOfCartesianCurves));
+  const ToolboxMessageTree * parametricSection = static_cast<const ToolboxMessageTree *>(FunctionLibrary.childAtIndex(numberOfCartesianCurves + 1));
+  quiz_assert(polarSection->numberOfChildren() == numberOfPolarCurves);
+  quiz_assert(parametricSection->numberOfChildren() == numberOfParametricCurves);
+
+  auto checkSection = [](const ToolboxMessageTree * section, const char * const * curves, int numberOfCurves, ContinuousFunction::PlotType expectedType) {
+    ContinuousFunction::PlotType type;
+    quiz_assert(LibrarySectionHasPlotType(section, &type) && type == expectedType);
+    GlobalContext globalContext;
+    for (int i = 0; i < numberOfCurves; i++) {
+      ContinuousFunctionStore store;
+      ContinuousFunction * f = addFunction(curves[i], type, &store, &globalContext);
+      Coordinate2D<float> xy = f->evaluateXYAtParameter(1.0f, &globalContext);
+      quiz_assert(std::isfinite(xy.x1()) && std::isfinite(xy.x2()));
+      store.removeAll();
+    }
+  };
+  checkSection(&FunctionLibrary, cartesianCurves, numberOfCartesianCurves, ContinuousFunction::PlotType::Cartesian);
+  checkSection(polarSection, polarCurves, numberOfPolarCurves, ContinuousFunction::PlotType::Polar);
+  checkSection(parametricSection, parametricCurves, numberOfParametricCurves, ContinuousFunction::PlotType::Parametric);
+
+  ContinuousFunction::PlotType type;
+  quiz_assert(!LibrarySectionHasPlotType(&EquationLibrary, &type));
 }
 
 }

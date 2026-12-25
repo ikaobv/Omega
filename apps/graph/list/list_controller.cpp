@@ -1,6 +1,8 @@
 #include "list_controller.h"
 #include "../app.h"
+#include <apps/constant.h>
 #include <apps/i18n.h>
+#include <apps/shared/poincare_helpers.h>
 #include <assert.h>
 #include <escher/metric.h>
 #include <apps/apps_container.h>
@@ -24,7 +26,9 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
   , m_surfacesButton(this, I18n::Message::SurfacesButton, Invocation([](void * context, void * sender) {
       static_cast<ListController *>(context)->openSurfaces();
       return true;
-    }, this), KDFont::SmallFont, Palette::ButtonText)
+    }, this), KDFont::SmallFont, Palette::ButtonText),
+  m_plotTypeToSet(ContinuousFunction::PlotType::Cartesian),
+  m_hasPlotTypeToSet(false)
 #endif
 {
 #if GRAPH_SURFACES
@@ -54,14 +58,44 @@ Button * ListController::buttonAtIndex(int index, ButtonRowController::Position 
   return const_cast<Button *>(buttons[index]);
 }
 
+bool ListController::handleEvent(Ion::Events::Event event) {
+  if (event == Ion::Events::Toolbox && selectedRow() >= 0 && isAddEmptyRow(selectedRow())) {
+    int previousNumberOfModels = modelStore()->numberOfModels();
+    addEmptyModel();
+    if (modelStore()->numberOfModels() > previousNumberOfModels) {
+      // The new function is being edited
+      Container::activeApp()->processEvent(event);
+    }
+    return true;
+  }
+  return Shared::FunctionListController::handleEvent(event);
+}
+
+void ListController::didEnterResponderChain(Responder * previousFirstResponder) {
+  // The edition is over, or has been aborted
+  resetPlotTypeToSet();
+  Shared::FunctionListController::didEnterResponderChain(previousFirstResponder);
+}
+
 bool ListController::editSelectedRecordWithText(const char * text) {
   /* Equations can only be drawn as surfaces: do not require the user to choose
-   * the right type first. */
+   * the right type first. Those that give z are better drawn as functions of x
+   * and y, whose vertical scale is adapted to the values. */
+  constexpr int functionTextSize = Constant::MaxSerializedExpressionSize;
+  char functionText[functionTextSize]; // Has to be in the same scope as text
   App * app = App::app();
   Poincare::Expression e = Poincare::Expression::Parse(text, app->localContext());
+  Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
   if (!e.isUninitialized() && e.type() == Poincare::ExpressionNode::Type::Equal) {
-    Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
-    modelStore()->modelForRecord(record)->setPlotType(ContinuousFunction::PlotType::EquationSurface, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
+    ExpiringPointer<ContinuousFunction> function = modelStore()->modelForRecord(record);
+    bool isFunctionOfXY = SurfaceFunction::EquationGivesZ(e);
+    function->setPlotType(isFunctionOfXY ? ContinuousFunction::PlotType::Surface : ContinuousFunction::PlotType::EquationSurface, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
+    if (isFunctionOfXY) {
+      PoincareHelpers::Serialize(e.childAtIndex(1), functionText, functionTextSize);
+      text = functionText;
+    }
+  } else if (m_hasPlotTypeToSet) {
+    modelStore()->modelForRecord(record)->setPlotType(m_plotTypeToSet, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
   }
   bool result = Shared::FunctionListController::editSelectedRecordWithText(text);
   computeTitlesColumnWidth();

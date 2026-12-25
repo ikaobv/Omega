@@ -9,10 +9,15 @@
 #include "values/values_controller.h"
 #include "../shared/function_app.h"
 #include "../shared/interval.h"
+#include "../math_toolbox.h"
 
 namespace Graph {
 
-class App : public Shared::FunctionApp {
+class App : public Shared::FunctionApp
+#if GRAPH_SURFACES
+  , public MathToolbox::LibraryDelegate
+#endif
+{
 public:
   class Descriptor : public ::App::Descriptor {
   public:
@@ -68,6 +73,9 @@ public:
   }
 #if GRAPH_SURFACES
   bool processEvent(Ion::Events::Event event) override;
+  // The toolbox contains usual curves and surfaces when a function is edited
+  Toolbox * toolboxForInputEventHandler(InputEventHandler * textInput) override;
+  bool didSelectInLibrary(const ToolboxMessageTree * section, const char * text) override;
   // Equations are accepted as surfaces
   bool isAcceptableExpression(const Poincare::Expression expression) override;
 #endif

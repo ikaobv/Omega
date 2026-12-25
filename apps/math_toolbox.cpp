@@ -1,6 +1,9 @@
 #include "math_toolbox.h"
 #include "global_preferences.h"
 #include "./shared/toolbox_helpers.h"
+#if GRAPH_SURFACES
+#include "graph/list/equation_library.h"
+#endif
 #include <assert.h>
 #include <string.h>
 
@@ -823,8 +826,37 @@ const ToolboxMessageTree menu[] = {
 
 const ToolboxMessageTree toolboxModel = ToolboxMessageTree::Node(I18n::Message::Toolbox, menu);
 
+#if GRAPH_SURFACES
+const ToolboxMessageTree * menuWithLibrary[] = {
+  &Graph::FunctionLibrary,
+  &Graph::EquationLibrary,
+  menu + 0,
+  menu + 1,
+  menu + 2,
+  menu + 3,
+  menu + 4,
+  menu + 5,
+  menu + 6,
+  menu + 7,
+  menu + 8,
+  menu + 9,
+  menu + 10,
+  menu + 11,
+  menu + 12,
+  menu + 13,
+  menu + 14,
+  menu + 15,
+};
+static_assert(sizeof(menuWithLibrary) / sizeof(menuWithLibrary[0]) == 2 + sizeof(menu) / sizeof(menu[0]), "Some sections are missing");
+
+const ToolboxMessageTree toolboxModelWithLibrary = ToolboxMessageTree::Node(I18n::Message::Toolbox, menuWithLibrary);
+#endif
+
 MathToolbox::MathToolbox() :
-  Toolbox(nullptr, rootModel()->label())
+  Toolbox(nullptr, toolboxModel.label())
+#if GRAPH_SURFACES
+  , m_libraryDelegate(nullptr)
+#endif
 {
 }
 
@@ -834,6 +866,12 @@ bool MathToolbox::selectLeaf(int selectedRow) {
 
   // Translate the message
   const char * text = I18n::translate(messageTree->insertedText());
+#if GRAPH_SURFACES
+  if (m_libraryDelegate && m_libraryDelegate->didSelectInLibrary(m_messageTreeModel, text)) {
+    Container::activeApp()->dismissModalViewController();
+    return true;
+  }
+#endif
   char textToInsert[k_maxMessageSize]; // Has to be in the same scope as handleEventWithText
   if (messageTree->label() == messageTree->insertedText()) {
   //  Remove the arguments if we kept one message for both inserted and displayed message
@@ -848,6 +886,11 @@ bool MathToolbox::selectLeaf(int selectedRow) {
 }
 
 const ToolboxMessageTree * MathToolbox::rootModel() const {
+#if GRAPH_SURFACES
+  if (m_libraryDelegate) {
+    return &toolboxModelWithLibrary;
+  }
+#endif
   return &toolboxModel;
 }
 

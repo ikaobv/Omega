@@ -108,8 +108,8 @@ I18n::Message ContinuousFunction::parameterMessageName() const {
   return ParameterMessageForPlotType(plotType());
 }
 
-CodePoint ContinuousFunction::symbol() const {
-  switch (plotType()) {
+CodePoint ContinuousFunction::SymbolForPlotType(PlotType plotType) {
+  switch (plotType) {
   case PlotType::Cartesian:
   case PlotType::Surface:
   case PlotType::EquationSurface:
@@ -117,9 +117,13 @@ CodePoint ContinuousFunction::symbol() const {
   case PlotType::Polar:
     return UCodePointGreekSmallLetterTheta;
   default:
-    assert(plotType() == PlotType::Parametric);
+    assert(plotType == PlotType::Parametric);
     return 't';
   }
+}
+
+CodePoint ContinuousFunction::symbol() const {
+  return SymbolForPlotType(plotType());
 }
 
 ContinuousFunction::PlotType ContinuousFunction::plotType() const {

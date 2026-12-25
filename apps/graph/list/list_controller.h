@@ -5,6 +5,7 @@
 #include "list_parameter_controller.h"
 #include "text_field_function_title_cell.h"
 #include "../continuous_function_store.h"
+#include "../surface/surface_function.h"
 #include <apps/shared/function_expression_cell.h>
 #include <apps/shared/function_list_controller.h>
 #include <apps/shared/text_field_delegate.h>
@@ -20,8 +21,22 @@ public:
   // ButtonRowDelegate
   int numberOfButtons(ButtonRowController::Position position) const override;
   Button * buttonAtIndex(int index, ButtonRowController::Position position) const override;
+  // Responder
+  bool handleEvent(Ion::Events::Event event) override;
+  void didEnterResponderChain(Responder * previousFirstResponder) override;
   // ExpressionModelListController
   bool editSelectedRecordWithText(const char * text) override;
+  /* If a curve of the toolbox has been inserted in the function being edited,
+   * the type of the function will have to be set at the end of the edition. */
+  void setPlotTypeToSet(Shared::ContinuousFunction::PlotType plotType) {
+    m_plotTypeToSet = plotType;
+    m_hasPlotTypeToSet = true;
+  }
+  void resetPlotTypeToSet() { m_hasPlotTypeToSet = false; }
+  bool hasPlotTypeToSet(Shared::ContinuousFunction::PlotType * plotType) const {
+    *plotType = m_plotTypeToSet;
+    return m_hasPlotTypeToSet;
+  }
 #endif
   // TextFieldDelegate
   bool textFieldDidFinishEditing(TextField * textField, const char * text, Ion::Events::Event event) override;
@@ -46,6 +61,8 @@ private:
    * example of expression. */
   void openSurfaces();
   Button m_surfacesButton;
+  Shared::ContinuousFunction::PlotType m_plotTypeToSet;
+  bool m_hasPlotTypeToSet;
 #endif
 };
 
