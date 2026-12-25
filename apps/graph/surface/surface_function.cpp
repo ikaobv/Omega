@@ -5,6 +5,7 @@
 #include <poincare/trigonometry.h>
 #include <assert.h>
 #include <cmath>
+#include <string.h>
 
 using namespace Poincare;
 using namespace Shared;
@@ -28,6 +29,14 @@ SurfaceFunction::SurfaceFunction(const ContinuousFunction * function, Context * 
   if (!translate(m_expression, 0)) {
     m_numberOfInstructions = 0;
   }
+}
+
+bool SurfaceFunction::EquationGivesZ(const Expression & equation) {
+  assert(equation.type() == ExpressionNode::Type::Equal);
+  bool (*isZ)(const Expression, const void *) = [](const Expression e, const void * context) {
+    return e.type() == ExpressionNode::Type::Symbol && strcmp(static_cast<const Symbol &>(e).name(), "z") == 0;
+  };
+  return isZ(equation.childAtIndex(0), nullptr) && !equation.childAtIndex(1).hasExpression(isZ, nullptr);
 }
 
 void SurfaceFunction::evaluateRow(float xStart, float xStep, float y, float z, float * values, int numberOfValues) {

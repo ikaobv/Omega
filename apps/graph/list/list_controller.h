@@ -5,6 +5,7 @@
 #include "list_parameter_controller.h"
 #include "text_field_function_title_cell.h"
 #include "../continuous_function_store.h"
+#include "../surface/surface_function.h"
 #include <apps/shared/function_expression_cell.h>
 #include <apps/shared/function_list_controller.h>
 #include <apps/shared/text_field_delegate.h>
@@ -20,6 +21,8 @@ public:
   // ButtonRowDelegate
   int numberOfButtons(ButtonRowController::Position position) const override;
   Button * buttonAtIndex(int index, ButtonRowController::Position position) const override;
+  // Responder
+  bool handleEvent(Ion::Events::Event event) override;
   // ExpressionModelListController
   bool editSelectedRecordWithText(const char * text) override;
 #endif

@@ -43,6 +43,8 @@ app_graph_test_src += $(addprefix apps/graph/surface/,\
   surface_mesh.cpp \
   surface_renderer.cpp \
 )
+app_graph_test_src += apps/graph/list/equation_library.cpp
+app_graph_src += apps/graph/list/equation_library_controller.cpp
 app_graph_src += $(addprefix apps/graph/surface/,\
   scene_controller.cpp \
   scene_view.cpp \

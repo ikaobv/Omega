@@ -5,6 +5,9 @@
 #include "continuous_function_store.h"
 #include "graph/graph_controller.h"
 #include "list/list_controller.h"
+#if GRAPH_SURFACES
+#include "list/equation_library_controller.h"
+#endif
 #include "surface/surface_controller.h"
 #include "values/values_controller.h"
 #include "../shared/function_app.h"
@@ -68,11 +71,17 @@ public:
   }
 #if GRAPH_SURFACES
   bool processEvent(Ion::Events::Event event) override;
+  // The paste key opens the library of equations when a function is edited
+  bool textFieldDidReceiveEvent(TextField * textField, Ion::Events::Event event) override;
+  bool layoutFieldDidReceiveEvent(LayoutField * layoutField, Ion::Events::Event event) override;
   // Equations are accepted as surfaces
   bool isAcceptableExpression(const Poincare::Expression expression) override;
 #endif
 private:
   App(Snapshot * snapshot);
+#if GRAPH_SURFACES
+  void openEquationLibrary(EditableField * field);
+#endif
   ListController m_listController;
   ButtonRowController m_listFooter;
   ButtonRowController m_listHeader;
@@ -88,6 +97,7 @@ private:
 #if GRAPH_SURFACES
   SurfaceController m_surfaceController;
   AlternateEmptyViewController m_surfaceAlternateEmptyViewController;
+  EquationLibraryController m_equationLibraryController;
 #endif
   TabViewController m_tabViewController;
   InputViewController m_inputViewController;

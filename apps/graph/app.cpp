@@ -89,6 +89,32 @@ bool App::processEvent(Ion::Events::Event event) {
   return FunctionApp::processEvent(event);
 }
 
+void App::openEquationLibrary(EditableField * field) {
+  if (!field->isEditing()) {
+    field->setEditing(true);
+  }
+  m_equationLibraryController.setSender(field);
+  displayModalViewController(&m_equationLibraryController, 0.f, 0.f, Metric::PopUpTopMargin, Metric::PopUpLeftMargin, 0, Metric::PopUpRightMargin);
+}
+
+bool App::textFieldDidReceiveEvent(TextField * textField, Ion::Events::Event event) {
+  // The other text fields only contain numbers or names
+  bool isFunctionField = textField->parentResponder()->parentResponder() == &m_inputViewController;
+  if (event == Ion::Events::Paste && isFunctionField) {
+    openEquationLibrary(textField);
+    return true;
+  }
+  return FunctionApp::textFieldDidReceiveEvent(textField, event);
+}
+
+bool App::layoutFieldDidReceiveEvent(LayoutField * layoutField, Ion::Events::Event event) {
+  if (event == Ion::Events::Paste) {
+    openEquationLibrary(layoutField);
+    return true;
+  }
+  return FunctionApp::layoutFieldDidReceiveEvent(layoutField, event);
+}
+
 bool App::isAcceptableExpression(const Expression expression) {
   if (m_inputViewController.isEditing() && !expression.isUninitialized() && expression.type() == ExpressionNode::Type::Equal) {
     return TextFieldDelegateApp::isAcceptableExpression(expression.childAtIndex(0))

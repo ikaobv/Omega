@@ -1,5 +1,6 @@
 #include <quiz.h>
 #include "helper.h"
+#include "../list/equation_library.h"
 #include "../surface/equation_mesh.h"
 #include "../surface/surface_function.h"
 #include "../surface/surface_mesh.h"
@@ -269,6 +270,44 @@ QUIZ_CASE(graph_equation_name) {
   quiz_assert(store.numberOfActiveFunctions() == 0);
   quiz_assert(store.numberOfActiveSurfaces() == 1);
   store.removeAll();
+}
+
+/* Library */
+
+QUIZ_CASE(graph_equation_gives_z) {
+  GlobalContext globalContext;
+  auto givesZ = [&](const char * text) { return SurfaceFunction::EquationGivesZ(Expression::Parse(text, &globalContext)); };
+  quiz_assert(givesZ("z=x^2-y^2"));
+  quiz_assert(givesZ("z=2"));
+  quiz_assert(!givesZ("z=x+z^2"));
+  quiz_assert(!givesZ("z^2=x"));
+  quiz_assert(!givesZ("x+y=z"));
+}
+
+QUIZ_CASE(graph_equation_library) {
+  Preferences::AngleUnit previousAngleUnit = Preferences::sharedPreferences()->angleUnit();
+  Preferences::sharedPreferences()->setAngleUnit(Preferences::AngleUnit::Radian);
+  static EquationMesh mesh;
+  for (int i = 0; i < EquationLibrary::k_numberOfEquations; i++) {
+    GlobalContext globalContext;
+    const char * text = EquationLibrary::EquationAtIndex(i)->text;
+    Expression e = Expression::Parse(text, &globalContext);
+    quiz_assert(!e.isUninitialized() && e.type() == ExpressionNode::Type::Equal);
+    ContinuousFunctionStore store;
+    if (SurfaceFunction::EquationGivesZ(e)) {
+      ContinuousFunction * f = addFunction(text + strlen("z="), ContinuousFunction::PlotType::Surface, &store, &globalContext);
+      SurfaceFunction function(f, &globalContext);
+      quiz_assert(function.isFast() && std::isfinite(function.evaluate(1.0f, 2.0f, 0.0f)));
+    } else {
+      ContinuousFunction * f = addFunction(text, ContinuousFunction::PlotType::EquationSurface, &store, &globalContext);
+      SurfaceFunction function(f, &globalContext);
+      mesh.clear();
+      mesh.append(&function, EquationMesh::InterestingHalfWidth(&function), KDColorRed);
+      quiz_assert(mesh.numberOfQuadrilaterals() > 0);
+    }
+    store.removeAll();
+  }
+  Preferences::sharedPreferences()->setAngleUnit(previousAngleUnit);
 }
 
 }
