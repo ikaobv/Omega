@@ -20,24 +20,27 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
 
 ion_src += ion/src/shared/collect_registers.cpp
 
-# Remove the dummies re-implemented above and the SDL simulator
-ion_src := $(filter-out \
-  $(addprefix ion/src/shared/dummy/, \
-    battery.cpp \
-    display.cpp \
-    led.cpp \
-    stereo.cpp \
-    usb.cpp \
-  ) \
-  $(addprefix ion/src/simulator/shared/, \
-    clipboard.cpp \
-    display.cpp \
-    events.cpp \
-    events_platform.cpp \
-    framebuffer.cpp \
-    keyboard.cpp \
-    layout.cpp \
-    main.cpp \
-    timing.cpp \
-    window.cpp \
-  ), $(ion_src))
+# Remove the dummy drivers and the SDL simulator files that are re-implemented
+# for the 3DS.
+sdl_simu_needs_to_be_removed += $(addprefix ion/src/shared/dummy/, \
+  battery.cpp \
+  display.cpp \
+  led.cpp \
+  stereo.cpp \
+  usb.cpp \
+)
+
+sdl_simu_needs_to_be_removed += $(addprefix ion/src/simulator/shared/, \
+  clipboard.cpp \
+  display.cpp \
+  events.cpp \
+  events_platform.cpp \
+  framebuffer.cpp \
+  keyboard.cpp \
+  layout.cpp \
+  main.cpp \
+  timing.cpp \
+  window.cpp \
+)
+
+ion_src := $(filter-out $(sdl_simu_needs_to_be_removed),$(ion_src))
