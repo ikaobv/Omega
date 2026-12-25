@@ -26,10 +26,10 @@ public:
   // TextFieldDelegate
   bool textFieldDidFinishEditing(TextField * textField, const char * text, Ion::Events::Event event) override;
   // ButtonRowDelegate
-  int numberOfButtons(ButtonRowController::Position position) const override { return position == ButtonRowController::Position::Top ? k_numberOfButtons : 0; }
+  int numberOfButtons(ButtonRowController::Position position) const override { return position == ButtonRowController::Position::Top ? 3 + m_store->hasTwoMatrices() : 0; }
   Button * buttonAtIndex(int index, ButtonRowController::Position position) const override;
   // TableViewDataSource
-  int numberOfRows() const override { return 1 + m_store->numberOfRows(); }
+  int numberOfRows() const override { return 1 + m_store->numberOfEditableRows(); }
   int numberOfColumns() const override { return m_store->numberOfEditableColumns(); }
   KDCoordinate columnWidth(int i) override;
   HighlightCell * reusableCell(int index, int type) override;
@@ -39,8 +39,6 @@ public:
 private:
   static constexpr int k_titleCellType = 0;
   static constexpr int k_editableCellType = 1;
-  static constexpr int k_numberOfButtons = 3;
-  static constexpr int k_solveButtonIndex = 2;
   // All the cells exist, whatever the size of the screen is
   static constexpr int k_maxNumberOfColumns = MatrixStore::k_maxDimension + 1;
   static constexpr int k_maxNumberOfEditableCells = MatrixStore::k_maxDimension * k_maxNumberOfColumns;
@@ -50,12 +48,14 @@ private:
   StackViewController * stackController() const { return static_cast<StackViewController *>(parentResponder()->parentResponder()); }
   Responder * tabController() const override { return stackController()->parentResponder(); }
   SelectableTableView * selectableTableView() override { return &m_selectableTableView; }
+  void reloadHeader();
+  void editSecondMatrix(bool second);
   // EditableCellTableViewController
   bool cellAtLocationIsEditable(int columnIndex, int rowIndex) override { return rowIndex > 0; }
   bool setDataAtLocation(double floatBody, int columnIndex, int rowIndex) override { assert(false); return false; }
   double dataAtLocation(int columnIndex, int rowIndex) override { return m_store->value(rowIndex - 1, columnIndex).approximation(); }
-  int numberOfElementsInColumn(int columnIndex) const override { return m_store->numberOfRows(); }
-  int maxNumberOfElements() const override { return m_store->numberOfRows(); }
+  int numberOfElementsInColumn(int columnIndex) const override { return m_store->numberOfEditableRows(); }
+  int maxNumberOfElements() const override { return m_store->numberOfEditableRows(); }
 
   MatrixStore * m_store;
   SelectableTableView m_selectableTableView;
@@ -65,6 +65,7 @@ private:
   SizeController m_sizeController;
   Button m_operationButton;
   Button m_sizeButton;
+  Button m_matrixButton; // Go from A to B, or from B to A
   Button m_solveButton;
 };
 

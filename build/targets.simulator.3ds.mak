@@ -1,6 +1,6 @@
 
 # Shown in the Homebrew Launcher. Increase it for each build given for testing.
-N3DS_TEST_VERSION ?= 0.12
+N3DS_TEST_VERSION ?= 0.13
 
 %.smdh: ion/src/simulator/3ds/assets/logo.png
 	$(Q) echo "SMDH    $(notdir $@)"

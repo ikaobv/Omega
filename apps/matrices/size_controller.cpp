@@ -40,7 +40,7 @@ bool SizeController::handleEvent(Ion::Events::Event event) {
   } else {
     return false;
   }
-  if (selectedRow() == 0 ? m_store->setNumberOfRows(n) : m_store->setNumberOfColumns(n)) {
+  if (setDimension(selectedRow(), n)) {
     m_selectableTableView.reloadCellAtLocation(0, selectedRow());
   }
   return true;
@@ -56,6 +56,8 @@ void SizeController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   I18n::Message message = I18n::Message::MatrixRowsAndColumns;
   if (m_store->isSystem()) {
     message = index == 0 ? I18n::Message::MatrixEquations : I18n::Message::MatrixUnknowns;
+  } else if (isProduct()) {
+    message = index == 0 ? I18n::Message::MatrixRowsOfA : index == 1 ? I18n::Message::MatrixColumnsOfAAndRowsOfB : I18n::Message::MatrixColumnsOfB;
   } else if (!m_store->isSquare()) {
     message = index == 0 ? I18n::Message::MatrixRows : I18n::Message::MatrixColumns;
   }

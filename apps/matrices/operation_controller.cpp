@@ -14,7 +14,9 @@ I18n::Message OperationController::OperationName(MatrixStore::Operation operatio
     I18n::Message::MatrixSystem,
     I18n::Message::MatrixReducedForm,
     I18n::Message::MatrixDeterminant,
-    I18n::Message::MatrixInverse
+    I18n::Message::MatrixInverse,
+    I18n::Message::MatrixSum,
+    I18n::Message::MatrixProduct
   };
   static_assert(sizeof(names) / sizeof(names[0]) == MatrixStore::k_numberOfOperations, "An operation has no name");
   return names[static_cast<int>(operation)];
@@ -38,7 +40,18 @@ bool OperationController::handleEvent(Ion::Events::Event event) {
 }
 
 void OperationController::willDisplayCellForIndex(HighlightCell * cell, int index) {
-  static_cast<MessageTableCell *>(cell)->setMessage(OperationName(static_cast<MatrixStore::Operation>(index)));
+  constexpr I18n::Message descriptions[] = {
+    I18n::Message::MatrixSystemDescription,
+    I18n::Message::MatrixReducedFormDescription,
+    I18n::Message::MatrixDeterminantDescription,
+    I18n::Message::MatrixInverseDescription,
+    I18n::Message::MatrixSumDescription,
+    I18n::Message::MatrixProductDescription
+  };
+  static_assert(sizeof(descriptions) / sizeof(descriptions[0]) == MatrixStore::k_numberOfOperations, "An operation has no description");
+  MessageTableCellWithMessage * myCell = static_cast<MessageTableCellWithMessage *>(cell);
+  myCell->setMessage(OperationName(static_cast<MatrixStore::Operation>(index)));
+  myCell->setAccessoryMessage(descriptions[index]);
 }
 
 }

@@ -6,7 +6,8 @@
 namespace Matrices {
 
 /* Gauss-Jordan elimination that remembers each row operation, so that the
- * matrix can be displayed at each step. */
+ * matrix can be displayed at each step. The sum and the product directly give
+ * the final matrix. */
 
 class Solution {
 public:
@@ -39,6 +40,8 @@ public:
   int numberOfRowOperations() const { return m_numberOfRowOperations; }
   const RowOperation & rowOperation(int i) const { assert(i < m_numberOfRowOperations); return m_rowOperations[i]; }
   const ValueMatrix & initialMatrix() const { return m_initialMatrix; }
+  // For the sum and the product
+  const ValueMatrix & secondMatrix() const { return m_secondMatrix; }
   const ValueMatrix & finalMatrix() const { return m_finalMatrix; }
   // The matrix after the given number of row operations
   ValueMatrix matrixAfter(int numberOfRowOperations) const;
@@ -59,7 +62,11 @@ private:
   void addRowOperation(RowOperation::Type type, int i, int j, int column, const Value & factor = Value(1));
   static int BestPivot(const ValueMatrix & matrix, int firstRow, int column);
 
+  void computeSum();
+  void computeProduct();
+
   ValueMatrix m_initialMatrix;
+  ValueMatrix m_secondMatrix;
   ValueMatrix m_finalMatrix;
   RowOperation m_rowOperations[k_maxNumberOfRowOperations];
   int8_t m_pivotRows[MatrixStore::k_maxDimension];
