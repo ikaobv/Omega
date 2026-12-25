@@ -15,8 +15,13 @@
 
 #include "driver/common.h"
 
+uint64_t Ion::Timing::millis() {
+  return osGetTime();
+}
+
 void Ion::Timing::msleep(uint32_t ms) {
-    svcSleepThread((s64) ms * 1000);
+  // svcSleepThread takes nanoseconds
+  svcSleepThread(static_cast<s64>(ms) * 1000000);
 }
 
 int main(int argc, char * argv[]) {
