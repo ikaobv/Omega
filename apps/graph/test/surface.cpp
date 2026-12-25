@@ -288,9 +288,36 @@ QUIZ_CASE(graph_equation_library) {
   Preferences::AngleUnit previousAngleUnit = Preferences::sharedPreferences()->angleUnit();
   Preferences::sharedPreferences()->setAngleUnit(Preferences::AngleUnit::Radian);
   static EquationMesh mesh;
-  for (int i = 0; i < EquationLibrary::k_numberOfEquations; i++) {
+  // Messages are not available in tests: these are those of base.universal.i18n
+  constexpr const char * equations[] = {
+    "x+y+z=2",
+    "x^2+y^2+z^2=4",
+    "(√(x^2+y^2)-3)^2+z^2=1",
+    "z=x^2-y^2",
+    "z=x^3-3×x×y^2",
+    "z=x^2+y^2",
+    "x^2/9+y^2/4+z^2=1",
+    "x^2+y^2=4",
+    "x^2+y^2=z^2",
+    "x^2+y^2-z^2=1",
+    "z^2-x^2-y^2=1",
+    "z=x^2",
+    "z=sin(x)×cos(y)",
+    "z=cos(√(x^2+y^2))",
+    "z=sin(√(x^2+y^2))/√(x^2+y^2)",
+    "z=ℯ^(-(x^2+y^2)/4)",
+    "x^2+y^2=cosh(z)^2",
+    "x×sin(z/2)=y×cos(z/2)",
+    "x^2=y^2×z",
+    "x^4+y^4+z^4=16",
+    "x^4+y^4+z^4-5×(x^2+y^2+z^2)=-10",
+    "sin(x)×cos(y)+sin(y)×cos(z)+sin(z)×cos(x)=0",
+    "cos(x)+cos(y)+cos(z)=0",
+    "(x^2+9/4×y^2+z^2-1)^3=(x^2+9/80×y^2)×z^3",
+  };
+  quiz_assert(sizeof(equations) / sizeof(equations[0]) == EquationLibrary.numberOfChildren());
+  for (const char * text : equations) {
     GlobalContext globalContext;
-    const char * text = EquationLibrary::EquationAtIndex(i)->text;
     Expression e = Expression::Parse(text, &globalContext);
     quiz_assert(!e.isUninitialized() && e.type() == ExpressionNode::Type::Equal);
     ContinuousFunctionStore store;

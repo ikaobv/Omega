@@ -14,8 +14,11 @@ InputEventHandlerDelegateApp::InputEventHandlerDelegateApp(Snapshot * snapshot, 
 }
 
 Toolbox * InputEventHandlerDelegateApp::toolboxForInputEventHandler(InputEventHandler * textInput) {
-  Toolbox * toolbox = AppsContainer::sharedAppsContainer()->mathToolbox();
+  MathToolbox * toolbox = AppsContainer::sharedAppsContainer()->mathToolbox();
   toolbox->setSender(textInput);
+#if GRAPH_SURFACES
+  toolbox->setEquationReceiver(nullptr);
+#endif
   return toolbox;
 }
 

@@ -57,7 +57,7 @@ Button * ListController::buttonAtIndex(int index, ButtonRowController::Position 
 }
 
 bool ListController::handleEvent(Ion::Events::Event event) {
-  if (event == Ion::Events::Paste && selectedRow() >= 0 && isAddEmptyRow(selectedRow())) {
+  if (event == Ion::Events::Toolbox && selectedRow() >= 0 && isAddEmptyRow(selectedRow())) {
     int previousNumberOfModels = modelStore()->numberOfModels();
     addEmptyModel();
     if (modelStore()->numberOfModels() > previousNumberOfModels) {

@@ -44,7 +44,6 @@ app_graph_test_src += $(addprefix apps/graph/surface/,\
   surface_renderer.cpp \
 )
 app_graph_test_src += apps/graph/list/equation_library.cpp
-app_graph_src += apps/graph/list/equation_library_controller.cpp
 app_graph_src += $(addprefix apps/graph/surface/,\
   scene_controller.cpp \
   scene_view.cpp \
@@ -57,7 +56,7 @@ endif
 app_graph_src += $(app_graph_test_src)
 apps_src += $(app_graph_src)
 
-i18n_files += $(call i18n_without_universal_for,graph/base)
+i18n_files += $(call i18n_with_universal_for,graph/base)
 
 tests_src += $(addprefix apps/graph/test/,\
   caching.cpp \
