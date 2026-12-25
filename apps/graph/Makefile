@@ -38,6 +38,8 @@ app_graph_src = $(addprefix apps/graph/,\
 ifeq ($(PLATFORM),simulator)
 SFLAGS += -DGRAPH_SURFACES=1
 app_graph_test_src += $(addprefix apps/graph/surface/,\
+  equation_mesh.cpp \
+  surface_function.cpp \
   surface_mesh.cpp \
   surface_renderer.cpp \
 )

@@ -32,6 +32,8 @@ private:
   virtual void updateNewDataWithExpression(Ion::Storage::Record * record, const Poincare::Expression & expressionToStore, void * expressionAddress, size_t expressionToStoreSize, size_t previousExpressionSize);
   virtual void * expressionAddress(const Ion::Storage::Record * record) const = 0;
   virtual size_t expressionSize(const Ion::Storage::Record * record) const = 0;
+  // Must return a new expression, as it will be altered
+  virtual Poincare::Expression expressionToReduce(const Poincare::Expression & e) const { return e.clone(); }
   bool isCircularlyDefined(const Ion::Storage::Record * record, Poincare::Context * context) const;
   mutable int8_t m_circular;
 };

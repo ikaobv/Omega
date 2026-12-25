@@ -1,6 +1,7 @@
 #ifndef GRAPH_SURFACE_VIEW_H
 #define GRAPH_SURFACE_VIEW_H
 
+#include "equation_mesh.h"
 #include "surface_mesh.h"
 #include "surface_renderer.h"
 #include "../continuous_function_store.h"
@@ -23,10 +24,12 @@ public:
   void reload();
 private:
   static constexpr int k_maxNumberOfSurfaces = 4;
+  float halfHeight() const { return m_hasEquations ? SurfaceRenderer::k_cubeHalfHeight : SurfaceRenderer::k_halfHeight; }
   void render() const;
 
   SurfaceMesh m_meshes[k_maxNumberOfSurfaces];
   int m_numberOfMeshes;
+  bool m_hasEquations;
   SurfaceWindow m_window;
   float m_zMin;
   float m_zMax;

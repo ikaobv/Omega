@@ -1,5 +1,7 @@
 #include <quiz.h>
 #include "helper.h"
+#include "../surface/equation_mesh.h"
+#include "../surface/surface_function.h"
 #include "../surface/surface_mesh.h"
 #include "../surface/surface_renderer.h"
 #include <apps/shared/global_context.h>
@@ -17,16 +19,18 @@ static bool isClose(float a, float b) {
 
 typedef float (*Surface)(float x, float y);
 
-static void assert_surface_is(const char * definition, Surface expected) {
+static void assert_surface_is(const char * definition, Surface expected, bool isFast = true) {
   Preferences::AngleUnit previousAngleUnit = Preferences::sharedPreferences()->angleUnit();
   Preferences::sharedPreferences()->setAngleUnit(Preferences::AngleUnit::Radian);
   GlobalContext globalContext;
   ContinuousFunctionStore store;
   ContinuousFunction * f = addFunction(definition, ContinuousFunction::PlotType::Surface, &store, &globalContext);
+  SurfaceFunction function(f, &globalContext);
+  quiz_assert(function.isFast() == isFast);
   constexpr int n = 5;
   float values[n];
   for (float y : {-2.0f, 0.0f, 1.5f}) {
-    f->evaluateSurfaceRow(-1.0f, 0.5f, y, values, n, &globalContext);
+    function.evaluateRow(-1.0f, 0.5f, y, 0.0f, values, n);
     for (int i = 0; i < n; i++) {
       float z = expected(-1.0f + i * 0.5f, y);
       quiz_assert(std::isnan(z) ? std::isnan(values[i]) : isClose(values[i], z));
@@ -42,6 +46,24 @@ QUIZ_CASE(graph_surface_evaluation) {
   assert_surface_is("y", [](float x, float y) { return y; });
   assert_surface_is("3", [](float x, float y) { return 3.0f; });
   assert_surface_is("√(x*y)", [](float x, float y) { return x * y < 0.0f ? NAN : std::sqrt(x * y); });
+  assert_surface_is("(x-3y)/(4+x^2)-abs(x)^3", [](float x, float y) { return (x - 3.0f * y) / (4.0f + x * x) - std::fabs(x * x * x); });
+  assert_surface_is("ℯ^(-x^2)*ln(y+3)*2^y", [](float x, float y) { return std::exp(-x * x) * std::log(y + 3.0f) * std::pow(2.0f, y); });
+  assert_surface_is("tan(x)+1/(y-5)^2", [](float x, float y) { return std::tan(x) + 1.0f / ((y - 5.0f) * (y - 5.0f)); });
+  // These are left to Poincare
+  assert_surface_is("floor(x)+y", [](float x, float y) { return std::floor(x) + y; }, false);
+  assert_surface_is("cosh(x)*y", [](float x, float y) { return std::cosh(x) * y; }, false);
+}
+
+QUIZ_CASE(graph_surface_angle_unit) {
+  Preferences::AngleUnit previousAngleUnit = Preferences::sharedPreferences()->angleUnit();
+  Preferences::sharedPreferences()->setAngleUnit(Preferences::AngleUnit::Degree);
+  GlobalContext globalContext;
+  ContinuousFunctionStore store;
+  SurfaceFunction function(addFunction("sin(x)+cos(y)", ContinuousFunction::PlotType::Surface, &store, &globalContext), &globalContext);
+  quiz_assert(function.isFast());
+  quiz_assert(isClose(function.evaluate(30.0f, 60.0f, 0.0f), 1.0f));
+  store.removeAll();
+  Preferences::sharedPreferences()->setAngleUnit(previousAngleUnit);
 }
 
 QUIZ_CASE(graph_surface_ignores_stored_y) {
@@ -165,6 +187,88 @@ QUIZ_CASE(graph_surface_stays_in_the_image) {
   for (int i = 0; i < guard; i++) {
     quiz_assert(pixels[i] == KDColorRed && pixels[guard + width * height + i] == KDColorRed);
   }
+}
+
+/* Equations */
+
+static bool isOnSurface(const EquationMesh::Vertex & v, float halfWidth, float tolerance, float (*distance)(float x, float y, float z)) {
+  float scale = halfWidth / EquationMesh::k_unit;
+  return std::fabs(distance(scale * v.x, scale * v.y, scale * v.z)) < tolerance;
+}
+
+static void assert_equation_mesh_is(const char * equation, float halfWidth, bool isFast, float tolerance, float (*distance)(float x, float y, float z)) {
+  static EquationMesh mesh;
+  GlobalContext globalContext;
+  ContinuousFunctionStore store;
+  SurfaceFunction function(addFunction(equation, ContinuousFunction::PlotType::EquationSurface, &store, &globalContext), &globalContext);
+  quiz_assert(function.isFast() == isFast);
+  mesh.clear();
+  mesh.append(&function, halfWidth, KDColorRed);
+  quiz_assert(mesh.numberOfVertices() > 0 && mesh.numberOfQuadrilaterals() > 0 && mesh.numberOfSegments() > 0);
+  for (int i = 0; i < mesh.numberOfVertices(); i++) {
+    quiz_assert(isOnSurface(mesh.vertices()[i], halfWidth, tolerance, distance));
+  }
+  for (int i = 0; i < mesh.numberOfQuadrilaterals(); i++) {
+    for (int j = 0; j < 4; j++) {
+      quiz_assert(mesh.quadrilaterals()[i].vertices[j] < mesh.numberOfVertices());
+    }
+  }
+  for (int i = 0; i < mesh.numberOfSegments(); i++) {
+    quiz_assert(isOnSurface(mesh.segments()[i].a, halfWidth, tolerance, distance));
+    quiz_assert(isOnSurface(mesh.segments()[i].b, halfWidth, tolerance, distance));
+  }
+  store.removeAll();
+}
+
+QUIZ_CASE(graph_equation_mesh) {
+  assert_equation_mesh_is("x^2+y^2+z^2=9", 5.0f, true, 0.05f, [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z) - 3.0f; });
+  // Without a second member, it is null
+  assert_equation_mesh_is("x+2y-z", 5.0f, true, 0.01f, [](float x, float y, float z) { return x + 2.0f * y - z; });
+  // Use Poincare
+  assert_equation_mesh_is("sinh(x)=z", 2.0f, false, 0.1f, [](float x, float y, float z) { return x - std::asinh(z); });
+  // The change of sign at x=0 is not a solution
+  assert_equation_mesh_is("1/x=y", 5.0f, true, 0.5f, [](float x, float y, float z) { return std::fabs(x) > 0.1f ? std::fmin(std::fabs(1.0f / x - y), std::fabs(1.0f / y - x)) : NAN; });
+}
+
+QUIZ_CASE(graph_equation_ignores_stored_variables) {
+  GlobalContext globalContext;
+  for (const char * name : {"y", "z"}) {
+    globalContext.setExpressionForSymbolAbstract(Rational::Builder(7), Symbol::Builder(name, 1));
+  }
+  assert_equation_mesh_is("y+z=x", 5.0f, true, 0.01f, [](float x, float y, float z) { return y + z - x; });
+  Ion::Storage::sharedStorage()->recordNamed("y.exp").destroy();
+  Ion::Storage::sharedStorage()->recordNamed("z.exp").destroy();
+}
+
+static void assert_interesting_half_width_is(const char * equation, float halfWidth) {
+  GlobalContext globalContext;
+  ContinuousFunctionStore store;
+  SurfaceFunction function(addFunction(equation, ContinuousFunction::PlotType::EquationSurface, &store, &globalContext), &globalContext);
+  quiz_assert(EquationMesh::InterestingHalfWidth(&function) == halfWidth);
+  store.removeAll();
+}
+
+QUIZ_CASE(graph_equation_window) {
+  assert_interesting_half_width_is("x^2+y^2+z^2=9", 5.0f);
+  assert_interesting_half_width_is("x^2+y^2+z^2=1", 2.0f);
+  assert_interesting_half_width_is("x^2+y^2+z^2=2500", 50.0f);
+  assert_interesting_half_width_is("x^2+y^2+z^2=0.01", 0.2f);
+  assert_interesting_half_width_is("x^2+y^2=z^2", 5.0f);
+  assert_interesting_half_width_is("z=300", 500.0f);
+  assert_interesting_half_width_is("x^2+y^2+z^2=-1", 5.0f);
+}
+
+QUIZ_CASE(graph_equation_name) {
+  GlobalContext globalContext;
+  ContinuousFunctionStore store;
+  ContinuousFunction * f = addFunction("x+y=z", ContinuousFunction::PlotType::EquationSurface, &store, &globalContext);
+  char name[Shared::Function::k_maxNameWithArgumentSize];
+  f->nameWithArgument(name, sizeof(name));
+  quiz_assert(strcmp(name, "f") == 0);
+  quiz_assert(Shared::Function::ArgumentByteLength(name) == 0);
+  quiz_assert(store.numberOfActiveFunctions() == 0);
+  quiz_assert(store.numberOfActiveSurfaces() == 1);
+  store.removeAll();
 }
 
 }

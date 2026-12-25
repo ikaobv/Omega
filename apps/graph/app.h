@@ -68,6 +68,8 @@ public:
   }
 #if GRAPH_SURFACES
   bool processEvent(Ion::Events::Event event) override;
+  // Equations are accepted as surfaces
+  bool isAcceptableExpression(const Poincare::Expression expression) override;
 #endif
 private:
   App(Snapshot * snapshot);

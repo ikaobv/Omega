@@ -54,6 +54,20 @@ Button * ListController::buttonAtIndex(int index, ButtonRowController::Position 
   return const_cast<Button *>(buttons[index]);
 }
 
+bool ListController::editSelectedRecordWithText(const char * text) {
+  /* Equations can only be drawn as surfaces: do not require the user to choose
+   * the right type first. */
+  App * app = App::app();
+  Poincare::Expression e = Poincare::Expression::Parse(text, app->localContext());
+  if (!e.isUninitialized() && e.type() == Poincare::ExpressionNode::Type::Equal) {
+    Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
+    modelStore()->modelForRecord(record)->setPlotType(ContinuousFunction::PlotType::EquationSurface, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
+  }
+  bool result = Shared::FunctionListController::editSelectedRecordWithText(text);
+  computeTitlesColumnWidth();
+  return result;
+}
+
 void ListController::openSurfaces() {
   ContinuousFunctionStore * store = modelStore();
   if (store->numberOfActiveSurfaces() == 0) {
@@ -209,6 +223,9 @@ void ListController::willDisplayTitleCellAtIndex(HighlightCell * cell, int j) {
     // Set name and color if the name is not being edited
     ExpiringPointer<ContinuousFunction> function = modelStore()->modelForRecord(modelStore()->recordAtIndex(j));
     setFunctionNameInTextField(function, titleCell->textField());
+    static constexpr const char * k_equationSeparator = ":";
+    static constexpr const char * k_functionSeparator = "=";
+    titleCell->setSeparator(function->isEquation() ? k_equationSeparator : k_functionSeparator);
     KDColor functionNameColor = function->isActive() ? function->color() : Palette::SecondaryText;
     titleCell->setColor(functionNameColor);
   }

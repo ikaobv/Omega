@@ -33,13 +33,14 @@ public:
   CodePoint symbol() const override;
   Poincare::Expression expressionReduced(Poincare::Context * context) const override;
 
-  // The types that are plotted as curves, thus without Surface
+  // The types that are plotted as curves, thus without surfaces
   static constexpr int k_numberOfPlotTypes = 3;
   enum class PlotType : uint8_t {
     Cartesian = 0,
     Polar = 1,
     Parametric = 2,
-    Surface = 3 // z = f(x,y)
+    Surface = 3, // z = f(x,y)
+    EquationSurface = 4 // Equation in x, y and z, such as x^2+y^2+z^2=9
   };
   PlotType plotType() const;
   void setPlotType(PlotType plotType, Poincare::Preferences::AngleUnit angleUnit, Poincare::Context * context);
@@ -56,10 +57,11 @@ public:
     return privateEvaluateXYAtParameter<double>(t, context);
   }
 
-  /* Evaluate a surface at y and x = xStart, xStart + xStep, etc. The domain of
-   * the function restricts x. */
-  bool isSurface() const override { return plotType() == PlotType::Surface; }
-  void evaluateSurfaceRow(float xStart, float xStep, float y, float * values, int numberOfValues, Poincare::Context * context) const;
+  /* Surfaces are evaluated by Graph::SurfaceFunction.
+   * The reduced expression of an equation is the difference between its sides. */
+  static bool IsSurfaceType(PlotType plotType) { return plotType == PlotType::Surface || plotType == PlotType::EquationSurface; }
+  bool isSurface() const override { return IsSurfaceType(plotType()); }
+  bool isEquation() const override { return plotType() == PlotType::EquationSurface; }
 
   // Derivative
   bool displayDerivative() const;
@@ -133,6 +135,7 @@ private:
   private:
     void * expressionAddress(const Ion::Storage::Record * record) const override;
     size_t expressionSize(const Ion::Storage::Record * record) const override;
+    Poincare::Expression expressionToReduce(const Poincare::Expression & e) const override;
   };
   size_t metaDataSize() const override { return sizeof(RecordDataBuffer); }
   const ExpressionModel * model() const override { return &m_model; }

@@ -15,6 +15,7 @@ I18n::Message Message(int index) {
     I18n::Message::ParametricType,
 #if GRAPH_SURFACES
     I18n::Message::SurfaceType,
+    I18n::Message::EquationSurfaceType,
 #endif
   };
   return message[index];
@@ -28,6 +29,7 @@ Poincare::Layout Layout(int index) {
     "[[x][y]]=f(t)",
 #if GRAPH_SURFACES
     "z=f(x,y)",
+    "f(x,y,z)=0",
 #endif
   };
   const char * text = texts[index];

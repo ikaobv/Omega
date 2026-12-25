@@ -44,16 +44,28 @@ static KDColor mix(KDColor a, KDColor b, float ratioOfB) {
   return KDColor::blend(b, a, static_cast<uint8_t>(255.0f * std::max(0.0f, std::min(1.0f, ratioOfB))));
 }
 
-void SurfaceMesh::computeColors(KDColor baseColor, float zMin, float zMax, float halfHeight) {
-  KDColor lightest = mix(baseColor, KDColorWhite, 0.7f);
-  KDColor darkest = mix(baseColor, KDColorBlack, 0.45f);
-  m_lineColor = mix(baseColor, KDColorBlack, 0.7f);
-  float zScale = 2.0f * halfHeight / (zMax - zMin);
-  constexpr float tileWidth = 2.0f / k_numberOfTiles;
+KDColor SurfaceMesh::LineColor(KDColor baseColor) {
+  return mix(baseColor, KDColorBlack, 0.7f);
+}
+
+KDColor SurfaceMesh::TileColor(KDColor baseColor, float height, float normalX, float normalY, float normalZ) {
+  height = std::max(0.0f, std::min(1.0f, height));
+  KDColor color = height < 0.5f ? mix(mix(baseColor, KDColorWhite, 0.7f), baseColor, 2.0f * height) : mix(baseColor, mix(baseColor, KDColorBlack, 0.45f), 2.0f * height - 1.0f);
   // Normalized direction of the light
   constexpr float lightX = 0.36f;
   constexpr float lightY = -0.48f;
   constexpr float lightZ = 0.8f;
+  float norm = std::sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
+  float light = norm > 0.0f ? (normalX * lightX + normalY * lightY + normalZ * lightZ) / norm : 0.0f;
+  // Both sides of the surface are visible, neither should be all black
+  constexpr float k_maxShadow = 0.35f;
+  return mix(color, KDColorBlack, k_maxShadow * (1.0f - light) / 2.0f);
+}
+
+void SurfaceMesh::computeColors(KDColor baseColor, float zMin, float zMax, float halfHeight) {
+  m_lineColor = LineColor(baseColor);
+  float zScale = 2.0f * halfHeight / (zMax - zMin);
+  constexpr float tileWidth = 2.0f / k_numberOfTiles;
   for (int i = 0; i < k_numberOfTiles; i++) {
     for (int j = 0; j < k_numberOfTiles; j++) {
       float a = m_values[i][j];
@@ -66,15 +78,9 @@ void SurfaceMesh::computeColors(KDColor baseColor, float zMin, float zMax, float
         m_tileColors[i][j] = baseColor;
         continue;
       }
-      height = std::max(0.0f, std::min(1.0f, height));
-      KDColor color = height < 0.5f ? mix(lightest, baseColor, 2.0f * height) : mix(baseColor, darkest, 2.0f * height - 1.0f);
-      // The normal is (-dz/dx, -dz/dy, 1)
       float slopeX = zScale * (b + d - a - c) / (2.0f * tileWidth);
       float slopeY = zScale * (c + d - a - b) / (2.0f * tileWidth);
-      float light = (lightZ - slopeX * lightX - slopeY * lightY) / std::sqrt(1.0f + slopeX * slopeX + slopeY * slopeY);
-      // Both sides of the surface are visible, neither should be all black
-      constexpr float k_maxShadow = 0.35f;
-      m_tileColors[i][j] = mix(color, KDColorBlack, k_maxShadow * (1.0f - light) / 2.0f);
+      m_tileColors[i][j] = TileColor(baseColor, height, -slopeX, -slopeY, 1.0f);
     }
   }
 }

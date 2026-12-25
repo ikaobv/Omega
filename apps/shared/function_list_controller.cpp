@@ -264,7 +264,8 @@ KDCoordinate FunctionListController::maxFunctionNameWidth() {
     const char * functionName = record.fullName();
     const char * dotPosition = strchr(functionName, Ion::Storage::k_dotChar);
     assert(dotPosition != nullptr);
-    int argumentLength = static_cast<FunctionStore *>(modelStore())->modelForRecord(record)->isSurface() ? Function::k_parenthesedXYArgumentByteLength : Function::k_parenthesedArgumentCodePointLength;
+    ExpiringPointer<Function> function = static_cast<FunctionStore *>(modelStore())->modelForRecord(record);
+    int argumentLength = function->isEquation() ? 0 : (function->isSurface() ? Function::k_parenthesedXYArgumentByteLength : Function::k_parenthesedArgumentCodePointLength);
     maxNameLength = std::max(maxNameLength, static_cast<int>(dotPosition-functionName) + argumentLength);
   }
   return nameWidth(maxNameLength);

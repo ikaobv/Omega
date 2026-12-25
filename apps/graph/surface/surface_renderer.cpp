@@ -25,11 +25,13 @@ void SurfaceCamera::magnify(float ratio) {
   magnification = std::max(k_minMagnification, std::min(k_maxMagnification, magnification * ratio));
 }
 
-SurfaceRenderer::SurfaceRenderer(KDColor * pixels, KDSize size, SurfaceCamera camera, float eyeOffset) :
+SurfaceRenderer::SurfaceRenderer(KDColor * pixels, KDSize size, SurfaceCamera camera, float eyeOffset, float halfHeight) :
   m_pixels(pixels),
   m_width(size.width()),
   m_height(size.height()),
   m_eyeOffset(eyeOffset),
+  m_halfHeight(halfHeight),
+  m_scale(halfHeight > k_halfHeight ? k_cubeScale : 1.0f),
   m_focal(1.2f * size.height()),
   m_magnification(camera.magnification),
   m_sinAzimuth(std::sin(camera.azimuth)),
@@ -41,6 +43,9 @@ SurfaceRenderer::SurfaceRenderer(KDColor * pixels, KDSize size, SurfaceCamera ca
 }
 
 SurfaceRenderer::Point SurfaceRenderer::project(float x, float y, float z) const {
+  x *= m_scale;
+  y *= m_scale;
+  z *= m_scale;
   float right = -m_sinAzimuth * x + m_cosAzimuth * y;
   float towardsCamera = m_cosAzimuth * x + m_sinAzimuth * y;
   float up = m_cosElevation * z - m_sinElevation * towardsCamera;
@@ -164,7 +169,7 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
   // The floor edges that are the closest to the camera
   float nearX = m_cosAzimuth >= 0.0f ? 1.0f : -1.0f;
   float nearY = m_sinAzimuth >= 0.0f ? 1.0f : -1.0f;
-  Point center = project(0.0f, 0.0f, -k_halfHeight);
+  Point center = project(0.0f, 0.0f, -m_halfHeight);
   struct {
     const char * text;
     float x;
@@ -176,8 +181,8 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
   for (int i = 0; i < 6; i++) {
     // Push the labels outside of the floor, perpendicularly to its edge
     bool alongX = i < 3;
-    Point p = project(floorLabels[i].x, floorLabels[i].y, -k_halfHeight);
-    Point inside = project(alongX ? floorLabels[i].x : 0.0f, alongX ? 0.0f : floorLabels[i].y, -k_halfHeight);
+    Point p = project(floorLabels[i].x, floorLabels[i].y, -m_halfHeight);
+    Point inside = project(alongX ? floorLabels[i].x : 0.0f, alongX ? 0.0f : floorLabels[i].y, -m_halfHeight);
     float dx = p.x - inside.x;
     float dy = p.y - inside.y;
     float norm = std::sqrt(dx * dx + dy * dy);
@@ -194,7 +199,7 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
   int leftmost = 0;
   Point floor[4];
   for (int i = 0; i < 4; i++) {
-    floor[i] = project(corners[i][0], corners[i][1], -k_halfHeight);
+    floor[i] = project(corners[i][0], corners[i][1], -m_halfHeight);
     /* Compare without parallax nor perspective, so that both eyes choose the
      * same corner. */
     if (-m_sinAzimuth * corners[i][0] + m_cosAzimuth * corners[i][1] < -m_sinAzimuth * corners[leftmost][0] + m_cosAzimuth * corners[leftmost][1]) {
@@ -204,12 +209,12 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
   float zAxisX = corners[leftmost][0];
   float zAxisY = corners[leftmost][1];
   Point zBottom = floor[leftmost];
-  Point zTop = project(zAxisX, zAxisY, k_halfHeight);
+  Point zTop = project(zAxisX, zAxisY, m_halfHeight);
   if (m_cosElevation > 0.4f) {
     // Seen from above, the vertical axis is too short to be labeled
-    drawLabel(labels.zMin, project(zAxisX, zAxisY, -0.65f * k_halfHeight), -1.0f, 0.0f, style);
+    drawLabel(labels.zMin, project(zAxisX, zAxisY, -0.65f * m_halfHeight), -1.0f, 0.0f, style);
     drawLabel("z", project(zAxisX, zAxisY, 0.0f), -1.0f, 0.0f, style);
-    drawLabel(labels.zMax, project(zAxisX, zAxisY, 0.95f * k_halfHeight), -1.0f, 0.0f, style);
+    drawLabel(labels.zMax, project(zAxisX, zAxisY, 0.95f * m_halfHeight), -1.0f, 0.0f, style);
   }
 
   // Lines leave no trace in the depth buffer: surfaces are drawn over them
@@ -222,7 +227,7 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
 void SurfaceRenderer::drawMesh(const SurfaceMesh * mesh, float zMin, float zMax) {
   constexpr int n = SurfaceMesh::k_numberOfPoints;
   static Point points[n][n];
-  float zScale = 2.0f * k_halfHeight / (zMax - zMin);
+  float zScale = 2.0f * m_halfHeight / (zMax - zMin);
   float zCenter = 0.5f * (zMin + zMax);
   constexpr float step = 2.0f / SurfaceMesh::k_numberOfTiles;
   for (int i = 0; i < n; i++) {
@@ -258,8 +263,6 @@ void SurfaceRenderer::drawMesh(const SurfaceMesh * mesh, float zMin, float zMax)
     }
   }
 
-  // Slightly bring the lines forward so that they stand out from their tiles
-  constexpr int32_t bias = k_maxDepth / 150;
   for (int i = 0; i < n; i += k_tilesBetweenLines) {
     for (int j = 0; j < n - 1; j++) {
       for (bool alongX : {true, false}) {
@@ -268,10 +271,29 @@ void SurfaceRenderer::drawMesh(const SurfaceMesh * mesh, float zMin, float zMax)
         float zp = alongX ? mesh->value(i, j) : mesh->value(j, i);
         float zq = alongX ? mesh->value(i, j + 1) : mesh->value(j + 1, i);
         if (p.isDefined && q.isDefined && std::min(zp, zq) <= zMax && std::max(zp, zq) >= zMin) {
-          drawSegment(p, q, mesh->lineColor(), bias);
+          drawSegment(p, q, mesh->lineColor(), k_lineDepthBias);
         }
       }
     }
+  }
+}
+
+void SurfaceRenderer::drawMesh(const EquationMesh * mesh) {
+  assert(m_halfHeight == k_cubeHalfHeight);
+  static Point points[EquationMesh::k_maxNumberOfVertices];
+  constexpr float scale = 1.0f / EquationMesh::k_unit;
+  for (int i = 0; i < mesh->numberOfVertices(); i++) {
+    const EquationMesh::Vertex & v = mesh->vertices()[i];
+    points[i] = project(scale * v.x, scale * v.y, scale * v.z);
+  }
+  for (int i = 0; i < mesh->numberOfQuadrilaterals(); i++) {
+    const EquationMesh::Quadrilateral & q = mesh->quadrilaterals()[i];
+    drawTriangle(points[q.vertices[0]], points[q.vertices[1]], points[q.vertices[2]], q.color);
+    drawTriangle(points[q.vertices[0]], points[q.vertices[2]], points[q.vertices[3]], q.color);
+  }
+  for (int i = 0; i < mesh->numberOfSegments(); i++) {
+    const EquationMesh::Segment & s = mesh->segments()[i];
+    drawSegment(project(scale * s.a.x, scale * s.a.y, scale * s.a.z), project(scale * s.b.x, scale * s.b.y, scale * s.b.z), s.color, k_lineDepthBias);
   }
 }
 

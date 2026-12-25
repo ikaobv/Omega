@@ -20,6 +20,8 @@ public:
   // ButtonRowDelegate
   int numberOfButtons(ButtonRowController::Position position) const override;
   Button * buttonAtIndex(int index, ButtonRowController::Position position) const override;
+  // ExpressionModelListController
+  bool editSelectedRecordWithText(const char * text) override;
 #endif
   // TextFieldDelegate
   bool textFieldDidFinishEditing(TextField * textField, const char * text, Ion::Events::Event event) override;

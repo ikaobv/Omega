@@ -46,28 +46,30 @@ void SurfaceController::computeMeshes() {
 }
 
 float SurfaceController::defaultHalfWidth() const {
-  constexpr float k_defaultHalfWidth = 5.0f;
   Preferences::AngleUnit angleUnit = Preferences::sharedPreferences()->angleUnit();
-  if (angleUnit == Preferences::AngleUnit::Radian) {
-    return k_defaultHalfWidth;
-  }
-  /* sin(x) looks flat between -5° and 5°. Display a whole number of periods if
-   * there are trigonometric functions. */
   App * app = App::app();
   ContinuousFunctionStore * store = app->functionStore();
   int numberOfSurfaces = store->numberOfActiveSurfaces();
+  float result = 0.0f;
   for (int i = 0; i < numberOfSurfaces; i++) {
-    Expression e = store->modelForRecord(store->activeSurfaceAtIndex(i))->expressionReduced(app->localContext());
-    bool isTrigonometric = e.hasExpression([](const Expression e, const void * context) {
+    Shared::ExpiringPointer<Shared::ContinuousFunction> f = store->modelForRecord(store->activeSurfaceAtIndex(i));
+    bool isTrigonometric = f->expressionReduced(app->localContext()).hasExpression([](const Expression e, const void * context) {
       return e.type() == ExpressionNode::Type::Sine
           || e.type() == ExpressionNode::Type::Cosine
           || e.type() == ExpressionNode::Type::Tangent;
     }, nullptr);
-    if (isTrigonometric) {
+    if (isTrigonometric && angleUnit != Preferences::AngleUnit::Radian) {
+      /* sin(x) looks flat between -5° and 5°. Display a whole number of periods
+       * if there are trigonometric functions. */
       return 2.0f * Trigonometry::PiInAngleUnit(angleUnit);
     }
+    if (f->isEquation()) {
+      SurfaceFunction function(f.operator->(), app->localContext());
+      result = std::max(result, EquationMesh::InterestingHalfWidth(&function));
+    }
   }
-  return k_defaultHalfWidth;
+  constexpr float k_defaultHalfWidth = 5.0f;
+  return result > 0.0f ? result : k_defaultHalfWidth;
 }
 
 bool SurfaceController::handleAnalogInput() {

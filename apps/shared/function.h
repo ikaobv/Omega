@@ -29,7 +29,7 @@ public:
   constexpr static int k_parenthesedXNTArgumentByteLength = 3;
   constexpr static int k_parenthesedXYArgumentByteLength = 5;
   constexpr static int k_maxNameWithArgumentSize = Poincare::SymbolAbstract::k_maxNameSize + k_parenthesedXYArgumentByteLength; /* Function name and null-terminating char + "(x,y)" */;
-  // Length of the "(x)" at the end of a name with argument
+  // Length of the "(x)" at the end of a name with argument, null for equations
   static int ArgumentByteLength(const char * nameWithArgument);
 
   // Constructors
@@ -54,6 +54,8 @@ public:
 
   // Surfaces depend on two variables, they cannot be drawn nor tabulated as curves
   virtual bool isSurface() const { return false; }
+  // Equations have a name but no arguments: they are not functions of x
+  virtual bool isEquation() const { return false; }
 
   // Evaluation
   virtual Poincare::Coordinate2D<float> evaluateXYAtParameter(float t, Poincare::Context * context) const = 0;

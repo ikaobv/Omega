@@ -47,6 +47,11 @@ public:
    * when its half width is 1. */
   void computeColors(KDColor baseColor, float zMin, float zMax, float halfHeight);
 
+  /* The color of a tile whose height is between 0 and 1, and whose normal has
+   * the given direction. */
+  static KDColor TileColor(KDColor baseColor, float height, float normalX, float normalY, float normalZ);
+  static KDColor LineColor(KDColor baseColor);
+
 private:
   float m_values[k_numberOfPoints][k_numberOfPoints];
   KDColor m_tileColors[k_numberOfTiles][k_numberOfTiles];

@@ -25,8 +25,10 @@ void KDIonContext::updatePostProcessingEffects() {
   }
   if (zoomEnabled && !zoomInhibit) {
     zoom.setTarget(rootContext);
-    zoom.setTargetArea(KDRect(0,0,320,240));
-    zoom.setViewingArea(KDRect(80*(zoomPosition%3),120-60*(zoomPosition/3),160,120));
+    constexpr KDCoordinate width = Ion::Display::Width;
+    constexpr KDCoordinate height = Ion::Display::Height;
+    zoom.setTargetArea(KDRect(0, 0, width, height));
+    zoom.setViewingArea(KDRect(width/4*(zoomPosition%3), height/2 - height/4*(zoomPosition/3), width/2, height/2));
     rootContext = &zoom;
   }
   if (gammaEnabled) {

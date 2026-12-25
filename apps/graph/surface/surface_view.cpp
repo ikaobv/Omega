@@ -15,10 +15,12 @@ constexpr int SurfaceView::k_maxNumberOfSurfaces;
 
 static KDColor sLeftPixels[SurfaceRenderer::k_maxWidth * SurfaceRenderer::k_maxHeight];
 static KDColor sRightPixels[SurfaceRenderer::k_maxWidth * SurfaceRenderer::k_maxHeight];
+static EquationMesh sEquationMesh;
 
 SurfaceView::SurfaceView() :
   View(),
   m_numberOfMeshes(0),
+  m_hasEquations(false),
   m_zMin(-1.0f),
   m_zMax(1.0f),
   m_separation(0.0f),
@@ -28,14 +30,27 @@ SurfaceView::SurfaceView() :
 
 void SurfaceView::computeMeshes(ContinuousFunctionStore * store, SurfaceWindow window, Poincare::Context * context) {
   m_window = window;
-  m_numberOfMeshes = std::min(store->numberOfActiveSurfaces(), k_maxNumberOfSurfaces);
+  m_numberOfMeshes = 0;
+  m_hasEquations = false;
+  sEquationMesh.clear();
+  KDColor colors[k_maxNumberOfSurfaces];
   bool hasRange = false;
-  for (int k = 0; k < m_numberOfMeshes; k++) {
+  int numberOfSurfaces = std::min(store->numberOfActiveSurfaces(), k_maxNumberOfSurfaces);
+  for (int k = 0; k < numberOfSurfaces; k++) {
     ExpiringPointer<ContinuousFunction> f = store->modelForRecord(store->activeSurfaceAtIndex(k));
-    SurfaceMesh * mesh = m_meshes + k;
+    KDColor color = f->color();
+    bool isEquation = f->isEquation();
+    SurfaceFunction function(f.operator->(), context);
+    if (isEquation) {
+      m_hasEquations = true;
+      sEquationMesh.append(&function, window.max(), color);
+      continue;
+    }
+    SurfaceMesh * mesh = m_meshes + m_numberOfMeshes;
+    colors[m_numberOfMeshes++] = color;
     float step = (window.max() - window.min()) / SurfaceMesh::k_numberOfTiles;
     for (int i = 0; i < SurfaceMesh::k_numberOfPoints; i++) {
-      f->evaluateSurfaceRow(window.min(), step, window.min() + i * step, mesh->row(i), SurfaceMesh::k_numberOfPoints, context);
+      function.evaluateRow(window.min(), step, window.min() + i * step, 0.0f, mesh->row(i), SurfaceMesh::k_numberOfPoints);
     }
     float zMin, zMax;
     if (mesh->interestingRange(&zMin, &zMax)) {
@@ -44,7 +59,10 @@ void SurfaceView::computeMeshes(ContinuousFunctionStore * store, SurfaceWindow w
       hasRange = true;
     }
   }
-  if (!hasRange) {
+  if (m_hasEquations) {
+    m_zMin = window.min();
+    m_zMax = window.max();
+  } else if (!hasRange) {
     m_zMin = -1.0f;
     m_zMax = 1.0f;
   }
@@ -56,8 +74,7 @@ void SurfaceView::computeMeshes(ContinuousFunctionStore * store, SurfaceWindow w
     m_zMax += margin;
   }
   for (int k = 0; k < m_numberOfMeshes; k++) {
-    KDColor color = store->modelForRecord(store->activeSurfaceAtIndex(k))->color();
-    m_meshes[k].computeColors(color, m_zMin, m_zMax, SurfaceRenderer::k_halfHeight);
+    m_meshes[k].computeColors(colors[k], m_zMin, m_zMax, halfHeight());
   }
   reload();
 }
@@ -95,10 +112,13 @@ void SurfaceView::render() const {
   bool stereo = m_separation > 0.0f;
   float eyeOffset = m_separation * SurfaceRenderer::k_maxEyeOffset;
   for (int eye = 0; eye < 1 + stereo; eye++) {
-    SurfaceRenderer renderer(eye == 0 ? sLeftPixels : sRightPixels, bounds().size(), m_camera, eye == 0 ? -eyeOffset : eyeOffset);
+    SurfaceRenderer renderer(eye == 0 ? sLeftPixels : sRightPixels, bounds().size(), m_camera, eye == 0 ? -eyeOffset : eyeOffset, halfHeight());
     renderer.drawBackground(style, labels);
     for (int k = 0; k < m_numberOfMeshes; k++) {
       renderer.drawMesh(m_meshes + k, m_zMin, m_zMax);
+    }
+    if (m_hasEquations) {
+      renderer.drawMesh(&sEquationMesh);
     }
   }
   m_imageIsValid = true;

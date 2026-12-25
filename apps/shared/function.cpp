@@ -42,6 +42,9 @@ Function::NameNotCompliantError Function::BaseNameCompliant(const char * baseNam
 }
 
 int Function::ArgumentByteLength(const char * nameWithArgument) {
+  if (!UTF8Helper::HasCodePoint(nameWithArgument, '(')) {
+    return 0;
+  }
   if (UTF8Helper::HasCodePoint(nameWithArgument, ',')) {
     return k_parenthesedXYArgumentByteLength;
   }
@@ -76,6 +79,9 @@ int Function::nameWithArgument(char * buffer, size_t bufferSize) {
   assert(funcNameSize > 0);
   size_t result = funcNameSize;
   assert(result <= bufferSize);
+  if (isEquation()) {
+    return result;
+  }
   buffer[result++] = '(';
   assert(result <= bufferSize);
   assert(UTF8Decoder::CharSizeOfCodePoint(symbol()) <= 2);

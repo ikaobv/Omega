@@ -88,6 +88,15 @@ bool App::processEvent(Ion::Events::Event event) {
   }
   return FunctionApp::processEvent(event);
 }
+
+bool App::isAcceptableExpression(const Expression expression) {
+  if (m_inputViewController.isEditing() && !expression.isUninitialized() && expression.type() == ExpressionNode::Type::Equal) {
+    return TextFieldDelegateApp::isAcceptableExpression(expression.childAtIndex(0))
+      && TextFieldDelegateApp::isAcceptableExpression(expression.childAtIndex(1))
+      && ExpressionCanBeSerialized(expression, false, Expression(), localContext());
+  }
+  return FunctionApp::isAcceptableExpression(expression);
+}
 #endif
 
 CodePoint App::XNT() {
