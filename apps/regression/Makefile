@@ -36,6 +36,23 @@ app_regression_src = $(addprefix apps/regression/,\
   store_parameter_controller.cpp \
 )
 
+# The 3D tab uses the surfaces of the Graph app
+ifeq ($(PLATFORM),simulator)
+ifneq ($(filter graph,$(EPSILON_APPS)),)
+SFLAGS += -DREGRESSION_SURFACES=1
+app_regression_test_src += apps/regression/space/space_store.cpp
+app_regression_src += $(addprefix apps/regression/space/,\
+  space_banner_view.cpp \
+  space_column_controller.cpp \
+  space_data_controller.cpp \
+  space_graph_controller.cpp \
+  space_model_controller.cpp \
+  space_view.cpp \
+)
+tests_src += apps/regression/test/space.cpp
+endif
+endif
+
 app_regression_src += $(app_regression_test_src)
 apps_src += $(app_regression_src)
 

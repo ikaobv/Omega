@@ -20,7 +20,18 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
   },
   m_expressionCells{},
   m_parameterController(this, this, I18n::Message::FunctionColor, I18n::Message::DeleteFunction, inputEventHandlerDelegate)
+#if GRAPH_SURFACES
+  , m_surfacesButton(this, I18n::Message::SurfacesButton, Invocation([](void * context, void * sender) {
+      static_cast<ListController *>(context)->openSurfaces();
+      return true;
+    }, this), KDFont::SmallFont, Palette::ButtonText)
+#endif
 {
+#if GRAPH_SURFACES
+  // Shorter labels to make room for the third button
+  m_plotButton.setMessage(I18n::Message::CurvesButton);
+  m_valuesButton.setMessage(I18n::Message::ValuesTab);
+#endif
   for (int i = 0; i < k_maxNumberOfDisplayableRows; i++) {
     m_expressionCells[i].setLeftMargin(k_expressionMargin);
   }
@@ -29,6 +40,51 @@ ListController::ListController(Responder * parentResponder, ButtonRowController 
 const char * ListController::title() {
   return I18n::translate(I18n::Message::FunctionTab);
 }
+
+#if GRAPH_SURFACES
+int ListController::numberOfButtons(ButtonRowController::Position position) const {
+  return position == ButtonRowController::Position::Bottom ? 3 : 0;
+}
+
+Button * ListController::buttonAtIndex(int index, ButtonRowController::Position position) const {
+  if (position == ButtonRowController::Position::Top) {
+    return nullptr;
+  }
+  const Button * buttons[] = {&m_plotButton, &m_surfacesButton, &m_valuesButton};
+  return const_cast<Button *>(buttons[index]);
+}
+
+bool ListController::editSelectedRecordWithText(const char * text) {
+  /* Equations can only be drawn as surfaces: do not require the user to choose
+   * the right type first. */
+  App * app = App::app();
+  Poincare::Expression e = Poincare::Expression::Parse(text, app->localContext());
+  if (!e.isUninitialized() && e.type() == Poincare::ExpressionNode::Type::Equal) {
+    Ion::Storage::Record record = modelStore()->recordAtIndex(modelIndexForRow(selectedRow()));
+    modelStore()->modelForRecord(record)->setPlotType(ContinuousFunction::PlotType::EquationSurface, Poincare::Preferences::sharedPreferences()->angleUnit(), app->localContext());
+  }
+  bool result = Shared::FunctionListController::editSelectedRecordWithText(text);
+  computeTitlesColumnWidth();
+  return result;
+}
+
+void ListController::openSurfaces() {
+  ContinuousFunctionStore * store = modelStore();
+  if (store->numberOfActiveSurfaces() == 0) {
+    Ion::Storage::Record::ErrorStatus error = store->addEmptyModel();
+    if (error == Ion::Storage::Record::ErrorStatus::NotEnoughSpaceAvailable) {
+      return;
+    }
+    assert(error == Ion::Storage::Record::ErrorStatus::None);
+    Ion::Storage::Record record = store->recordAtIndex(store->numberOfModels() - 1);
+    store->modelForRecord(record)->setPlotType(ContinuousFunction::PlotType::Surface, Poincare::Preferences::sharedPreferences()->angleUnit(), App::app()->localContext());
+    didChangeModelsList();
+    selectableTableView()->reloadData(false);
+  }
+  constexpr int k_surfacesTab = 3;
+  tabController()->setActiveTab(k_surfacesTab);
+}
+#endif
 
 void ListController::renameSelectedFunction() {
   assert(selectedColumn() == 0);
@@ -49,7 +105,7 @@ bool ListController::textFieldDidFinishEditing(TextField * textField, const char
   assert(textField != nullptr);
   // Compute the new name
   size_t textLength = strlen(text);
-  size_t argumentLength = UTF8Helper::HasCodePoint(text, UCodePointGreekSmallLetterTheta) ? Function::k_parenthesedThetaArgumentByteLength : Function::k_parenthesedXNTArgumentByteLength;
+  size_t argumentLength = Function::ArgumentByteLength(text);
   constexpr int maxBaseNameSize = Function::k_maxNameWithArgumentSize;
   char baseName[maxBaseNameSize];
   if (textLength <= argumentLength) {
@@ -167,6 +223,9 @@ void ListController::willDisplayTitleCellAtIndex(HighlightCell * cell, int j) {
     // Set name and color if the name is not being edited
     ExpiringPointer<ContinuousFunction> function = modelStore()->modelForRecord(modelStore()->recordAtIndex(j));
     setFunctionNameInTextField(function, titleCell->textField());
+    static constexpr const char * k_equationSeparator = ":";
+    static constexpr const char * k_functionSeparator = "=";
+    titleCell->setSeparator(function->isEquation() ? k_equationSeparator : k_functionSeparator);
     KDColor functionNameColor = function->isActive() ? function->color() : Palette::SecondaryText;
     titleCell->setColor(functionNameColor);
   }
@@ -186,6 +245,9 @@ void ListController::setFunctionNameInTextField(ExpiringPointer<ContinuousFuncti
   assert(textField != nullptr);
   char bufferName[BufferTextView::k_maxNumberOfChar];
   function->nameWithArgument(bufferName, BufferTextView::k_maxNumberOfChar);
+  /* Cells are reused: the extension must never be longer than the text, and its
+   * length depends on the type of the function. */
+  static_cast<TextFieldWithMaxLengthAndExtension *>(textField)->setExtensionLength(Function::ArgumentByteLength(bufferName));
   textField->setText(bufferName);
 }
 

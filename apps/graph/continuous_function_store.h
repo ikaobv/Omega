@@ -15,6 +15,12 @@ public:
   Ion::Storage::Record activeRecordOfTypeAtIndex(Shared::ContinuousFunction::PlotType plotType, int i) const {
     return recordSatisfyingTestAtIndex(i, &isFunctionActiveOfType, &plotType);
   }
+  int numberOfActiveSurfaces() const {
+    return numberOfModelsSatisfyingTest(&isSurfaceActive, nullptr);
+  }
+  Ion::Storage::Record activeSurfaceAtIndex(int i) const {
+    return recordSatisfyingTestAtIndex(i, &isSurfaceActive, nullptr);
+  }
   Shared::ExpiringPointer<Shared::ContinuousFunction> modelForRecord(Ion::Storage::Record record) const { return Shared::ExpiringPointer<Shared::ContinuousFunction>(static_cast<Shared::ContinuousFunction *>(privateModelForRecord(record))); }
   Shared::ContinuousFunctionCache * cacheAtIndex(int i) const { return (i < Shared::ContinuousFunctionCache::k_numberOfAvailableCaches) ? m_functionCaches + i : nullptr; }
   Ion::Storage::Record::ErrorStatus addEmptyModel() override;
@@ -25,6 +31,10 @@ private:
   static bool isFunctionActiveOfType(Shared::ExpressionModelHandle * model, void * context) {
     Shared::ContinuousFunction::PlotType plotType = *static_cast<Shared::ContinuousFunction::PlotType *>(context);
     return isFunctionActive(model, context) && plotType == static_cast<Shared::ContinuousFunction *>(model)->plotType();
+  }
+  static bool isSurfaceActive(Shared::ExpressionModelHandle * model, void * context) {
+    Shared::ContinuousFunction * f = static_cast<Shared::ContinuousFunction *>(model);
+    return isModelDefined(model, context) && f->isActive() && f->isSurface();
   }
   mutable Shared::ContinuousFunction m_functions[k_maxNumberOfMemoizedModels];
   mutable Shared::ContinuousFunctionCache m_functionCaches[Shared::ContinuousFunctionCache::k_numberOfAvailableCaches];

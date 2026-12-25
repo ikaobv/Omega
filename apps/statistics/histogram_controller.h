@@ -28,7 +28,7 @@ public:
   void willExitResponderChain(Responder * nextFirstResponder) override;
 private:
   constexpr static int k_maxNumberOfBarsPerWindow = 100;
-  constexpr static int k_maxIntervalLegendLength = 33;
+  constexpr static int k_maxIntervalLegendLength = 33 + (Ion::Display::Width - 320) / 7; // Fill the first line of the banner
   constexpr static int k_maxLegendLength = 13;
   constexpr static int k_maxNumberOfCharacters = 30;
   void highlightSelection() override;

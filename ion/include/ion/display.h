@@ -23,9 +23,15 @@ void pullRect(KDRect r, KDColor * pixels);
 
 bool waitForVBlank();
 
-constexpr int Width = 320;
+/* The calculators have 320 pixels per row. Platforms whose screen is wider can
+ * define ION_DISPLAY_WIDTH. Pixels are always square. */
+#ifndef ION_DISPLAY_WIDTH
+#define ION_DISPLAY_WIDTH 320
+#endif
+
+constexpr int Width = ION_DISPLAY_WIDTH;
 constexpr int Height = 240;
-constexpr int WidthInTenthOfMillimeter = 576;
+constexpr int WidthInTenthOfMillimeter = 576 * Width / 320;
 constexpr int HeightInTenthOfMillimeter = 432;
 
 // For Power On Self tests

@@ -21,6 +21,13 @@ void FunctionTitleCell::setBaseline(KDCoordinate baseline) {
   }
 }
 
+void FunctionTitleCell::setSeparator(const char * separator) {
+  if (m_separator != separator) {
+    m_separator = separator;
+    reloadCell();
+  }
+}
+
 void FunctionTitleCell::drawRect(KDContext * ctx, KDRect rect) const {
   if (m_orientation == Orientation::VerticalIndicator){
     KDColor separatorColor = m_even ? Palette::BackgroundApps : Palette::BackgroundHard;
@@ -31,9 +38,9 @@ void FunctionTitleCell::drawRect(KDContext * ctx, KDRect rect) const {
     ctx->fillRect(KDRect(k_colorIndicatorThickness, bounds().height()-k_separatorThickness, bounds().width()-k_colorIndicatorThickness, k_separatorThickness), separatorColor);
     // Draw some background
     ctx->fillRect(KDRect(bounds().width() - k_equalWidthWithMargins, 0, k_equalWidthWithMargins, bounds().height()-k_separatorThickness), backgroundColor);
-    // Draw '='
+    // Draw the separator
     KDPoint p = KDPoint(bounds().width() - k_equalWidthWithMargins, m_baseline - font()->glyphSize().height()/2 - 1); // -1 is visually needed
-    ctx->drawString("=", p, font(), m_functionColor, backgroundColor);
+    ctx->drawString(m_separator, p, font(), m_functionColor, backgroundColor);
   } else {
     // Draw the color indicator
     ctx->fillRect(KDRect(0, 0, bounds().width(), k_colorIndicatorThickness), m_functionColor);

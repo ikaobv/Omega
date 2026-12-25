@@ -60,8 +60,9 @@ void ContinuousFunctionCache::ComputeNonCartesianSteps(float * tStep, float * tC
   *tStep = (tMax - tMin) / Graph::GraphView::k_graphStepDenominator;
   /* Parametric and polar functions require caching both x and y values,
    * with the same k_sizeOfCache. To cover the entire range,
-   * number of cacheable points is half the cache size. */
-  const int numberOfCacheablePoints = k_sizeOfCache / 2;
+   * number of cacheable points is at most half the cache size. */
+  constexpr int numberOfCacheablePoints = 160;
+  static_assert(numberOfCacheablePoints <= k_sizeOfCache / 2, "The cache is too small for non cartesian functions");
   const int numberOfWholeSteps = static_cast<int>(Graph::GraphView::k_graphStepDenominator);
   static_assert(numberOfCacheablePoints % numberOfWholeSteps == 0, "numberOfCacheablePoints should be a multiple of numberOfWholeSteps for optimal caching");
   const int multiple = numberOfCacheablePoints / numberOfWholeSteps;

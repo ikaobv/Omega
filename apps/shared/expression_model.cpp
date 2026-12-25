@@ -76,7 +76,7 @@ Expression ExpressionModel::expressionReduced(const Storage::Record * record, Po
       /* 'Simplify' routine might need to call expressionReduced on the very
        * same function. So we need to keep a valid m_expression while executing
        * 'Simplify'. Thus, we use a temporary expression. */
-      Expression tempExpression = m_expression.clone();
+      Expression tempExpression = expressionToReduce(m_expression);
       PoincareHelpers::Simplify(&tempExpression, context, ExpressionNode::ReductionTarget::SystemForApproximation);
       // simplify might return an uninitialized Expression if interrupted
       if (!tempExpression.isUninitialized()) {

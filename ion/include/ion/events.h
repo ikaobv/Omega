@@ -274,6 +274,9 @@ constexpr Event TimerFire = Event::Special(2);
 constexpr Event USBEnumeration = Event::Special(3);
 constexpr Event USBPlug = Event::Special(4);
 constexpr Event BatteryCharging = Event::Special(5);
+// 6 is ExternalText
+// Sent by platforms with analog sticks, see ion/stereo.h
+constexpr Event AnalogInput = Event::Special(7);
 /* This event is only used in the simulator, to handle text that cannot be
  * associated with a key. */
 constexpr Event ExternalText = Event::Special(6);

@@ -63,13 +63,13 @@ protected:
   /* The tolerance is chosen to normalize sqrt(x) */
   constexpr static float k_orthonormalTolerance = 1.78f;
   static float clipped(float x, bool isMax) { return Range1D::clipped(x, isMax, k_lowerMaxFloat, k_upperMaxFloat); }
-  /* In normalized settings, we put each axis so that 1cm = 2 units. For now,
-   * the screen has size 43.2mm * 57.6mm.
+  /* In normalized settings, we put each axis so that 1cm = 2 units. The
+   * calculators have a screen of size 43.2mm * 57.6mm.
    * We want:
    *   2 * normalizedXHalfRange -> 57.6mm
    *   2 * 1 unit -> 10.0mm
    * So normalizedXHalfRange = 57.6mm * 1 unit / 10.0mm */
-  constexpr static float NormalizedXHalfRange(float unit) { return 5.76f * unit; }
+  constexpr static float NormalizedXHalfRange(float unit) { return Ion::Display::WidthInTenthOfMillimeter / 100.0f * unit; }
   /* In normalized settings, we put each axis so that 1cm = 2 units. For now,
    * the screen has size 43.2mm * 57.6mm.
    * We want:
@@ -90,7 +90,6 @@ private:
   bool m_zoomNormalize;
 };
 
-static_assert(Ion::Display::WidthInTenthOfMillimeter == 576, "Use the new screen width to compute Shared::InteractiveCurveViewRange::NormalizedXHalfRange");
 static_assert(Ion::Display::HeightInTenthOfMillimeter == 432, "Use the new screen height to compute Shared::InteractiveCurveViewRange::NormalizedYHalfRange");
 
 typedef void (InteractiveCurveViewRange::*ParameterSetterPointer)(float);

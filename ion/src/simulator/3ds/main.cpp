@@ -1,6 +1,7 @@
 #include "main.h"
 #include "display.h"
 #include "platform.h"
+#include "stereo.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,13 +47,17 @@ namespace Simulator {
 namespace Main {
 
 static bool sNeedsRefresh = false;
+static bool sExitRequested = false;
 
 void init() {
+  // Run at 804 MHz with the L2 cache on New 3DS. No effect on other models.
+  osSetSpeedupEnable(true);
   gfxInitDefault();
   cfguInit();
   Ion::Simulator::CommonDriver::init();
   // mcuHwcInit();
   ptmuInit();
+  Stereo::init();
   relayout();
 }
 
@@ -92,8 +97,17 @@ void refresh() {
   sNeedsRefresh = false;
 }
 
+void requestExit() {
+  sExitRequested = true;
+}
+
+bool isExitRequested() {
+  return sExitRequested;
+}
+
 void quit() {
   // mcuHwcExit();
+  Stereo::quit();
   ptmuExit();
   cfguExit();
   Ion::Simulator::CommonDriver::deinit();

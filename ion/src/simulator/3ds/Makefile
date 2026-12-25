@@ -9,6 +9,7 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
   keyboard.cpp \
   events_keyboard.cpp \
   events.cpp \
+  stereo.cpp \
   driver/display.cpp \
   driver/language.cpp \
   driver/led.cpp \
@@ -25,6 +26,7 @@ sdl_simu_needs_to_be_removed += $(addprefix ion/src/shared/dummy/, \
   battery.cpp \
   display.cpp \
   led.cpp \
+  stereo.cpp \
   usb.cpp \
 )
 

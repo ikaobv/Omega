@@ -16,6 +16,13 @@ public:
   ListController(Responder * parentResponder, ButtonRowController * header, ButtonRowController * footer, InputEventHandlerDelegate * inputEventHandlerDelegate);
   const char * title() override;
   void renameSelectedFunction();
+#if GRAPH_SURFACES
+  // ButtonRowDelegate
+  int numberOfButtons(ButtonRowController::Position position) const override;
+  Button * buttonAtIndex(int index, ButtonRowController::Position position) const override;
+  // ExpressionModelListController
+  bool editSelectedRecordWithText(const char * text) override;
+#endif
   // TextFieldDelegate
   bool textFieldDidFinishEditing(TextField * textField, const char * text, Ion::Events::Event event) override;
   bool textFieldDidAbortEditing(TextField * textField) override;
@@ -34,6 +41,12 @@ private:
   TextFieldFunctionTitleCell m_functionTitleCells[k_maxNumberOfDisplayableRows];
   Shared::FunctionExpressionCell m_expressionCells[k_maxNumberOfDisplayableRows];
   ListParameterController m_parameterController;
+#if GRAPH_SURFACES
+  /* Open the 3D tab. If there is no surface to display yet, add one with an
+   * example of expression. */
+  void openSurfaces();
+  Button m_surfacesButton;
+#endif
 };
 
 }

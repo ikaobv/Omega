@@ -10,6 +10,7 @@ ion_src += $(addprefix ion/src/shared/dummy/, \
   power.cpp \
   serial_number.cpp \
   stack.cpp \
+  stereo.cpp \
   usb.cpp \
 )
 

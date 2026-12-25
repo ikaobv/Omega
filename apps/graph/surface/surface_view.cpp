@@ -1,0 +1,94 @@
+#include "surface_view.h"
+#include <apps/shared/poincare_helpers.h>
+#include <escher/palette.h>
+#include <poincare/print_float.h>
+#include <algorithm>
+#include <assert.h>
+
+using namespace Shared;
+
+namespace Graph {
+
+constexpr int SurfaceView::k_maxNumberOfSurfaces;
+
+static EquationMesh sEquationMesh;
+
+SurfaceView::SurfaceView() :
+  SceneView(),
+  m_numberOfMeshes(0),
+  m_hasEquations(false),
+  m_zMin(-1.0f),
+  m_zMax(1.0f)
+{
+}
+
+void SurfaceView::computeMeshes(ContinuousFunctionStore * store, SurfaceWindow window, Poincare::Context * context) {
+  m_window = window;
+  m_numberOfMeshes = 0;
+  m_hasEquations = false;
+  sEquationMesh.clear();
+  KDColor colors[k_maxNumberOfSurfaces];
+  bool hasRange = false;
+  int numberOfSurfaces = std::min(store->numberOfActiveSurfaces(), k_maxNumberOfSurfaces);
+  for (int k = 0; k < numberOfSurfaces; k++) {
+    ExpiringPointer<ContinuousFunction> f = store->modelForRecord(store->activeSurfaceAtIndex(k));
+    KDColor color = f->color();
+    bool isEquation = f->isEquation();
+    SurfaceFunction function(f.operator->(), context);
+    if (isEquation) {
+      m_hasEquations = true;
+      sEquationMesh.append(&function, window.max(), color);
+      continue;
+    }
+    SurfaceMesh * mesh = m_meshes + m_numberOfMeshes;
+    colors[m_numberOfMeshes++] = color;
+    float step = (window.max() - window.min()) / SurfaceMesh::k_numberOfTiles;
+    for (int i = 0; i < SurfaceMesh::k_numberOfPoints; i++) {
+      function.evaluateRow(window.min(), step, window.min() + i * step, 0.0f, mesh->row(i), SurfaceMesh::k_numberOfPoints);
+    }
+    float zMin, zMax;
+    if (mesh->interestingRange(&zMin, &zMax)) {
+      m_zMin = hasRange ? std::min(m_zMin, zMin) : zMin;
+      m_zMax = hasRange ? std::max(m_zMax, zMax) : zMax;
+      hasRange = true;
+    }
+  }
+  if (m_hasEquations) {
+    m_zMin = window.min();
+    m_zMax = window.max();
+  } else if (!hasRange) {
+    m_zMin = -1.0f;
+    m_zMax = 1.0f;
+  }
+  // Horizontal planes, up to rounding errors
+  float minHeight = 1e-5f * std::max(std::fabs(m_zMin), std::fabs(m_zMax));
+  if (m_zMax - m_zMin <= minHeight) {
+    float margin = std::max(1.0f, std::fabs(m_zMin));
+    m_zMin -= margin;
+    m_zMax += margin;
+  }
+  for (int k = 0; k < m_numberOfMeshes; k++) {
+    m_meshes[k].computeColors(colors[k], m_zMin, m_zMax, halfHeight());
+  }
+  reload();
+}
+
+void SurfaceView::drawScene(SurfaceRenderer * renderer) const {
+  constexpr int bufferSize = Poincare::PrintFloat::k_maxFloatCharSize;
+  constexpr int precision = 3;
+  char xyMin[bufferSize], xyMax[bufferSize], zMin[bufferSize], zMax[bufferSize];
+  PoincareHelpers::ConvertFloatToText<float>(m_window.min(), xyMin, bufferSize, precision);
+  PoincareHelpers::ConvertFloatToText<float>(m_window.max(), xyMax, bufferSize, precision);
+  PoincareHelpers::ConvertFloatToText<float>(m_zMin, zMin, bufferSize, precision);
+  PoincareHelpers::ConvertFloatToText<float>(m_zMax, zMax, bufferSize, precision);
+  SurfaceRenderer::Style style = {Palette::BackgroundHard, Palette::SecondaryText, Palette::PrimaryText};
+  renderer->drawBackground(style, {xyMin, xyMax, xyMin, xyMax, zMin, zMax});
+  for (int k = 0; k < m_numberOfMeshes; k++) {
+    renderer->drawMesh(m_meshes + k, m_zMin, m_zMax);
+  }
+  if (m_hasEquations) {
+    renderer->drawMesh(&sEquationMesh);
+  }
+}
+
+}

@@ -12,7 +12,11 @@ I18n::Message Message(int index) {
   static constexpr I18n::Message message[NumberOfTypes] = {
     I18n::Message::CartesianType,
     I18n::Message::PolarType,
-    I18n::Message::ParametricType
+    I18n::Message::ParametricType,
+#if GRAPH_SURFACES
+    I18n::Message::SurfaceType,
+    I18n::Message::EquationSurfaceType,
+#endif
   };
   return message[index];
 }
@@ -22,10 +26,15 @@ Poincare::Layout Layout(int index) {
   static constexpr const char * texts[NumberOfTypes] = {
     "y=f(x)",
     "r=f(θ)",
-    "[[x][y]]=f(t)"
+    "[[x][y]]=f(t)",
+#if GRAPH_SURFACES
+    "z=f(x,y)",
+    "f(x,y,z)=0",
+#endif
   };
   const char * text = texts[index];
-  if (index < 2) {
+  constexpr int k_parametricIndex = 2;
+  if (index != k_parametricIndex) {
     return Poincare::LayoutHelper::String(text, strlen(text));
   }
   Poincare::Expression parametric = Poincare::Expression::Parse(text, nullptr); // No need for context

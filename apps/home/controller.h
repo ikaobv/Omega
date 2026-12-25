@@ -47,10 +47,10 @@ private:
   static constexpr KDCoordinate k_sideMargin = 4;
   static constexpr KDCoordinate k_bottomMargin = 14;
   static constexpr KDCoordinate k_indicatorMargin = 61;
-  static constexpr int k_numberOfColumns = 3;
-  static constexpr int k_maxNumberOfCells = 16;
+  static constexpr int k_numberOfColumns = Ion::Display::Width / 100;
+  static constexpr int k_maxNumberOfCells = 4 * k_numberOfColumns + 4;
   static constexpr int k_cellHeight = 104;
-  static constexpr int k_cellWidth = 104;
+  static constexpr int k_cellWidth = (Ion::Display::Width - 2 * k_sideMargin) / k_numberOfColumns;
   ContentView m_view;
   AppCell m_cells[k_maxNumberOfCells];
   App * m_app;

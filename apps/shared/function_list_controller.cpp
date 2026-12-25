@@ -240,7 +240,7 @@ void FunctionListController::configureFunction(Ion::Storage::Record record) {
 
 void FunctionListController::computeTitlesColumnWidth(bool forceMax) {
   if (forceMax) {
-    m_titlesColumnWidth = nameWidth(Poincare::SymbolAbstract::k_maxNameSize + Function::k_parenthesedArgumentCodePointLength - 1)+k_functionTitleSumOfMargins;
+    m_titlesColumnWidth = nameWidth(Poincare::SymbolAbstract::k_maxNameSize + Function::k_parenthesedXYArgumentByteLength - 1)+k_functionTitleSumOfMargins;
     return;
   }
   KDCoordinate maxTitleWidth = maxFunctionNameWidth()+k_functionTitleSumOfMargins;
@@ -256,16 +256,19 @@ InputViewController * FunctionListController::inputController() {
 }
 
 KDCoordinate FunctionListController::maxFunctionNameWidth() {
-  int maxNameLength = 0;
+  // The length of f(x), in glyphs
+  int maxNameLength = Function::k_parenthesedArgumentCodePointLength;
   int numberOfModels = modelStore()->numberOfModels();
   for (int i = 0; i < numberOfModels; i++) {
     Ion::Storage::Record record = modelStore()->recordAtIndex(i);
     const char * functionName = record.fullName();
     const char * dotPosition = strchr(functionName, Ion::Storage::k_dotChar);
     assert(dotPosition != nullptr);
-    maxNameLength = std::max(maxNameLength, static_cast<int>(dotPosition-functionName));
+    ExpiringPointer<Function> function = static_cast<FunctionStore *>(modelStore())->modelForRecord(record);
+    int argumentLength = function->isEquation() ? 0 : (function->isSurface() ? Function::k_parenthesedXYArgumentByteLength : Function::k_parenthesedArgumentCodePointLength);
+    maxNameLength = std::max(maxNameLength, static_cast<int>(dotPosition-functionName) + argumentLength);
   }
-  return nameWidth(maxNameLength + Function::k_parenthesedArgumentCodePointLength);
+  return nameWidth(maxNameLength);
 }
 
 void FunctionListController::didChangeModelsList() {

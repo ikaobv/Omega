@@ -1,12 +1,15 @@
 #include "continuous_function.h"
 #include "poincare_helpers.h"
+#include "surface_context.h"
 #include <apps/constant.h>
 #include <poincare/derivative.h>
+#include <poincare/float.h>
 #include <poincare/integral.h>
 #include <poincare/matrix.h>
 #include <poincare/multiplication.h>
 #include <poincare/rational.h>
 #include <poincare/serialization_helper.h>
+#include <poincare/subtraction.h>
 #include <poincare/trigonometry.h>
 #include <escher/palette.h>
 #include <ion/unicode/utf8_helper.h>
@@ -86,6 +89,10 @@ int ContinuousFunction::derivativeNameWithArgument(char * buffer, size_t bufferS
 }
 
 Poincare::Expression ContinuousFunction::expressionReduced(Poincare::Context * context) const {
+  if (isSurface()) {
+    SurfaceContext surfaceContext(context, isEquation());
+    return ExpressionModelHandle::expressionReduced(&surfaceContext);
+  }
   Poincare::Expression result = ExpressionModelHandle::expressionReduced(context);
   if (plotType() == PlotType::Parametric && (
       result.type() != Poincare::ExpressionNode::Type::Matrix ||
@@ -104,6 +111,8 @@ I18n::Message ContinuousFunction::parameterMessageName() const {
 CodePoint ContinuousFunction::symbol() const {
   switch (plotType()) {
   case PlotType::Cartesian:
+  case PlotType::Surface:
+  case PlotType::EquationSurface:
     return 'x';
   case PlotType::Polar:
     return UCodePointGreekSmallLetterTheta;
@@ -131,8 +140,9 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
   m_model.tidy();
 
   // Recompute the definition domain
-  double tMin = newPlotType == PlotType::Cartesian ? -INFINITY : 0.0;
-  double tMax = newPlotType == PlotType::Cartesian ? INFINITY : 2.0*Trigonometry::PiInAngleUnit(angleUnit);
+  bool infiniteDomain = newPlotType == PlotType::Cartesian || IsSurfaceType(newPlotType);
+  double tMin = infiniteDomain ? -INFINITY : 0.0;
+  double tMax = infiniteDomain ? INFINITY : 2.0*Trigonometry::PiInAngleUnit(angleUnit);
   setTMin(tMin);
   setTMax(tMax);
 
@@ -142,6 +152,10 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
   constexpr int previousTextContentMaxSize = Constant::MaxSerializedExpressionSize;
   char previousTextContent[previousTextContentMaxSize];
   m_model.text(this, previousTextContent, previousTextContentMaxSize, symbol());
+  if (IsSurfaceType(newPlotType) && previousTextContent[0] == 0) {
+    // Set an example
+    strlcpy(previousTextContent, newPlotType == PlotType::Surface ? "sin(x)×cos(y)" : "x^2+y^2+z^2=9", previousTextContentMaxSize);
+  }
   setContent(previousTextContent, context);
 
   // Handle parametric function switch
@@ -174,7 +188,7 @@ void ContinuousFunction::setPlotType(PlotType newPlotType, Poincare::Preferences
 }
 
 I18n::Message ContinuousFunction::ParameterMessageForPlotType(PlotType plotType) {
-  if (plotType == PlotType::Cartesian) {
+  if (plotType == PlotType::Cartesian || IsSurfaceType(plotType)) {
     return I18n::Message::X;
   }
   if (plotType == PlotType::Polar) {
@@ -329,6 +343,11 @@ void * ContinuousFunction::Model::expressionAddress(const Ion::Storage::Record *
 
 size_t ContinuousFunction::Model::expressionSize(const Ion::Storage::Record * record) const {
   return record->value().size-sizeof(RecordDataBuffer);
+}
+
+Expression ContinuousFunction::Model::expressionToReduce(const Expression & e) const {
+  // The surface of an equation is where the difference between both sides is null
+  return e.type() == ExpressionNode::Type::Equal ? Subtraction::Builder(e.childAtIndex(0).clone(), e.childAtIndex(1).clone()) : e.clone();
 }
 
 ContinuousFunction::RecordDataBuffer * ContinuousFunction::recordData() const {

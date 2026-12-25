@@ -1,4 +1,9 @@
 #include "script_template.h"
+#include <ion/display.h>
+
+#define STRINGIFY(x) #x
+#define TO_STRING(x) STRINGIFY(x)
+#define SCREEN_WIDTH TO_STRING(ION_DISPLAY_WIDTH)
 
 namespace Code {
 
@@ -24,12 +29,12 @@ constexpr ScriptTemplate mandelbrotScriptTemplate("mandelbrot.py", "\x01" R"(# T
 # N_iteration: degree of precision
 import kandinsky
 def mandelbrot(N_iteration):
-  for x in range(320):
+  for x in range()" SCREEN_WIDTH R"():
     for y in range(222):
 # Compute the mandelbrot sequence for the point c = (c_r, c_i) with start value z = (z_r, z_i)
       z = complex(0,0)
-# Rescale to fit the drawing screen 320x222
-      c = complex(3.5*x/319-2.5, -2.5*y/221+1.25)
+# Rescale to fit the drawing screen )" SCREEN_WIDTH R"(x222
+      c = complex(3.5*x/)" SCREEN_WIDTH R"(-2.5, -2.5*y/221+1.25)
       i = 0
       while (i < N_iteration) and abs(z) < 2:
         i = i + 1

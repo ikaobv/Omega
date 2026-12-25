@@ -1,7 +1,10 @@
 
+# Shown in the Homebrew Launcher. Increase it for each build given for testing.
+N3DS_TEST_VERSION ?= 0.6
+
 %.smdh: ion/src/simulator/3ds/assets/logo.png
 	$(Q) echo "SMDH    $(notdir $@)"
-	$(Q) smdhtool --create "Epsilon" "A Numworks in your 3DS!" "Numworks" $< $@
+	$(Q) smdhtool --create "Epsilon" "pruebas versión: $(N3DS_TEST_VERSION)" "Numworks" $< $@
 
 $(BUILD_DIR)/%.3dsx: $(BUILD_DIR)/%.elf $(BUILD_DIR)/%.smdh
 	$(Q) echo "3DSX    $(notdir $@)"

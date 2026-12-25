@@ -22,12 +22,15 @@ public:
   };
   static NameNotCompliantError BaseNameCompliant(const char * baseName);
 
-  /* Possible arguments: n, x, t, θ
+  /* Possible arguments: n, x, t, θ, or x,y
    * The CodePoint θ is two char long. */
   constexpr static int k_parenthesedArgumentCodePointLength = 3;
   constexpr static int k_parenthesedThetaArgumentByteLength = 4;
   constexpr static int k_parenthesedXNTArgumentByteLength = 3;
-  constexpr static int k_maxNameWithArgumentSize = Poincare::SymbolAbstract::k_maxNameSize + k_parenthesedThetaArgumentByteLength; /* Function name and null-terminating char + "(θ)" */;
+  constexpr static int k_parenthesedXYArgumentByteLength = 5;
+  constexpr static int k_maxNameWithArgumentSize = Poincare::SymbolAbstract::k_maxNameSize + k_parenthesedXYArgumentByteLength; /* Function name and null-terminating char + "(x,y)" */;
+  // Length of the "(x)" at the end of a name with argument, null for equations
+  static int ArgumentByteLength(const char * nameWithArgument);
 
   // Constructors
   Function(Ion::Storage::Record record) : ExpressionModelHandle(record){}
@@ -48,6 +51,11 @@ public:
   virtual int nameWithArgument(char * buffer, size_t bufferSize);
   virtual int printValue(double cursorT, double cursorX, double cursorY, char * buffer, int bufferSize, int precision, Poincare::Context * context);
   virtual I18n::Message parameterMessageName() const = 0;
+
+  // Surfaces depend on two variables, they cannot be drawn nor tabulated as curves
+  virtual bool isSurface() const { return false; }
+  // Equations have a name but no arguments: they are not functions of x
+  virtual bool isEquation() const { return false; }
 
   // Evaluation
   virtual Poincare::Coordinate2D<float> evaluateXYAtParameter(float t, Poincare::Context * context) const = 0;

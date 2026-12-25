@@ -15,12 +15,15 @@ public:
     EvenOddCell(),
     m_orientation(orientation),
     m_baseline(-1),
-    m_functionColor(Palette::PrimaryText)
+    m_functionColor(Palette::PrimaryText),
+    m_separator("=")
   {}
   virtual void setOrientation(Orientation orientation);
   virtual void setColor(KDColor color);
   void drawRect(KDContext * ctx, KDRect rect) const override;
   void setBaseline(KDCoordinate baseline);
+  // What is between the title and the expression, '=' by default
+  void setSeparator(const char * separator);
   virtual const KDFont * font() const = 0;
 protected:
   constexpr static KDCoordinate k_separatorThickness = Metric::CellSeparatorThickness;
@@ -33,6 +36,7 @@ private:
   constexpr static KDCoordinate k_equalWidthWithMargins = 10; // Ad hoc value
   virtual float verticalAlignmentGivenExpressionBaselineAndRowHeight(KDCoordinate expressionBaseline, KDCoordinate rowHeight) const { assert(false); return 0; }
   KDColor m_functionColor;
+  const char * m_separator;
 };
 
 }

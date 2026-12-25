@@ -1,5 +1,6 @@
 #include "main.h"
 #include "platform.h"
+#include "stereo.h"
 #include "driver/common.h"
 
 #include <assert.h>
@@ -16,6 +17,13 @@ namespace Events {
 
 Event getPlatformEvent() {
   Event result = None;
+
+  if (!aptMainLoop()) {
+    Simulator::Main::requestExit();
+  }
+  if (Simulator::Main::isExitRequested()) {
+    return Termination;
+  }
   
   if (Ion::Simulator::CommonDriver::isPlugged() && !was_plugged) {
     was_plugged = true;
@@ -27,8 +35,8 @@ Event getPlatformEvent() {
   }
   
 
-  if (!aptMainLoop()) {
-    result = Termination;
+  if (Simulator::Stereo::popPendingInput()) {
+    result = AnalogInput;
   }
   
   return result;

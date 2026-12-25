@@ -1,10 +1,11 @@
 #include "display.h"
 #include "framebuffer.h"
+#include "stereo.h"
 #include <assert.h>
 #include <ion/display.h>
 #include <string.h>
 
-#include "keyboard.h"
+#include "keyboard_image.h"
 
 namespace Ion {
 namespace Simulator {
@@ -23,21 +24,64 @@ void quit() {
   pixels = nullptr;
 }
 
-void draw() {
-  pixels = gfxGetFramebuffer(GFX_TOP, GFX_LEFT, NULL, NULL);
-  
-  
-  for(int i = 0; i < Ion::Display::Width; i++) {
-    for(int j = 0; j < Ion::Display::Height; j++) {
-      u32 pixel = 239*3 - j*3 + i*3*240 + 3*240*40;
-      ((u8*)pixels)[pixel + 0] = Framebuffer::address()[i + j * Ion::Display::Width].blue();
-      ((u8*)pixels)[pixel + 1] = Framebuffer::address()[i + j * Ion::Display::Width].green();
-      ((u8*)pixels)[pixel + 2] = Framebuffer::address()[i + j * Ion::Display::Width].red();
+static constexpr int k_topScreenHeight = 240;
+static_assert(Ion::Display::Width == 400, "The whole width of the top screen should be used, see ION_DISPLAY_WIDTH");
+
+// The top screen is stored column by column, from bottom to top, in BGR.
+static inline u8 * topScreenPixel(u8 * framebuffer, int x, int y) {
+  return framebuffer + 3 * ((k_topScreenHeight - 1 - y) + x * k_topScreenHeight);
+}
+
+static inline void writePixel(u8 * destination, KDColor color) {
+  destination[0] = color.blue();
+  destination[1] = color.green();
+  destination[2] = color.red();
+}
+
+static void drawTopScreen(u8 * framebuffer) {
+  const KDColor * source = Framebuffer::address();
+  for (int x = 0; x < Ion::Display::Width; x++) {
+    u8 * destination = topScreenPixel(framebuffer, x, 0);
+    for (int y = 0; y < Ion::Display::Height; y++) {
+      writePixel(destination, source[x + y * Ion::Display::Width]);
+      destination -= 3;
     }
   }
-  
+}
+
+static void drawRightEyeOverlay(u8 * framebuffer) {
+  const KDColor * source = Framebuffer::address();
+  const KDColor * left = Stereo::leftPixels();
+  const KDColor * right = Stereo::rightPixels();
+  KDRect rect = Stereo::rect();
+  for (int i = 0; i < rect.width(); i++) {
+    int x = rect.x() + i;
+    u8 * destination = topScreenPixel(framebuffer, x, rect.y());
+    for (int j = 0; j < rect.height(); j++) {
+      int index = i + j * rect.width();
+      // Skip the pixels that something else has been drawn over
+      if (left[index] == source[x + (rect.y() + j) * Ion::Display::Width]) {
+        writePixel(destination, right[index]);
+      }
+      destination -= 3;
+    }
+  }
+}
+
+void draw() {
+  bool stereo = Stereo::isShown();
+  if (gfxIs3D() != stereo) {
+    gfxSet3D(stereo);
+  }
+  drawTopScreen(gfxGetFramebuffer(GFX_TOP, GFX_LEFT, NULL, NULL));
+  if (stereo) {
+    u8 * rightEye = gfxGetFramebuffer(GFX_TOP, GFX_RIGHT, NULL, NULL);
+    drawTopScreen(rightEye);
+    drawRightEyeOverlay(rightEye);
+  }
+
   u8* fb = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
-  memcpy(fb, keyboard_bgr, keyboard_bgr_len);
+  memcpy(fb, k_keyboardImage, sizeof(k_keyboardImage));
   
   gfxFlushBuffers();
   gfxSwapBuffers();
