@@ -48,8 +48,10 @@ public:
 protected:
   static constexpr KDCoordinate k_cellWidth = Poincare::PrintFloat::glyphLengthForFloatWithPrecision(Poincare::Preferences::LargeNumberOfSignificantDigits) * 7 + 2*Metric::CellMargin + Metric::TableSeparatorThickness; // KDFont::SmallFont->glyphSize().width() = 7
 
-  constexpr static int k_maxNumberOfEditableCells = (Ion::Display::Width/k_cellWidth+2) * ((Ion::Display::Height - Metric::TitleBarHeight - Metric::TabHeight)/k_cellHeight+2);
-  constexpr static int k_numberOfTitleCells = 4;
+  // The columns on both sides can be partially visible
+  constexpr static int k_maxNumberOfDisplayableColumns = Ion::Display::Width/k_cellWidth + 2;
+  constexpr static int k_maxNumberOfEditableCells = k_maxNumberOfDisplayableColumns * ((Ion::Display::Height - Metric::TitleBarHeight - Metric::TabHeight)/k_cellHeight+2);
+  constexpr static int k_numberOfTitleCells = k_maxNumberOfDisplayableColumns;
   static constexpr int k_titleCellType = 0;
   static constexpr int k_editableCellType = 1;
 
