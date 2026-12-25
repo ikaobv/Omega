@@ -827,7 +827,8 @@ const ToolboxMessageTree menu[] = {
 const ToolboxMessageTree toolboxModel = ToolboxMessageTree::Node(I18n::Message::Toolbox, menu);
 
 #if GRAPH_SURFACES
-const ToolboxMessageTree * menuWithEquations[] = {
+const ToolboxMessageTree * menuWithLibrary[] = {
+  &Graph::FunctionLibrary,
   &Graph::EquationLibrary,
   menu + 0,
   menu + 1,
@@ -846,15 +847,15 @@ const ToolboxMessageTree * menuWithEquations[] = {
   menu + 14,
   menu + 15,
 };
-static_assert(sizeof(menuWithEquations) / sizeof(menuWithEquations[0]) == 1 + sizeof(menu) / sizeof(menu[0]), "Some sections are missing");
+static_assert(sizeof(menuWithLibrary) / sizeof(menuWithLibrary[0]) == 2 + sizeof(menu) / sizeof(menu[0]), "Some sections are missing");
 
-const ToolboxMessageTree toolboxModelWithEquations = ToolboxMessageTree::Node(I18n::Message::Toolbox, menuWithEquations);
+const ToolboxMessageTree toolboxModelWithLibrary = ToolboxMessageTree::Node(I18n::Message::Toolbox, menuWithLibrary);
 #endif
 
 MathToolbox::MathToolbox() :
   Toolbox(nullptr, toolboxModel.label())
 #if GRAPH_SURFACES
-  , m_equationReceiver(nullptr)
+  , m_libraryDelegate(nullptr)
 #endif
 {
 }
@@ -866,9 +867,7 @@ bool MathToolbox::selectLeaf(int selectedRow) {
   // Translate the message
   const char * text = I18n::translate(messageTree->insertedText());
 #if GRAPH_SURFACES
-  if (m_messageTreeModel == &Graph::EquationLibrary) {
-    assert(m_equationReceiver);
-    m_equationReceiver->setTextBody(text);
+  if (m_libraryDelegate && m_libraryDelegate->didSelectInLibrary(m_messageTreeModel, text)) {
     Container::activeApp()->dismissModalViewController();
     return true;
   }
@@ -888,8 +887,8 @@ bool MathToolbox::selectLeaf(int selectedRow) {
 
 const ToolboxMessageTree * MathToolbox::rootModel() const {
 #if GRAPH_SURFACES
-  if (m_equationReceiver) {
-    return &toolboxModelWithEquations;
+  if (m_libraryDelegate) {
+    return &toolboxModelWithLibrary;
   }
 #endif
   return &toolboxModel;

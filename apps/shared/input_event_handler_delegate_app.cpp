@@ -17,7 +17,7 @@ Toolbox * InputEventHandlerDelegateApp::toolboxForInputEventHandler(InputEventHa
   MathToolbox * toolbox = AppsContainer::sharedAppsContainer()->mathToolbox();
   toolbox->setSender(textInput);
 #if GRAPH_SURFACES
-  toolbox->setEquationReceiver(nullptr);
+  toolbox->setLibraryDelegate(nullptr);
 #endif
   return toolbox;
 }

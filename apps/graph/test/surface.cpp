@@ -337,4 +337,75 @@ QUIZ_CASE(graph_equation_library) {
   Preferences::sharedPreferences()->setAngleUnit(previousAngleUnit);
 }
 
+QUIZ_CASE(graph_function_library) {
+  // Messages are not available in tests: these are those of base.universal.i18n
+  constexpr const char * cartesianCurves[] = {
+    "2×x+1",
+    "x^2-4",
+    "x^3-3×x",
+    "x^4-4×x^2",
+    "√(x)",
+    "root(x,3)",
+    "abs(x)-2",
+    "floor(x)",
+    "1/x",
+    "(x+1)/(x-2)",
+    "sin(x)",
+    "cos(x)",
+    "tan(x)",
+    "atan(x)",
+    "ℯ^x",
+    "ln(x)",
+    "log(x)",
+    "ℯ^(-x^2)",
+    "cosh(x)",
+    "tanh(x)",
+    "√(4-x^2)",
+  };
+  constexpr const char * polarCurves[] = {
+    "2",
+    "2×(1+cos(θ))",
+    "1+2×cos(θ)",
+    "3×cos(3×θ)",
+    "3×cos(2×θ)",
+    "√(4×cos(2×θ))",
+    "θ/2",
+  };
+  constexpr const char * parametricCurves[] = {
+    "[[2×cos(t)][2×sin(t)]]",
+    "[[3×cos(t)][2×sin(t)]]",
+    "[[2×cos(t)+cos(2×t)][2×sin(t)-sin(2×t)]]",
+    "[[2×cos(t)^3][2×sin(t)^3]]",
+    "[[2×sin(3×t)][2×sin(2×t)]]",
+  };
+  constexpr int numberOfCartesianCurves = sizeof(cartesianCurves) / sizeof(cartesianCurves[0]);
+  constexpr int numberOfPolarCurves = sizeof(polarCurves) / sizeof(polarCurves[0]);
+  constexpr int numberOfParametricCurves = sizeof(parametricCurves) / sizeof(parametricCurves[0]);
+  // The last two children are the polar and the parametric sections
+  quiz_assert(FunctionLibrary.numberOfChildren() == numberOfCartesianCurves + 2);
+  const ToolboxMessageTree * polarSection = static_cast<const ToolboxMessageTree *>(FunctionLibrary.childAtIndex(numberOfCartesianCurves));
+  const ToolboxMessageTree * parametricSection = static_cast<const ToolboxMessageTree *>(FunctionLibrary.childAtIndex(numberOfCartesianCurves + 1));
+  quiz_assert(polarSection->numberOfChildren() == numberOfPolarCurves);
+  quiz_assert(parametricSection->numberOfChildren() == numberOfParametricCurves);
+
+  auto checkSection = [](const ToolboxMessageTree * section, const char * const * curves, int numberOfCurves, ContinuousFunction::PlotType expectedType) {
+    ContinuousFunction::PlotType type;
+    quiz_assert(LibrarySectionHasPlotType(section, &type) && type == expectedType);
+    GlobalContext globalContext;
+    for (int i = 0; i < numberOfCurves; i++) {
+      ContinuousFunctionStore store;
+      ContinuousFunction * f = addFunction(curves[i], type, &store, &globalContext);
+      Coordinate2D<float> xy = f->evaluateXYAtParameter(1.0f, &globalContext);
+      quiz_assert(std::isfinite(xy.x1()) && std::isfinite(xy.x2()));
+      store.removeAll();
+    }
+  };
+  checkSection(&FunctionLibrary, cartesianCurves, numberOfCartesianCurves, ContinuousFunction::PlotType::Cartesian);
+  checkSection(polarSection, polarCurves, numberOfPolarCurves, ContinuousFunction::PlotType::Polar);
+  checkSection(parametricSection, parametricCurves, numberOfParametricCurves, ContinuousFunction::PlotType::Parametric);
+
+  ContinuousFunction::PlotType type;
+  quiz_assert(!LibrarySectionHasPlotType(&EquationLibrary, &type));
+}
+
 }
