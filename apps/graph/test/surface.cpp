@@ -135,7 +135,7 @@ static float disparity(const SurfaceMesh * mesh, SurfaceCamera camera, float eye
   static KDColor pixels[width * height];
   KDSize size(width, height);
   SurfaceRenderer::Style blank = {KDColorWhite, KDColorWhite, KDColorWhite};
-  SurfaceRenderer::Labels labels = {"", "", "", ""};
+  SurfaceRenderer::Labels labels = {"", "", "", "", "", ""};
   float abscissa[2];
   for (int eye = 0; eye < 2; eye++) {
     SurfaceRenderer renderer(pixels, size, camera, eye == 0 ? -eyeOffset : eyeOffset);
@@ -181,7 +181,7 @@ QUIZ_CASE(graph_surface_stays_in_the_image) {
   for (int i = 0; i < 40; i++) {
     camera.rotate(0.7f, i < 20 ? 0.3f : -0.3f);
     SurfaceRenderer renderer(pixels + guard, KDSize(width, height), camera, 0.12f);
-    renderer.drawBackground({KDColorWhite, KDColorBlack, KDColorBlack}, {"-123.456", "123.456", "-1", "1"});
+    renderer.drawBackground({KDColorWhite, KDColorBlack, KDColorBlack}, {"-123.456", "123.456", "-123.456", "123.456", "-1", "1"});
     renderer.drawMesh(&mesh, -1.0f, 1.0f);
   }
   for (int i = 0; i < guard; i++) {

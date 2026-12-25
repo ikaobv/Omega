@@ -51,8 +51,10 @@ public:
     KDColor text;
   };
   struct Labels {
-    const char * xyMin;
-    const char * xyMax;
+    const char * xMin;
+    const char * xMax;
+    const char * yMin;
+    const char * yMax;
     const char * zMin;
     const char * zMax;
   };
@@ -63,6 +65,10 @@ public:
 
   void drawBackground(Style style, Labels labels);
   void drawMesh(const SurfaceMesh * mesh, float zMin, float zMax);
+  /* The point and the end of the stem are in the coordinates of the box. The
+   * stem joins the point to the surface it should be on. */
+  void drawPoint(float x, float y, float z, KDColor color);
+  void drawStem(float x, float y, float z, float zEnd, KDColor color);
   // Only in a cube
   void drawMesh(const EquationMesh * mesh);
 

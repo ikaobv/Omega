@@ -12,6 +12,7 @@ namespace Graph {
 constexpr float SurfaceCamera::k_maxElevation;
 constexpr float SurfaceCamera::k_minMagnification;
 constexpr float SurfaceCamera::k_maxMagnification;
+constexpr int32_t SurfaceRenderer::k_maxDepth;
 
 static uint16_t sDepthBuffer[SurfaceRenderer::k_maxWidth * SurfaceRenderer::k_maxHeight];
 
@@ -175,8 +176,8 @@ void SurfaceRenderer::drawBackground(Style style, Labels labels) {
     float x;
     float y;
   } floorLabels[] = {
-    {labels.xyMin, -0.9f, nearY}, {"x", 0.0f, nearY}, {labels.xyMax, 0.9f, nearY},
-    {labels.xyMin, nearX, -0.9f}, {"y", nearX, 0.0f}, {labels.xyMax, nearX, 0.9f},
+    {labels.xMin, -0.9f, nearY}, {"x", 0.0f, nearY}, {labels.xMax, 0.9f, nearY},
+    {labels.yMin, nearX, -0.9f}, {"y", nearX, 0.0f}, {labels.yMax, nearX, 0.9f},
   };
   for (int i = 0; i < 6; i++) {
     // Push the labels outside of the floor, perpendicularly to its edge
@@ -276,6 +277,36 @@ void SurfaceRenderer::drawMesh(const SurfaceMesh * mesh, float zMin, float zMax)
       }
     }
   }
+}
+
+void SurfaceRenderer::drawPoint(float x, float y, float z, KDColor color) {
+  // A disc facing the camera, with a white border to tell it from the surface
+  constexpr float k_radius = 3.0f;
+  constexpr float k_borderWidth = 1.0f;
+  Point center = project(x, y, z);
+  // Half of the disc would be behind a surface that goes through its center
+  int32_t depth = std::min(k_maxDepth, center.depth + 3 * k_lineDepthBias);
+  constexpr float outerRadius = k_radius + k_borderWidth;
+  int top = std::max(0, static_cast<int>(std::floor(center.y - outerRadius)));
+  int bottom = std::min(m_height, static_cast<int>(std::ceil(center.y + outerRadius)));
+  int left = std::max(0, static_cast<int>(std::floor(center.x - outerRadius)));
+  int right = std::min(m_width, static_cast<int>(std::ceil(center.x + outerRadius)));
+  for (int j = top; j < bottom; j++) {
+    for (int i = left; i < right; i++) {
+      float dx = i + 0.5f - center.x;
+      float dy = j + 0.5f - center.y;
+      float squaredDistance = dx * dx + dy * dy;
+      int index = j * m_width + i;
+      if (squaredDistance <= outerRadius * outerRadius && depth >= sDepthBuffer[index]) {
+        sDepthBuffer[index] = depth;
+        m_pixels[index] = squaredDistance <= k_radius * k_radius ? color : KDColorWhite;
+      }
+    }
+  }
+}
+
+void SurfaceRenderer::drawStem(float x, float y, float z, float zEnd, KDColor color) {
+  drawSegment(project(x, y, z), project(x, y, zEnd), color, k_lineDepthBias);
 }
 
 void SurfaceRenderer::drawMesh(const EquationMesh * mesh) {

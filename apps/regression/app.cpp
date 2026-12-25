@@ -39,6 +39,10 @@ App * App::Snapshot::unpack(Container * container) {
 void App::Snapshot::reset() {
   m_store.reset();
   m_rangeVersion = 0;
+#if REGRESSION_SURFACES
+  m_spaceStore.reset();
+  m_spaceCamera = Graph::SurfaceCamera();
+#endif
   setActiveTab(0);
 }
 
@@ -64,10 +68,26 @@ App::App(Snapshot * snapshot, Poincare::Context * parentContext) :
   m_storeController(&m_storeHeader, this, snapshot->store(), &m_storeHeader, parentContext),
   m_storeHeader(&m_storeStackViewController, &m_storeController, &m_storeController),
   m_storeStackViewController(&m_tabViewController, &m_storeHeader),
+#if REGRESSION_SURFACES
+  m_spaceDataController(&m_spaceHeader, this, snapshot->spaceStore(), snapshot->spaceCamera(), &m_spaceHeader),
+  m_spaceHeader(&m_spaceStackViewController, &m_spaceDataController, &m_spaceDataController),
+  m_spaceStackViewController(&m_tabViewController, &m_spaceHeader),
+  m_tabViewController(&m_modalViewController, snapshot, &m_storeStackViewController, &m_graphStackViewController, &m_calculationHeader, &m_spaceStackViewController),
+#else
   m_tabViewController(&m_modalViewController, snapshot, &m_storeStackViewController, &m_graphStackViewController, &m_calculationHeader),
+#endif
   m_regressionController(nullptr, snapshot->store())
 {
 }
+
+#if REGRESSION_SURFACES
+bool App::processEvent(Ion::Events::Event event) {
+  if (event == Ion::Events::AnalogInput) {
+    return m_spaceDataController.handleAnalogInput();
+  }
+  return TextFieldDelegateApp::processEvent(event);
+}
+#endif
 
 
 }
