@@ -14,7 +14,7 @@ Versión actual: **0.13**
 | Descarga | Cómo se usa | Estado |
 | --- | --- | --- |
 | **[omega-pruebas-0.13.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
-| **[omega-pruebas-0.13.cia](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. | Probado solo en el emulador Azahar |
+| **[omega-pruebas-0.13.cia](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. | Probado en una New 3DS XL |
 
 La aplicación aparece en la consola con el nombre "Epsilon", heredado del proyecto original. Al cerrarla se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
