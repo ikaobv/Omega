@@ -5,16 +5,16 @@ Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensad
 > [!IMPORTANT]
 > **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
 
-*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS. Downloads are in [Releases](https://github.com/ikaobv/Omega/releases/latest).*
+*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS. Downloads are in the [descargas](descargas) folder.*
 
 ## Descargas
 
-**[Descargar la última versión](https://github.com/ikaobv/Omega/releases/latest)**
+Versión actual: **0.13**
 
-| Archivo | Cómo se usa |
-| --- | --- |
-| `.3dsx` | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. |
-| `.cia` | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. |
+| Descarga | Cómo se usa | Estado |
+| --- | --- | --- |
+| **[omega-pruebas-0.13.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
+| **[omega-pruebas-0.13.cia](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. | Probado solo en el emulador Azahar |
 
 La aplicación aparece en la consola con el nombre "Epsilon", heredado del proyecto original. Al cerrarla se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
