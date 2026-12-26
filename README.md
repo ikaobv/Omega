@@ -1,3 +1,61 @@
+# Omega para Nintendo 3DS
+
+Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensada para New Nintendo 3DS. Es un fork de [Omega](https://github.com/Omega-Numworks/Omega), que a su vez parte de [Epsilon](https://github.com/numworks/epsilon), el sistema de las calculadoras NumWorks.
+
+> [!IMPORTANT]
+> **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
+
+*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS. Downloads are in the [descargas](descargas) folder.*
+
+## Descargas
+
+Versión actual: **0.13**
+
+| Descarga | Cómo se usa | Estado |
+| --- | --- | --- |
+| **[omega-pruebas-0.13.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
+| **[omega-pruebas-0.13.cia](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. | Probado en una New 3DS XL |
+
+La aplicación aparece en la consola con el nombre "Epsilon", heredado del proyecto original. Al cerrarla se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
+
+## Novedades de este fork
+
+- **Gráficas 3D estereoscópicas:** superficies `z=f(x,y)` y ecuaciones en `x`, `y`, `z`, con profundidad regulada por el control 3D de la consola.
+- **Ecuaciones listas para usar:** 24 superficies 3D y 33 funciones 2D en la Caja de herramientas.
+- **Regresión 3D:** ajuste de un plano o de una superficie cuadrática a una tabla de puntos.
+- **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
+- **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
+
+![Funciones y superficies 3D](docs/3ds/graficas-3d.png)
+
+![Aplicación Matrices](docs/3ds/matrices.png)
+
+## Controles
+
+| Botón | Acción |
+| --- | --- |
+| Pantalla táctil | Teclado de la calculadora |
+| Cruceta, A, B | Moverse, OK, volver |
+| X, Y | Alpha, Shift |
+| L, R | `-` y `+`; en una gráfica 3D, alejar y acercar |
+| START | Menú principal |
+| Circle Pad, C-stick | Girar la gráfica 3D y cambiar el zoom (el C-stick, solo en New 3DS) |
+
+## Créditos
+
+- **[NumWorks](https://www.numworks.com)** creó [Epsilon](https://github.com/numworks/epsilon), la base de todo el proyecto.
+- **[El equipo de Omega](https://github.com/Omega-Numworks)** y [sus colaboradores](https://github.com/Omega-Numworks/Omega/graphs/contributors) crearon Omega, las aplicaciones RPN y Atomic y la primera adaptación a 3DS.
+- Los cambios de este fork son de [ikaobv](https://github.com/ikaobv), con asistencia de IA.
+
+## Licencia
+
+Epsilon, Omega y este fork se distribuyen con la licencia [CC BY-NC-SA 4.0](LICENSE.md): se pueden compartir y modificar citando a sus autores, sin fines comerciales y con la misma licencia. NumWorks es una marca registrada de NumWorks SAS. Nintendo y Nintendo 3DS son marcas registradas de Nintendo.
+
+---
+
+<details>
+<summary><b>README original de Omega (en inglés)</b>: compilación, instalación en calculadoras NumWorks y repositorios relacionados</summary>
+
 <p align="center"><img src="https://user-images.githubusercontent.com/12123721/160276449-891ac0fe-0034-45b0-b43f-0fcc81826dc0.png" /></p>
 
 <p align="center">
@@ -185,3 +243,6 @@ NumWorks SAS and Nintendo of America Inc aren't associated in any shape or form 
 
 * NumWorks Epsilon is released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
 * Omega is released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
+
+
+</details>
