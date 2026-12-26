@@ -29,6 +29,11 @@ int main(int argc, char * argv[]) {
   Ion::Simulator::Main::init();
 
   std::vector<const char *> arguments(argv, argv + argc);
+  if (arguments.empty()) {
+    /* There are no arguments when launched from the HOME menu, and ion_main
+     * skips the first one. */
+    arguments.push_back("omega");
+  }
 
   const char * language = IonSimulatorGetLanguageCode();
   if (language != nullptr) {

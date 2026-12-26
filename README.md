@@ -147,6 +147,8 @@ You can then put epsilon.3dsx on a SD card to run it from the HBC or use 3dslink
 3dslink output/release/simulator/3ds/epsilon.3dsx -a <3DS' IP ADDRESS>
 ```
 
+To get a `.cia` that can be installed, see [docs/build/3ds-cia.md](docs/build/3ds-cia.md).
+
 </details>
 
 If you need help, you can join our Discord server here : https://discord.gg/X2TWhh9
