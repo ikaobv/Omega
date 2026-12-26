@@ -1,10 +1,19 @@
 
-# Shown in the Homebrew Launcher. Increase it for each build given for testing.
-N3DS_TEST_VERSION ?= 0.13
+# Shown in the Homebrew Launcher and the HOME menu. Increase the version for
+# each build given for testing.
+N3DS_TEST_VERSION ?= 0.14
+N3DS_APP_NAME ?= Delta integrale
+N3DS_APP_AUTHOR ?= ikaobv
+# Use N3DS_RELEASE=1 for the files that are published.
+ifeq ($(N3DS_RELEASE),1)
+N3DS_APP_DESCRIPTION ?= Calculadora gráfica 3D, v$(N3DS_TEST_VERSION)
+else
+N3DS_APP_DESCRIPTION ?= pruebas versión: $(N3DS_TEST_VERSION)
+endif
 
-%.smdh: ion/src/simulator/3ds/assets/logo.png
+%.smdh: ion/src/simulator/3ds/assets/logo.png build/targets.simulator.3ds.mak
 	$(Q) echo "SMDH    $(notdir $@)"
-	$(Q) smdhtool --create "Epsilon" "pruebas versión: $(N3DS_TEST_VERSION)" "Numworks" $< $@
+	$(Q) smdhtool --create "$(N3DS_APP_NAME)" "$(N3DS_APP_DESCRIPTION)" "$(N3DS_APP_AUTHOR)" $< $@
 
 $(BUILD_DIR)/%.3dsx: $(BUILD_DIR)/%.elf $(BUILD_DIR)/%.smdh
 	$(Q) echo "3DSX    $(notdir $@)"
@@ -24,7 +33,7 @@ cia_version := $(shell echo $$(( ($(word 1,$(cia_version_tuple)) * 32 + $(word 2
 # offset 0x2028: set them to visible, 3D allowed and usage recorded.
 $(BUILD_DIR)/%.icn: $(N3DS_ASSETS)/logo.png build/targets.simulator.3ds.mak
 	$(Q) echo "ICN     $(notdir $@)"
-	$(Q) smdhtool --create "Omega" "Omega, pruebas versión: $(N3DS_TEST_VERSION)" "Omega" $< $@
+	$(Q) smdhtool --create "$(N3DS_APP_NAME)" "$(N3DS_APP_NAME), $(N3DS_APP_DESCRIPTION)" "$(N3DS_APP_AUTHOR)" $< $@
 	$(Q) printf '\005\001\000\000' | dd of=$@ bs=1 seek=8232 conv=notrunc status=none
 
 # Don't use -desc: it replaces the permissions, the memory and the New 3DS
