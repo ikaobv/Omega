@@ -19,6 +19,7 @@ namespace Keyboard {
 bool m_heldLastFrame = false;
 static bool sPreviousScanSentAnalogInput = false;
 static u32 sDeferredKeys = 0;
+static touchPosition sDeferredTouch = {0, 0};
 
 /* When leaving, report the keys that interrupt a computation (OnOff) and a
  * Python script (Back), so that the run loop gets the Termination event. */
@@ -49,12 +50,23 @@ State scan() {
   if (sPreviousScanSentAnalogInput) {
     sPreviousScanSentAnalogInput = false;
     sDeferredKeys |= hidKeysDown();
-    bool newTouch = (touch.px != 0 || touch.py != 0) && !m_heldLastFrame;
-    if (sDeferredKeys == 0 && !newTouch) {
+    bool isTouched = touch.px != 0 || touch.py != 0;
+    if (isTouched && !m_heldLastFrame) {
+      sDeferredTouch = touch;
+    }
+    m_heldLastFrame = isTouched;
+    if (sDeferredKeys == 0 && sDeferredTouch.px == 0 && sDeferredTouch.py == 0) {
       Simulator::Stereo::scan();
       sPreviousScanSentAnalogInput = Simulator::Stereo::hasPendingInput();
     }
     return state;
+  }
+
+  if (sDeferredTouch.px != 0 || sDeferredTouch.py != 0) {
+    // The touch may already be over
+    touch = sDeferredTouch;
+    sDeferredTouch = {0, 0};
+    m_heldLastFrame = false;
   }
 
   if (touch.px == 0 && touch.py == 0) {

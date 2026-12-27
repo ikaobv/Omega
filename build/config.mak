@@ -9,7 +9,7 @@ OMEGA_VERSION ?= 2.1.0
 # OMEGA_USERNAME ?= N/A
 OMEGA_STATE ?= public
 ifeq ($(PLATFORM),simulator)
-EPSILON_APPS ?= calculation rpn graph code statistics probability solver matrices atomic sequence regression settings external
+EPSILON_APPS ?= calculation rpn graph code statistics probability solver matrices lab atomic sequence regression settings external
 endif
 # The calculators do not have enough memory for all the apps
 EPSILON_APPS ?= calculation rpn graph code statistics probability solver atomic sequence regression settings external

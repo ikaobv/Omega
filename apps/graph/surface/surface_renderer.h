@@ -72,7 +72,7 @@ public:
   // Only in a cube
   void drawMesh(const EquationMesh * mesh);
 
-private:
+  // Building blocks for other scenes
   struct Point {
     float x; // In pixels
     float y;
@@ -81,20 +81,27 @@ private:
   };
   static constexpr int k_depthBits = 16;
   static constexpr int32_t k_maxDepth = (1 << k_depthBits) - 1;
+  // Slightly bring the lines forward so that they stand out from their tiles
+  static constexpr int32_t k_lineDepthBias = k_maxDepth / 150;
+  KDColor * pixels() { return m_pixels; }
+  int width() const { return m_width; }
+  int height() const { return m_height; }
+  // Erase the image and the depth buffer
+  void clear(KDColor color);
+  Point project(float x, float y, float z) const;
+  void drawTriangle(const Point & a, const Point & b, const Point & c, KDColor color);
+  void drawSegment(const Point & a, const Point & b, KDColor color, int32_t depthBias);
+
+private:
   // Distance between the camera and the center of the box, which has radius 1.58 once scaled
   static constexpr float k_distance = 4.5f;
   static constexpr float k_minDistance = 2.9f;
   static constexpr float k_maxDistance = 6.1f;
   static constexpr int k_tilesBetweenLines = 4;
-  // Slightly bring the lines forward so that they stand out from their tiles
-  static constexpr int32_t k_lineDepthBias = k_maxDepth / 150;
   static constexpr float k_cubeScale = 0.88f; // For the cube to be as visible as the box
   // Slightly above the middle, to leave room for the labels under the floor
   static constexpr float k_verticalCenter = 0.47f;
 
-  Point project(float x, float y, float z) const;
-  void drawTriangle(const Point & a, const Point & b, const Point & c, KDColor color);
-  void drawSegment(const Point & a, const Point & b, KDColor color, int32_t depthBias);
   void drawLabel(const char * text, const Point & point, float directionX, float directionY, Style style);
 
   KDColor * m_pixels;

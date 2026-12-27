@@ -28,11 +28,22 @@ Al cerrar la aplicación se pierden las funciones y los scripts: esta versión t
 - **Ecuaciones listas para usar:** 24 superficies 3D y 33 funciones 2D en la Caja de herramientas.
 - **Regresión 3D:** ajuste de un plano o de una superficie cuadrática a una tabla de puntos.
 - **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
+- **Laboratorio (desde la 0.15, en pruebas):** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 
 ![Funciones y superficies 3D](docs/3ds/graficas-3d.png)
 
 ![Aplicación Matrices](docs/3ds/matrices.png)
+
+### Laboratorio
+
+![Seis herramientas de Laboratorio](docs/3ds/laboratorio.png)
+
+- **Cálculo vectorial:** gradiente, rotacional, divergencia, integrales de línea, flujo de superficie y laplaciano.
+- **Sistemas dinámicos:** líneas de flujo, retratos de fase, campos de pendientes con isoclinas, geodésicas, atractores extraños y secciones de Poincaré.
+- **Topología y geometría:** homotopías, superficies no orientables, teoría de Morse, curvatura gaussiana y media, característica de Euler, mapeos conformes, transporte paralelo, y nudos y enlaces.
+
+Cada herramienta tiene ejemplos y admite fórmulas propias, con los ángulos en radianes. En el gráfico, L y R cambian el ajuste elegido, X pasa al siguiente ajuste, A hace la acción de la herramienta e Y borra o reinicia. La cruceta mueve el cursor; el Circle Pad lo mueve en 2D y gira la escena en 3D.
 
 ## Controles
 

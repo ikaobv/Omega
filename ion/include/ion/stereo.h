@@ -33,6 +33,10 @@ struct Sticks {
 void setAnalogInputEnabled(bool enabled);
 Sticks sticks();
 
+/* While animation is enabled, Ion::Events::AnalogInput is also sent about 30
+ * times per second. Return false if the platform can't do it. */
+bool setAnimationEnabled(bool enabled);
+
 }
 }
 
