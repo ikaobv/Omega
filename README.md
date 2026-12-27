@@ -1,24 +1,28 @@
-# Omega para Nintendo 3DS
+# Delta integrale
+
+![Delta integrale](ion/src/simulator/3ds/assets/banner.png)
 
 Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensada para New Nintendo 3DS. Es un fork de [Omega](https://github.com/Omega-Numworks/Omega), que a su vez parte de [Epsilon](https://github.com/numworks/epsilon), el sistema de las calculadoras NumWorks.
 
 > [!IMPORTANT]
 > **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
 
-*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS. Downloads are in the [descargas](descargas) folder.*
+*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS: `z=f(x,y)` surfaces and equations in `x`, `y` and `z`, 3D regression, and matrices solved step by step. Downloads are in the [descargas](descargas) folder.*
 
 ## Descargas
 
-Versión actual: **0.13**
+Versión actual: **0.14**, la primera con el nombre Delta integrale. Las anteriores se llamaban Omega.
 
 | Descarga | Cómo se usa | Estado |
 | --- | --- | --- |
-| **[omega-pruebas-0.13.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
-| **[omega-pruebas-0.13.cia](https://github.com/ikaobv/Omega/raw/master/descargas/omega-pruebas-0.13.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME. Necesita Luma3DS. | Probado en una New 3DS XL |
+| **[delta-integrale.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en emulador; falta la consola |
+| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME y sustituye a la 0.13. Necesita Luma3DS. | Probado en emulador; falta la consola |
 
-La aplicación aparece en la consola con el nombre "Epsilon", heredado del proyecto original. Al cerrarla se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
+Al cerrar la aplicación se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
 ## Novedades de este fork
+
+![Menú principal, superficie 3D y sistema resuelto en Matrices](docs/3ds/delta-integrale.png)
 
 - **Gráficas 3D estereoscópicas:** superficies `z=f(x,y)` y ecuaciones en `x`, `y`, `z`, con profundidad regulada por el control 3D de la consola.
 - **Ecuaciones listas para usar:** 24 superficies 3D y 33 funciones 2D en la Caja de herramientas.

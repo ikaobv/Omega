@@ -11,6 +11,8 @@ git submodule update --init
 make PLATFORM=simulator TARGET=3ds epsilon.cia
 ```
 
+Add `N3DS_RELEASE=1` for the files that are published: it replaces the "pruebas versión" description with the public one.
+
 The result is `output/release/simulator/3ds/epsilon.cia`. Its version comes from `N3DS_TEST_VERSION`, in `build/targets.simulator.3ds.mak`.
 
 ## What the package contains
@@ -19,8 +21,8 @@ The result is `output/release/simulator/3ds/epsilon.cia`. Its version comes from
   - The title ID is `000400000E3D5A00`, different from the one of the original Omega. Keep it: with another one the console would install a second application instead of replacing the previous version.
   - Services have to be listed there. A `.3dsx` can use every service, but an installed title only gets the ones in the list. `ptm:sysm`, for instance, sets the CPU speed.
   - On New 3DS it runs at 804 MHz with the L2 cache and 124 MB of memory. Other models ignore those settings.
-- The icon and the name are generated from `logo.png`.
-- `banner.bnr` is the banner of the HOME menu.
+- The icon comes from `logo.png`. The name, the author and the description come from the `N3DS_APP_*` variables in `build/targets.simulator.3ds.mak`.
+- `banner.bnr` is the banner of the HOME menu. After changing `banner.png`, generate it again with [bannertool](https://github.com/carstene1ns/3ds-bannertool): `bannertool makebanner -i banner.png -a sound.wav -o banner.bnr`.
 
 ## Check it
 
