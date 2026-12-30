@@ -153,3 +153,10 @@ extern const struct _mp_obj_module_t modturtle_module;
   #define MICROPY_NLR_SETJMP 1
 #endif
 
+/* On the 3DS, link-time optimization removes from the inline assembly version
+ * of nlr_jump what it writes before jumping. Some exceptions, such as the
+ * syntax errors of a script, were then raised forever and froze the app. */
+#if defined(_3DS) && !defined(MICROPY_NLR_SETJMP)
+  #define MICROPY_NLR_SETJMP 1
+#endif
+

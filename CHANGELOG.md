@@ -2,6 +2,22 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## 0.19 (en pruebas)
+
+### Nuevo
+
+- **Importar por QR**, en la Caja de herramientas: la cámara de la consola lee un QR y trae una fórmula de LaTeX o un script de Python. Las fórmulas se convierten a la sintaxis de la calculadora, o a la de Python dentro de esa aplicación. Los scripts se insertan en el editor o se guardan como scripts nuevos.
+- **Generador de QR** para PC y móvil: [generador-qr.html](herramientas/generador-qr.html), una página que funciona sin conexión y no envía nada a internet. Los textos largos se reparten en varios QR que se van alternando.
+
+### Corregido
+
+- La consola de Python se congelaba al importar un script con errores de sintaxis. Ahora muestra el error y la línea.
+
+### Limitaciones
+
+- Solo se importan fórmulas de LaTeX que la calculadora puede escribir. Con las demás, como `\pm` o `\lim`, avisa y no inserta nada.
+- Un script importado puede ocupar hasta 24 KB, si queda sitio en la memoria de la calculadora.
+
 ## 0.18 (29 de diciembre de 2026)
 
 Reúne las versiones de prueba 0.15 a 0.18.

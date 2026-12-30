@@ -14,7 +14,8 @@ EditorController::EditorController(MenuController * menuController, App * python
   m_editorView(this, pythonDelegate),
   m_script(Ion::Storage::Record()),
   m_scriptIndex(-1),
-  m_menuController(menuController)
+  m_menuController(menuController),
+  m_isShown(false)
 {
   m_editorView.setTextAreaDelegates(this, this);
 }
@@ -62,11 +63,13 @@ void EditorController::didBecomeFirstResponder() {
 
 void EditorController::viewWillAppear() {
   ViewController::viewWillAppear();
+  m_isShown = true;
   m_editorView.loadSyntaxHighlighter();
   m_editorView.setCursorLocation(m_editorView.text() + strlen(m_editorView.text()));
 }
 
 void EditorController::viewDidDisappear() {
+  m_isShown = false;
   m_editorView.resetSelection();
   m_menuController->scriptContentEditionDidFinish();
 }
@@ -160,5 +163,48 @@ void EditorController::cleanStorageEmptySpace() {
       scriptValue.size - Script::StatusSize() - (strlen(m_script.content()) + 1)); // TODO optimize number of script fetches
 }
 
+#if ION_QR_SCANNER
+void EditorController::willCreateScript() {
+  if (m_isShown) {
+    cleanStorageEmptySpace();
+  }
+}
+
+void EditorController::didCreateScript() {
+  if (!m_isShown) {
+    // Created from the console, which imports the scripts when it is reloaded
+    m_menuController->reloadConsoleLater();
+    return;
+  }
+  // The script hasn't moved, because new records come last
+  size_t cursorOffset = m_editorView.cursorLocation() - m_editorView.text();
+  setScript(m_script, m_scriptIndex);
+  m_editorView.setCursorLocation(m_editorView.text() + cursorOffset);
+}
+
+bool EditorController::insertLines(InputEventHandler * editor, const char * text) {
+  assert(m_isShown);
+  const char * lineStart = m_editorView.cursorLocation();
+  bool isLineBlank = true;
+  while (lineStart > m_editorView.text() && *(lineStart - 1) != '\n') {
+    lineStart--;
+    isLineBlank = isLineBlank && *lineStart == ' ';
+  }
+  if (isLineBlank) {
+    return editor->handleEventWithText(text, true, true);
+  }
+  // Don't mix the lines with the one of the cursor, nor with its block
+  if (!editor->handleEventWithText("\n", false, true)) {
+    return false;
+  }
+  // Without indentation, a lack of room isn't reported: check the cursor
+  const char * insertionPosition = m_editorView.cursorLocation();
+  if (!editor->handleEventWithText(text, false, true) || m_editorView.cursorLocation() == insertionPosition) {
+    static_cast<TextArea *>(editor)->removePreviousGlyph();
+    return false;
+  }
+  return true;
+}
+#endif
 
 }

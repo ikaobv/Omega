@@ -11,6 +11,7 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
   events.cpp \
   stereo.cpp \
   touch_keyboard.cpp \
+  qr_scanner.cpp \
   driver/display.cpp \
   driver/language.cpp \
   driver/led.cpp \
@@ -22,6 +23,15 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
 ion_src += ion/src/shared/collect_registers.cpp
 
 SFLAGS += -DION_TOUCH_KEYBOARD=1
+
+# See ION_QR_SCANNER in build/platform.simulator.3ds.mak
+SFLAGS += -DION_QR_SCANNER=1
+ion_src += $(addprefix ion/src/external/quirc/, \
+  decode.c \
+  identify.c \
+  quirc.c \
+  version_db.c \
+)
 
 # Remove the dummy drivers and the SDL simulator files that are re-implemented
 # for the 3DS.

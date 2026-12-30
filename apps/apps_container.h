@@ -18,6 +18,9 @@
 #include "shared/global_context.h"
 #include "clock_timer.h"
 #include "on_boarding/prompt_controller.h"
+#if ION_QR_SCANNER
+#include "qr/import_controller.h"
+#endif
 
 #include <ion/events.h>
 
@@ -36,6 +39,9 @@ public:
   Poincare::Context * globalContext();
   MathToolbox * mathToolbox();
   MathVariableBoxController * variableBoxController();
+#if ION_QR_SCANNER
+  QR::ImportController * qrImportController() { return &m_qrImportController; }
+#endif
   void suspend(bool checkIfOnOffKeyReleased = false);
   bool dispatchEvent(Ion::Events::Event event) override;
   bool switchTo(App::Snapshot * snapshot) override;
@@ -73,6 +79,9 @@ private:
   Shared::GlobalContext m_globalContext;
   MathToolbox m_mathToolbox;
   MathVariableBoxController m_variableBoxController;
+#if ION_QR_SCANNER
+  QR::ImportController m_qrImportController;
+#endif
   ExamPopUpController m_examPopUpController;
   OnBoarding::PromptController m_promptController;
   BatteryTimer m_batteryTimer;

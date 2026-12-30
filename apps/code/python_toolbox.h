@@ -19,7 +19,7 @@ public:
   bool handleEvent(Ion::Events::Event event) override;
   const ToolboxMessageTree * rootModel() const override;
 protected:
-#if ION_TOUCH_KEYBOARD
+#if ION_TOUCH_KEYBOARD || ION_QR_SCANNER
   bool handleEventForRow(Ion::Events::Event event, int selectedRow) override;
 #endif
   KDCoordinate rowHeight(int j) override;
