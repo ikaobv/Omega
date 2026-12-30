@@ -7,16 +7,16 @@ Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensad
 > [!IMPORTANT]
 > **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
 
-*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS: `z=f(x,y)` surfaces and equations in `x`, `y` and `z`, 3D regression, and matrices solved step by step. Downloads are in the [descargas](descargas) folder.*
+*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS: `z=f(x,y)` surfaces and equations in `x`, `y` and `z`, 3D regression, matrices solved step by step, and 20 interactive tools for vector calculus, dynamical systems and topology. Downloads are in the [descargas](descargas) folder.*
 
 ## Descargas
 
-Versión actual: **0.14**, la primera con el nombre Delta integrale. Las anteriores se llamaban Omega.
+Versión actual: **0.18**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md), y todas las versiones públicas, en [Releases](https://github.com/ikaobv/Omega/releases).
 
 | Descarga | Cómo se usa | Estado |
 | --- | --- | --- |
 | **[delta-integrale.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
-| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME y sustituye a la 0.13. Necesita Luma3DS. | Probado en una New 3DS XL |
+| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME y sustituye a la versión anterior. Necesita Luma3DS. | Probado en una New 3DS XL |
 
 Al cerrar la aplicación se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
@@ -28,8 +28,9 @@ Al cerrar la aplicación se pierden las funciones y los scripts: esta versión t
 - **Ecuaciones listas para usar:** 24 superficies 3D y 33 funciones 2D en la Caja de herramientas.
 - **Regresión 3D:** ajuste de un plano o de una superficie cuadrática a una tabla de puntos.
 - **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
-- **Laboratorio (desde la 0.15, en pruebas):** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
-- **Teclado WASD (desde la 0.16, en pruebas):** teclado QWERTY con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
+- **Laboratorio:** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
+- **Teclado WASD:** teclado QWERTY con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
+- **Logo 3D animado** en el menú HOME, con el `.cia`.
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 
 ![Funciones y superficies 3D](docs/3ds/graficas-3d.png)
@@ -55,7 +56,7 @@ Cada herramienta tiene ejemplos y admite fórmulas propias, con los ángulos en 
 | X, Y | Alpha, Shift |
 | L, R | `-` y `+`; en una gráfica 3D, alejar y acercar |
 | START | Menú principal |
-| SELECT | Cambiar entre las teclas de la calculadora y el teclado WASD (desde la 0.16) |
+| SELECT | Cambiar entre las teclas de la calculadora y el teclado WASD |
 | Circle Pad, C-stick | Girar la gráfica 3D y cambiar el zoom (el C-stick, solo en New 3DS) |
 
 ## Créditos
