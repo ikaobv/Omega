@@ -13,6 +13,7 @@ constexpr float SurfaceCamera::k_maxElevation;
 constexpr float SurfaceCamera::k_minMagnification;
 constexpr float SurfaceCamera::k_maxMagnification;
 constexpr int32_t SurfaceRenderer::k_maxDepth;
+constexpr int32_t SurfaceRenderer::k_lineDepthBias;
 
 static uint16_t sDepthBuffer[SurfaceRenderer::k_maxWidth * SurfaceRenderer::k_maxHeight];
 
@@ -162,9 +163,13 @@ void SurfaceRenderer::drawLabel(const char * text, const Point & point, float di
   context.drawString(text, KDPoint(std::round(x), std::round(y)), font, style.text, style.background);
 }
 
-void SurfaceRenderer::drawBackground(Style style, Labels labels) {
-  std::fill(m_pixels, m_pixels + m_width * m_height, style.background);
+void SurfaceRenderer::clear(KDColor color) {
+  std::fill(m_pixels, m_pixels + m_width * m_height, color);
   memset(sDepthBuffer, 0, m_width * m_height * sizeof(uint16_t));
+}
+
+void SurfaceRenderer::drawBackground(Style style, Labels labels) {
+  clear(style.background);
 
   // Labels first: everything else is drawn on top of them
   // The floor edges that are the closest to the camera

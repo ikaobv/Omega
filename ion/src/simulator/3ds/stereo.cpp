@@ -8,6 +8,8 @@
 static bool sHasCStick = false;
 static bool sAnalogInputEnabled = false;
 static bool sPendingInput = false;
+static bool sAnimationEnabled = false;
+static u64 sLastFrameTime = 0;
 static float sLastSeparation = 0.0f;
 
 static KDRect sRect = KDRectZero;
@@ -48,6 +50,11 @@ void setAnalogInputEnabled(bool enabled) {
   sAnalogInputEnabled = enabled;
   sPendingInput = false;
   sLastSeparation = separation();
+}
+
+bool setAnimationEnabled(bool enabled) {
+  sAnimationEnabled = enabled;
+  return true;
 }
 
 Sticks sticks() {
@@ -111,6 +118,11 @@ void scan() {
     || ((separation == 0.0f) != (sLastSeparation == 0.0f));
   if (sliderMoved || s.rotateX != 0.0f || s.rotateY != 0.0f || s.zoom != 0.0f) {
     sLastSeparation = separation;
+    sPendingInput = true;
+  }
+  constexpr u64 k_frameDuration = 30; // Milliseconds
+  if (sAnimationEnabled && osGetTime() - sLastFrameTime >= k_frameDuration) {
+    sLastFrameTime = osGetTime();
     sPendingInput = true;
   }
 }

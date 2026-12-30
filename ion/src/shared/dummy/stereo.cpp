@@ -20,5 +20,9 @@ Sticks sticks() {
   return {0.0f, 0.0f, 0.0f};
 }
 
+bool setAnimationEnabled(bool enabled) {
+  return false;
+}
+
 }
 }
