@@ -7,7 +7,6 @@ A `.cia` is installed once and then appears in the HOME menu, unlike a `.3dsx`, 
 Besides devkitARM, libctru and 3dstools, you need [makerom](https://github.com/3DSGuy/Project_CTR) in the `PATH`. devkitPro doesn't distribute it. To build it, run `make deps program` in its `makerom` directory.
 
 ```
-git submodule update --init
 make PLATFORM=simulator TARGET=3ds epsilon.cia
 ```
 

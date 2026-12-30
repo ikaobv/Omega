@@ -11,16 +11,19 @@ Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensad
 
 ## Descargas
 
-Versión actual: **0.18**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md), y todas las versiones públicas, en [Releases](https://github.com/ikaobv/Omega/releases).
+Versión actual: **0.19**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md), y todas las versiones públicas, en [Releases](https://github.com/ikaobv/Omega/releases).
 
 | Descarga | Cómo se usa | Estado |
 | --- | --- | --- |
-| **[delta-integrale.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en una New 3DS XL |
-| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME y sustituye a la versión anterior. Necesita Luma3DS. | Probado en una New 3DS XL |
+| **[delta-integrale.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.3dsx)** | Cópialo en la carpeta `3ds` de la microSD y ábrelo desde el Homebrew Launcher. | Probado en emulador |
+| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Instálalo con FBI u otro instalador. Aparece en el menú HOME y sustituye a la versión anterior. Necesita Luma3DS. | Probado en emulador |
+| **[generador-qr.html](https://github.com/ikaobv/Omega/raw/master/herramientas/generador-qr.html)** | Guárdalo en el PC o el móvil y ábrelo con el navegador. Crea los QR para importar fórmulas y scripts, sin conexión. | Probado en Chromium |
+
+La cámara, que usa la importación por QR, solo se ha probado con imágenes en el emulador.
 
 Al cerrar la aplicación se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
-**[Manual de usuario](docs/3ds/manual.md)**: instalación, teclados, gráficas 3D, matrices, Laboratorio, Python e importación por QR. Describe la versión 0.19.
+**[Manual de usuario](docs/3ds/manual.md)**: instalación, teclados, gráficas 3D, matrices, Laboratorio, Python e importación por QR.
 
 ## Novedades de este fork
 
@@ -32,6 +35,7 @@ Al cerrar la aplicación se pierden las funciones y los scripts: esta versión t
 - **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
 - **Laboratorio:** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
 - **Teclado WASD:** teclado QWERTY con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
+- **Importar por QR:** la cámara lee fórmulas de LaTeX y scripts de Python desde la Caja de herramientas. Los QR se crean con [generador-qr.html](herramientas/generador-qr.html).
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 
 ![Funciones y superficies 3D](docs/3ds/graficas-3d.png)

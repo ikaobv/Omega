@@ -2,7 +2,7 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
-## 0.19 (en pruebas)
+## 0.19 (29 de diciembre de 2026)
 
 ### Nuevo
 
