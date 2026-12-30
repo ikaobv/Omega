@@ -107,7 +107,7 @@ Es un teclado QWERTY con todos los signos de Python. Se abre solo en la aplicaci
 
 Para usar una función ya preparada, abre la Caja de herramientas mientras editas y entra en **Funciones 2D**: hay 33, incluidas curvas polares y paramétricas.
 
-Para cambiar una función, selecciona su nombre, por ejemplo `f(x)`, y pulsa **A**. Ahí están el tipo de curva, el rango, el nombre y el interruptor que la muestra u oculta. **Para eliminarla**, selecciónala y toca ⌫ dos veces: la primera borra la fórmula y la segunda, la función.
+Para cambiar una función, selecciona su nombre, por ejemplo `f(x)`, y pulsa **A**. Ahí están el tipo de curva, el rango, el nombre y el interruptor que la muestra u oculta. **Para eliminarla**, elige **Eliminar la función**, al final de esas opciones. También puedes seleccionarla en la lista y tocar ⌫ dos veces: la primera borra la fórmula y la segunda, la función.
 
 ## Gráficas 3D
 
@@ -175,6 +175,7 @@ Son 20 herramientas interactivas en tres secciones. Elige una y verás sus ajust
 - **Ver la gráfica** la abre.
 - **Ejemplo** recorre los casos preparados con izquierda y derecha. Es la mejor forma de empezar.
 - **Las fórmulas** se cambian seleccionándolas y escribiendo. Los ángulos están **siempre en radianes**, sin importar la configuración.
+- **Los ajustes que cuentan cosas**, como los niveles o las subdivisiones, se redondean al entero si escribes un decimal.
 
 Dentro de la gráfica:
 
@@ -222,7 +223,7 @@ La primera línea inferior da el resultado y la segunda recuerda los botones que
 | Curvatura | Curvatura gaussiana o media en cada punto | — |
 | Característica de Euler | Recuento `V−E+F` en una triangulación | Animar o pausar |
 | Mapeos conformes | Cómo `w=f(z)` transforma una cuadrícula | Animar o pausar |
-| Transporte paralelo | Giro de un vector tras recorrer un lazo | Animar o pausar |
+| Transporte paralelo | Giro de un vector tras recorrer un lazo. En una superficie `z(x,y)`, el lazo es un círculo y se ajusta su radio | Animar o pausar |
 | Nudos y enlaces | Cruces, retorcimiento y número de enlace | Deformar o pausar |
 
 **Fórmulas propias.** Usa las variables que indica cada fila: por ejemplo, `f(x,y)` admite `x` e `y`. Se aceptan las cuatro operaciones, potencias, `√`, `abs`, `ln`, `ℯ`, las funciones trigonométricas y sus inversas, y `sinh`, `cosh` y `tanh`. Con otras funciones aparece «Esta fórmula no se puede usar aquí».
