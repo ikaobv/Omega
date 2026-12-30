@@ -251,7 +251,8 @@ bool SettingsController::textFieldDidFinishEditing(TextField * textField, const 
       return false;
     }
     const ValueDescription & d = description()->values[r.index];
-    m_settings->values[r.index] = clamp(value, d.minimum, d.maximum);
+    // The tools only use the integer part of what is counted
+    m_settings->values[r.index] = clamp(d.step == 1.0f ? std::round(value) : value, d.minimum, d.maximum);
   }
   m_settings->example = Settings::k_noExample;
   m_selectableTableView.reloadData();

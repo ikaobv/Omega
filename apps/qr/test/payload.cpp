@@ -83,4 +83,22 @@ QUIZ_CASE(qr_payload_other_codes) {
   quiz_assert(add(&payload, "DI1L") == Payload::Status::Complete && payload.type() == Payload::Type::Latex);
 }
 
+QUIZ_CASE(qr_payload_encoding) {
+  static Payload payload;
+  payload.reset();
+  // UTF-8 is kept
+  quiz_assert(add(&payload, "print('\xC3\xA9\xE2\x88\x91')") == Payload::Status::Complete);
+  quiz_assert(strcmp(payload.text(), "print('\xC3\xA9\xE2\x88\x91')") == 0);
+  // ISO 8859-1 is converted, even if the text ends with a character that looks like the start of a longer one
+  payload.reset();
+  quiz_assert(add(&payload, "print('a\xF1o')\x80#\xE9") == Payload::Status::Complete);
+  quiz_assert(strcmp(payload.text(), "print('a\xC3\xB1o')?#\xC3\xA9") == 0);
+  quiz_assert(payload.textLength() == strlen(payload.text()));
+  // When there is no room left
+  payload.reset();
+  string full = "#" + string(Payload::k_maxSize - 1, '\xE9');
+  quiz_assert(add(&payload, full) == Payload::Status::Complete);
+  quiz_assert(string(payload.text()) == "#" + string(Payload::k_maxSize - 1, '?'));
+}
+
 }

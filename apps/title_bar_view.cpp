@@ -129,7 +129,7 @@ void TitleBarView::layoutSubviews(bool force) {
 }
 
 void TitleBarView::refreshPreferences() {
-  constexpr size_t bufferSize = 13;
+  constexpr size_t bufferSize = 16; // "sym/wiss/gra" and the null-terminating char
   char buffer[bufferSize];
   int numberOfChar = 0;
   Preferences * preferences = Preferences::sharedPreferences();

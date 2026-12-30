@@ -555,8 +555,8 @@ protected:
     return true;
   }
   Vector m_point;
-  Vector m_center;
-  float m_halfWidth;
+  Vector m_center = {0.0f, 0.0f, 0.0f};
+  float m_halfWidth = 1.0f;
 };
 
 /* Attractor: x', y', z' | a, b, c, step, speed */

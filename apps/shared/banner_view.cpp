@@ -43,9 +43,11 @@ void BannerView::layoutSubviews(bool force) {
   /* We do a last iteration of the loop to layout the last line. */
   for (int i = 0; i <= numberOfSubviews(); i++) {
     KDCoordinate subviewWidth = (i < numberOfSubviews()) ? subviewAtIndex(i)->minimalSizeForOptimalDisplay().width() : lineWidth;
-    if (subviewWidth > remainingWidth) {
+    /* A subview which is wider than the screen stays alone on its line, there is
+     * nothing to layout before it. */
+    if (i > indexOfFirstViewOfCurrentLine && subviewWidth > remainingWidth) {
       KDCoordinate x = 0;
-      int nbOfSubviewsOnLine = i > indexOfFirstViewOfCurrentLine ? i-indexOfFirstViewOfCurrentLine : 1;
+      int nbOfSubviewsOnLine = i - indexOfFirstViewOfCurrentLine;
       KDCoordinate roundingError = remainingWidth % nbOfSubviewsOnLine;
       View * subviewPreviousLine = nullptr;
       for (int j = indexOfFirstViewOfCurrentLine; j < i; j++) {
@@ -71,7 +73,7 @@ int BannerView::numberOfLinesGivenWidth(KDCoordinate width) const {
   KDCoordinate remainingWidth = lineWidth;
   for (int i = 0; i < numberOfSubviews(); i++) {
     KDCoordinate subviewWidth = const_cast<Shared::BannerView *>(this)->subviewAtIndex(i)->minimalSizeForOptimalDisplay().width();
-    if (subviewWidth > remainingWidth) {
+    if (remainingWidth < lineWidth && subviewWidth > remainingWidth) {
       remainingWidth = lineWidth;
       lineNumber++;
     }

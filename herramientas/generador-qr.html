@@ -2482,16 +2482,20 @@ function nombreValido(nombre) {
   return nombre.toLowerCase().replace(/\.py$/, "").normalize("NFD").replace(/[ -]/g, "_").replace(/[^a-z0-9_]/g, "").replace(/^[0-9]+/, "").slice(0, 15) || "importado";
 }
 
-function bytesPorCodigo() {
-  return Number($("datos").value) || (Math.min(innerWidth, innerHeight) < 600 ? 90 : 176);
+const MAXIMO_CODIGOS = 255;
+
+function bytesPorCodigo(longitud) {
+  // En automático, con más datos por código si no cabría en el máximo de códigos
+  return Number($("datos").value) || Math.max(Math.min(innerWidth, innerHeight) < 600 ? 90 : 176, Math.ceil(longitud / MAXIMO_CODIGOS));
 }
 
-function dividir(tipo, texto, nombre, tamano) {
+function dividir(tipo, texto, nombre) {
   const contenido = tipo === "P" ? nombre + "\n" + texto : texto;
   const bytes = new TextEncoder().encode(contenido);
   if (bytes.length > MAXIMO) throw new Error("Es demasiado largo: ocupa " + bytes.length + " bytes y caben " + MAXIMO + ".");
+  const tamano = bytesPorCodigo(bytes.length);
   const total = Math.ceil(bytes.length / tamano);
-  if (total > 255) throw new Error("Harían falta más de 255 códigos. Elige más datos por QR.");
+  if (total > MAXIMO_CODIGOS) throw new Error("Harían falta más de 255 códigos. Elige más datos por QR.");
   const inicio = "DI1" + tipo + hexadecimal(crc32(bytes), 8);
   const partes = [];
   for (let i = 0; i < total; i++) {
@@ -2558,8 +2562,7 @@ function actualizar() {
   actual = 0;
   if (texto.trim()) {
     try {
-      const tamano = bytesPorCodigo();
-      codigos = dividir(tipo, tipo === "L" ? texto.trim() : texto, nombre, tamano);
+      codigos = dividir(tipo, tipo === "L" ? texto.trim() : texto, nombre);
       // Todos los códigos con el mismo tamaño, para que no se mueva la imagen
       version = (crearQR(codigos[0], 0).getModuleCount() - 17) / 4;
       $("tamano").textContent = codigos.length === 1 ? "Cabe en un QR." : "Se reparte en " + codigos.length + " códigos QR.";

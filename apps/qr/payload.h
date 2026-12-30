@@ -59,6 +59,7 @@ public:
 private:
   static constexpr size_t k_headerSize = 16;
   Status finish();
+  void decodeLatin1();
   void cleanText();
   void setName(const char * name, size_t length);
   char m_bytes[k_maxSize + 2];

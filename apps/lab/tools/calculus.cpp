@@ -36,10 +36,17 @@ public:
       minimum = 0.0f;
       maximum = 1.0f;
     }
-    float range = std::max(maximum - minimum, 1e-6f);
+    /* The values of a function which is almost constant only differ by rounding
+     * errors: there must be few levels between them. */
+    float range = std::max(maximum - minimum, 1e-6f * std::max(1.0f, std::max(std::fabs(minimum), std::fabs(maximum))));
     drawGrid(painter, &sGrid, [=](float v) { return std::isfinite(v) ? Color::Mix(Color::Paper, Color::Rainbow((v - minimum) / range), 0.35f) : Color::LightGray; });
     float step = roundStep(range, choice(1));
-    for (int k = static_cast<int>(std::ceil(minimum / step)); k * step <= maximum; k++) {
+    float firstLevel = std::ceil(minimum / step);
+    for (int i = 0; i < k_maxNumberOfLevels; i++) {
+      float k = firstLevel + i;
+      if (!(k * step <= maximum)) {
+        break;
+      }
       KDColor color = Color::Mix(Color::Rainbow((k * step - minimum) / range), KDColorBlack, 0.2f);
       drawContour(painter, &sGrid, k * step, color, 1, [=](float x, float y) { return std::fabs(f(x, y) - k * step) < 2.0f * step; });
     }
@@ -105,6 +112,7 @@ public:
   I18n::Message clearName() const override { return I18n::Message::LabErase; }
 private:
   static constexpr int k_maxNumberOfPoints = 600;
+  static constexpr int k_maxNumberOfLevels = 100;
   float f(float x, float y) const { return evaluate(0, x, y); }
   Vector gradient(float x, float y) const {
     float h = 2e-3f * value(0);
