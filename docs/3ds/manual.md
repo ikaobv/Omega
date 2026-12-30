@@ -1,5 +1,7 @@
 # Manual de usuario de Delta integrale
 
+**Español** · [English](manual.en.md)
+
 Versión 0.19 · Nintendo 3DS
 
 Delta integrale convierte la consola en una calculadora gráfica. Este manual explica cómo instalarla, cómo escribir en ella y cómo usar lo que este fork añade a Omega y Epsilon: gráficas 3D, matrices con pasos, Laboratorio, teclado WASD e importación por QR.
