@@ -1,6 +1,7 @@
 #include "display.h"
 #include "framebuffer.h"
 #include "stereo.h"
+#include "touch_keyboard.h"
 #include <assert.h>
 #include <ion/display.h>
 #include <string.h>
@@ -68,6 +69,22 @@ static void drawRightEyeOverlay(u8 * framebuffer) {
   }
 }
 
+static u8 * drawBottomScreen() {
+  u8 * framebuffer = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
+  if (Ion::TouchKeyboard::isShown()) {
+    TouchKeyboard::draw(framebuffer);
+  } else {
+    memcpy(framebuffer, k_keyboardImage, sizeof(k_keyboardImage));
+  }
+  return framebuffer;
+}
+
+void drawKeyboard() {
+  GSPGPU_FlushDataCache(drawBottomScreen(), sizeof(k_keyboardImage));
+  // There is a single buffer: this doesn't swap it, but shows the changes
+  gfxScreenSwapBuffers(GFX_BOTTOM, false);
+}
+
 void draw() {
   bool stereo = Stereo::isShown();
   if (gfxIs3D() != stereo) {
@@ -80,8 +97,7 @@ void draw() {
     drawRightEyeOverlay(rightEye);
   }
 
-  u8* fb = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
-  memcpy(fb, k_keyboardImage, sizeof(k_keyboardImage));
+  drawBottomScreen();
   
   gfxFlushBuffers();
   gfxSwapBuffers();

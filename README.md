@@ -29,6 +29,7 @@ Al cerrar la aplicación se pierden las funciones y los scripts: esta versión t
 - **Regresión 3D:** ajuste de un plano o de una superficie cuadrática a una tabla de puntos.
 - **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
 - **Laboratorio (desde la 0.15, en pruebas):** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
+- **Teclado WASD (desde la 0.16, en pruebas):** teclado QWERTY con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 
 ![Funciones y superficies 3D](docs/3ds/graficas-3d.png)
@@ -54,6 +55,7 @@ Cada herramienta tiene ejemplos y admite fórmulas propias, con los ángulos en 
 | X, Y | Alpha, Shift |
 | L, R | `-` y `+`; en una gráfica 3D, alejar y acercar |
 | START | Menú principal |
+| SELECT | Cambiar entre las teclas de la calculadora y el teclado WASD (desde la 0.16) |
 | Circle Pad, C-stick | Girar la gráfica 3D y cambiar el zoom (el C-stick, solo en New 3DS) |
 
 ## Créditos

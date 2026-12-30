@@ -1,5 +1,6 @@
 #include "toolbox_helpers.h"
-#include <apps/i18n.h>
+#include <escher/container.h>
+#include <ion/touch_keyboard.h>
 #include <ion/unicode/utf8_decoder.h>
 #include <string.h>
 #include <assert.h>
@@ -79,6 +80,17 @@ void TextToInsertForCommandText(const char * command, int commandLength, char * 
   assert(index < bufferSize);
   buffer[index] = 0;
 }
+
+#if ION_TOUCH_KEYBOARD
+bool HandleEventOnTouchKeyboardLeaf(Ion::Events::Event event, const MessageTree * node) {
+  if (node->label() != I18n::Message::TouchKeyboard || (event != Ion::Events::OK && event != Ion::Events::EXE)) {
+    return false;
+  }
+  Ion::TouchKeyboard::setShown(!Ion::TouchKeyboard::isShown());
+  Container::activeApp()->dismissModalViewController();
+  return true;
+}
+#endif
 
 }
 }

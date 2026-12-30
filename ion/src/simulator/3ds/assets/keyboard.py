@@ -109,21 +109,36 @@ def icon(name, size, color):
     d.rectangle(p((8, 10), (12, 14)), fill=color)
   elif name == "sqrt":
     line((0.5, 11), (3.5, 10), (7.5, 17.5), (11, 3.5), (20, 3.5))
+  elif name == "shift":
+    d.polygon(p((10, 1.5), (19, 11), (14, 11), (14, 18.5), (6, 18.5), (6, 11), (1, 11)), fill=color)
+  elif name == "enter":
+    line((18, 3), (18, 12), (6, 12))
+    d.polygon(p((0.5, 12), (8, 6), (8, 18)), fill=color)
+  elif name == "space":
+    line((1, 8), (1, 14), (19, 14), (19, 8))
+  elif name == "calculator":
+    d.rounded_rectangle(p((3, 0.5), (17, 19.5)), radius=2 * u, fill=color)
+    d.rectangle(p((5.5, 3), (14.5, 7)), fill=(0, 0, 0, 0))
+    for x in (5.5, 8.8, 12.1):
+      for y in (9.2, 12.4, 15.6):
+        d.rectangle(p((x, y), (x + 2.4, y + 2.1)), fill=(0, 0, 0, 0))
   else:
     raise ValueError(name)
   return image.resize((size, size), Image.LANCZOS)
 
 
-def draw_label(image, d, label, box, color):
-  """Draws the main label in the middle of box."""
+def draw_label(image, d, label, box, color, common_baseline=False):
+  """Draws the main label in the middle of box.
+
+  With common_baseline, small letters and symbols are not centered one by one."""
   x0, y0, x1, y1 = box
   cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-  if label.startswith("@"):
+  if label.startswith("@") and len(label) > 1:
     size = 20
     picture = icon(label[1:], size, color)
     image.paste(picture, (round(cx - size / 2), round(cy - size / 2)), picture)
     return
-  base, _, exponent = label.partition("^")
+  base, _, exponent = label.partition("^") if len(label) > 1 else (label, "", "")
   for size in range(22 if len(label) == 1 else 17, 8, -1):
     f = font(size)
     small = font(max(10, round(size * 0.7)))
@@ -134,7 +149,7 @@ def draw_label(image, d, label, box, color):
     if width <= x1 - x0 - 3:
       break
   # Letters sit on a common baseline, symbols are centered
-  reference = ink(base if len(base) == 1 and base not in "xei,.π" else "0", f)
+  reference = ink(base if not common_baseline and len(base) == 1 and base not in "xei,.π" else "0", f)
   baseline = round(cy - (reference[1] + reference[3]) / 2) + (2 if exponent else 0)
   x = round(cx - width / 2)
   d.text((x - bounds[0], baseline), base, font=f, fill=color, anchor="ls")
@@ -142,7 +157,7 @@ def draw_label(image, d, label, box, color):
     d.text((x - bounds[0] + bounds[2] + 1, baseline - round(size * 0.45)), exponent, font=small, fill=color, anchor="ls")
 
 
-def draw_key(image, d, x, y, width, kind, label, shift="", alpha=""):
+def draw_key(image, d, x, y, width, kind, label, shift="", alpha="", common_baseline=False):
   background, color = kind
   x0, y0, x1, y1 = x + GAP, y + GAP, x + width - GAP - 1, y + CELL - GAP - 1
   d.rounded_rectangle((x0, y0, x1, y1), radius=4, fill=background)
@@ -165,7 +180,7 @@ def draw_key(image, d, x, y, width, kind, label, shift="", alpha=""):
         if x0 + 2 + ink(shift, f)[2] - ink(shift, f)[0] < alpha_left:
           break
       d.text((x0 + 2 - ink(shift, f)[0], baseline), shift, font=f, fill=SHIFT, anchor="ls")
-  draw_label(image, d, label, (x0, y0 + (13 if has_secondary else 0), x1 + 1, y1), color)
+  draw_label(image, d, label, (x0, y0 + (13 if has_secondary else 0), x1 + 1, y1), color, common_baseline)
 
 
 def main():
