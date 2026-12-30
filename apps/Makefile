@@ -46,7 +46,9 @@ apps_src += $(addprefix apps/,\
   battery_timer.cpp \
   battery_view.cpp \
   clock_timer.cpp \
-  script_files_timer.cpp \
+  saved_files.cpp \
+  saved_files_timer.cpp \
+  saved_session.cpp \
   empty_battery_window.cpp \
   exam_pop_up_controller.cpp \
   exam_mode_configuration_official.cpp:+official \

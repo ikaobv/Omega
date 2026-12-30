@@ -22,6 +22,8 @@
  * */
 
 class Container;
+class SessionLine;
+class SessionText;
 
 class App : public Responder {
 public:
@@ -50,6 +52,11 @@ public:
 #endif
     /* tidy clean all dynamically-allocated data */
     virtual void tidy() {}
+    /* What outlives the application, see apps/saved_session.h. The functions
+     * and the variables are in the storage: they are saved apart. Return true
+     * if the line has been restored. */
+    virtual void save(SessionText * text) {}
+    virtual bool restore(SessionLine * line) { return false; }
   };
   /* The destructor has to be virtual. Otherwise calling a destructor on an
    * App * pointing to a Derived App would have undefined behaviour. */

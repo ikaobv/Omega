@@ -1,16 +1,17 @@
 #ifndef CODE_SCRIPT_FILES_H
 #define CODE_SCRIPT_FILES_H
 
-#if ION_SCRIPT_FILES
+#if ION_SAVED_FILES
 
+#include <apps/saved_files.h>
 #include <stdint.h>
 #include <string>
 #include <vector>
 
 namespace Code {
 
-/* Keeps a copy of the Python scripts in ION_SCRIPT_FILES_DIRECTORY, one plain
- * .py file each, because the storage is lost when the application is closed.
+/* Keeps a copy of the Python scripts in the "scripts" directory of SavedFiles,
+ * one plain .py file each, because the storage is lost when the application is closed.
  *
  * k_indexName lists the scripts in their order, each one after a 0 or a 1, its
  * auto importation status. Once it exists, the default scripts are no longer
@@ -30,17 +31,16 @@ public:
   bool save();
   // To be called regularly. Saves once the changes pause. Same result as save.
   bool saveIfNeeded();
-  /* In exam mode the storage is emptied, but not the files. Leaving it brings
-   * the scripts back. */
-  void setPaused(bool paused);
+  /* In exam mode the storage is emptied, but not the files. Call load when
+   * leaving it. */
+  void setPaused(bool paused) { m_isPaused = paused; }
 private:
-  static constexpr int k_maxPostponements = 5;
   struct File {
     std::string name;
     uint32_t checksum; // Of the content
     bool autoImportation;
   };
-  ScriptFiles() : m_isPaused(false), m_hasIndex(false), m_lastSaveFailed(false), m_lastChecksum(0), m_savedChecksum(0), m_numberOfPostponements(0) {}
+  ScriptFiles() : m_isPaused(false), m_hasIndex(false), m_lastSaveFailed(false) {}
   static uint32_t StorageChecksum();
   bool loadFile(const char * name, bool autoImportation);
   bool writeIndex(const std::vector<File> & files);
@@ -49,9 +49,7 @@ private:
   bool m_isPaused;
   bool m_hasIndex;
   bool m_lastSaveFailed;
-  uint32_t m_lastChecksum;
-  uint32_t m_savedChecksum;
-  int m_numberOfPostponements;
+  SavedFiles::ChangeTracker m_tracker;
 };
 
 }

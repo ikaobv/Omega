@@ -26,6 +26,10 @@ public:
     Snapshot();
     App * unpack(Container * container) override;
     void reset() override;
+#if ION_SAVED_FILES
+    void save(SessionText * text) override;
+    bool restore(SessionLine * line) override;
+#endif
     Descriptor * descriptor() override;
     Store * store() { return &m_store; }
     uint32_t * storeVersion() { return &m_storeVersion; }

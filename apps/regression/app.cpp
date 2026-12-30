@@ -2,6 +2,7 @@
 #include "regression_icon.h"
 #include "../apps_container.h"
 #include <apps/i18n.h>
+#include <apps/saved_session.h>
 
 using namespace Shared;
 
@@ -45,6 +46,59 @@ void App::Snapshot::reset() {
 #endif
   setActiveTab(0);
 }
+
+#if ION_SAVED_FILES
+void App::Snapshot::save(SessionText * text) {
+  for (int i = 0; i < Store::k_numberOfSeries; i++) {
+    text->addSeries("regression", &m_store, i);
+    if (m_store.seriesRegressionType(i) != Model::Type::Linear) {
+      text->line("regression-model").add(i).add(static_cast<int>(m_store.seriesRegressionType(i)));
+    }
+  }
+#if REGRESSION_SURFACES
+  int numberOfPoints = m_spaceStore.numberOfPoints();
+  if (numberOfPoints > 0 || m_spaceStore.model() != SpaceStore::Model::Plane) {
+    text->line("regression-3d").add(static_cast<int>(m_spaceStore.model())).add(numberOfPoints);
+    for (int j = 0; j < numberOfPoints; j++) {
+      for (int i = 0; i < SpaceStore::k_numberOfColumns; i++) {
+        text->add(m_spaceStore.get(i, j));
+      }
+    }
+  }
+#endif
+}
+
+bool App::Snapshot::restore(SessionLine * line) {
+  int series;
+  if (line->is("regression")) {
+    return line->read(&series, 0, Store::k_numberOfSeries - 1) && line->readSeries(&m_store, series);
+  }
+  int model;
+  if (line->is("regression-model") && line->read(&series, 0, Store::k_numberOfSeries - 1) && line->read(&model, 0, Model::k_numberOfModels - 1)) {
+    m_store.setSeriesRegressionType(series, static_cast<Model::Type>(model));
+    return true;
+  }
+#if REGRESSION_SURFACES
+  int numberOfPoints;
+  if (line->is("regression-3d") && line->read(&model, 0, SpaceStore::k_numberOfModels - 1) && line->read(&numberOfPoints, 0, SpaceStore::k_maxNumberOfPoints)) {
+    m_spaceStore.reset();
+    m_spaceStore.setModel(static_cast<SpaceStore::Model>(model));
+    for (int j = 0; j < numberOfPoints; j++) {
+      for (int i = 0; i < SpaceStore::k_numberOfColumns; i++) {
+        double value;
+        if (!line->read(&value)) {
+          m_spaceStore.reset();
+          return false;
+        }
+        m_spaceStore.set(value, i, j);
+      }
+    }
+    return true;
+  }
+#endif
+  return false;
+}
+#endif
 
 App::Descriptor * App::Snapshot::descriptor() {
   static Descriptor descriptor;

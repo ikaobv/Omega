@@ -2,11 +2,13 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
-## 0.22 (sin publicar)
+## 0.23 (sin publicar)
 
 ### Nuevo
 
 - **Los scripts de Python se conservan** al cerrar la aplicación. Se guardan solos en la microSD, en `3ds/delta-integrale/scripts`, uno por archivo `.py`: también se pueden copiar al PC o añadir desde él.
+- **También se conservan las funciones, las tablas y los ajustes**: funciones y superficies, sucesiones, ecuaciones, variables, y los datos de Estadística, Regresión, Matrices y Laboratorio. Están en `3ds/delta-integrale/session.txt`.
+- Al salir del modo examen vuelven los datos que había antes de activarlo.
 
 ### Cambiado
 
@@ -14,7 +16,7 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 
 ### Limitaciones
 
-- Las funciones, las tablas y los ajustes se siguen perdiendo al cerrar la aplicación.
+- No se conservan el historial de Cálculo, la pila de RPN, los parámetros de Probabilidad ni el encuadre de las gráficas.
 
 ## 0.19 (29 de diciembre de 2026)
 

@@ -10,7 +10,7 @@ bool ScriptStore::ScriptNameIsFree(const char * baseName) {
 }
 
 ScriptStore::ScriptStore() {
-#if ION_SCRIPT_FILES
+#if ION_SAVED_FILES
   if (ScriptFiles::sharedScriptFiles()->load()) {
     return;
   }

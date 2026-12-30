@@ -1,108 +1,27 @@
 #include "script_files.h"
 
-#if ION_SCRIPT_FILES
+#if ION_SAVED_FILES
 
 #include "script.h"
 #include "script_store.h"
 #include <algorithm>
-#include <dirent.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
-#include <sys/stat.h>
+
+using namespace SavedFiles;
 
 namespace Code {
 
 static constexpr const char * k_indexName = "index.txt";
-static constexpr const char * k_temporaryExtension = ".tmp";
 static constexpr const char * k_backupExtension = ".old";
 
-static std::string PathOf(const std::string & name) {
-  return std::string(ION_SCRIPT_FILES_DIRECTORY "/") + name;
+static std::string Directory() {
+  return SavedFiles::PathOf("scripts");
 }
 
-static bool Exists(const std::string & path) {
-  struct stat status;
-  return stat(path.c_str(), &status) == 0;
-}
-
-static void CreateDirectories() {
-  // The first component can be a device, such as "sdmc:"
-  std::string path = ION_SCRIPT_FILES_DIRECTORY;
-  for (size_t i = path.find('/', 1); i != std::string::npos; i = path.find('/', i + 1)) {
-    mkdir(path.substr(0, i).c_str(), 0777);
-  }
-  mkdir(path.c_str(), 0777);
-}
-
-static bool Read(const std::string & path, size_t maxSize, std::string * result) {
-  FILE * file = fopen(path.c_str(), "rb");
-  if (file == nullptr) {
-    return false;
-  }
-  result->clear();
-  char buffer[1024];
-  size_t length;
-  while (result->size() <= maxSize && (length = fread(buffer, 1, sizeof(buffer), file)) > 0) {
-    result->append(buffer, length);
-  }
-  bool success = ferror(file) == 0 && result->size() <= maxSize;
-  fclose(file);
-  return success;
-}
-
-/* Losing power while writing must not damage the previous version: write
- * another file, and only then replace the first one. The SD card of the 3DS
- * can't rename over an existing file. See RecoverTemporaryFiles. */
-static bool Write(const std::string & path, const std::string & text) {
-  std::string temporaryPath = path + k_temporaryExtension;
-  FILE * file = fopen(temporaryPath.c_str(), "wb");
-  if (file == nullptr) {
-    return false;
-  }
-  bool success = fwrite(text.data(), 1, text.size(), file) == text.size();
-  success = fclose(file) == 0 && success;
-  if (!success) {
-    remove(temporaryPath.c_str());
-    return false;
-  }
-  remove(path.c_str());
-  return rename(temporaryPath.c_str(), path.c_str()) == 0;
-}
-
-static bool EndsWith(const std::string & text, const char * end) {
-  size_t length = strlen(end);
-  return text.size() > length && text.compare(text.size() - length, length, end) == 0;
-}
-
-static std::vector<std::string> FileNames() {
-  std::vector<std::string> names;
-  DIR * directory = opendir(ION_SCRIPT_FILES_DIRECTORY);
-  if (directory == nullptr) {
-    return names;
-  }
-  while (struct dirent * entry = readdir(directory)) {
-    names.push_back(entry->d_name);
-  }
-  closedir(directory);
-  std::sort(names.begin(), names.end());
-  return names;
-}
-
-static void RecoverTemporaryFiles() {
-  for (const std::string & name : FileNames()) {
-    if (!EndsWith(name, k_temporaryExtension)) {
-      continue;
-    }
-    std::string temporaryPath = PathOf(name);
-    std::string path = temporaryPath.substr(0, temporaryPath.size() - strlen(k_temporaryExtension));
-    if (Exists(path)) {
-      // It may be incomplete
-      remove(temporaryPath.c_str());
-    } else {
-      rename(temporaryPath.c_str(), path.c_str());
-    }
-  }
+static std::string ScriptPath(const std::string & name) {
+  return Directory() + "/" + name;
 }
 
 /* Names that are safe on the SD card and that Python can import. The scripts
@@ -120,17 +39,6 @@ static bool IsValidName(const char * name) {
     }
   }
   return true;
-}
-
-static size_t LengthOfUTF8Character(const std::string & text, size_t i) {
-  unsigned char c = text[i];
-  size_t length = c < 0x80 ? 1 : (c >= 0xC2 && c < 0xE0 ? 2 : (c >= 0xE0 && c < 0xF0 ? 3 : (c >= 0xF0 && c < 0xF5 ? 4 : 0)));
-  for (size_t k = 1; k < length; k++) {
-    if (i + k >= text.size() || (text[i + k] & 0xC0) != 0x80) {
-      return 0;
-    }
-  }
-  return length;
 }
 
 /* The files can come from a computer: remove what the editor can't show. The
@@ -186,7 +94,7 @@ ScriptFiles * ScriptFiles::sharedScriptFiles() {
 bool ScriptFiles::loadFile(const char * name, bool autoImportation) {
   Ion::Storage * storage = Ion::Storage::sharedStorage();
   std::string text;
-  if (!IsValidName(name) || !storage->recordNamed(name).isNull() || !Read(PathOf(name), Ion::Storage::k_storageSize, &text)) {
+  if (!IsValidName(name) || !storage->recordNamed(name).isNull() || !Read(ScriptPath(name), Ion::Storage::k_storageSize, &text)) {
     return false;
   }
   text = CleanText(text);
@@ -203,9 +111,9 @@ bool ScriptFiles::loadFile(const char * name, bool autoImportation) {
 
 bool ScriptFiles::load() {
   m_files.clear();
-  RecoverTemporaryFiles();
+  RecoverTemporaryFiles(Directory());
   std::string index;
-  m_hasIndex = Read(PathOf(k_indexName), 2 * Ion::Storage::k_storageSize, &index);
+  m_hasIndex = Read(ScriptPath(k_indexName), 2 * Ion::Storage::k_storageSize, &index);
   size_t i = 0;
   while (i < index.size()) {
     size_t end = std::min(index.find('\n', i), index.size());
@@ -216,13 +124,13 @@ bool ScriptFiles::load() {
     i = end + 1;
   }
   // The files that were copied to the SD card
-  for (const std::string & name : FileNames()) {
+  for (const std::string & name : FileNames(Directory())) {
     loadFile(name.c_str(), true);
   }
-  m_lastChecksum = StorageChecksum();
+  uint32_t checksum = StorageChecksum();
   // There may be other scripts already, created in exam mode
   bool isComplete = static_cast<int>(m_files.size()) == Ion::Storage::sharedStorage()->numberOfRecordsWithExtension(ScriptStore::k_scriptExtension);
-  m_savedChecksum = isComplete ? m_lastChecksum : ~m_lastChecksum;
+  m_tracker.didSave(m_hasIndex && isComplete ? checksum : ~checksum);
   m_lastSaveFailed = false;
   return m_hasIndex;
 }
@@ -233,7 +141,7 @@ bool ScriptFiles::writeIndex(const std::vector<File> & files) {
     index += file.autoImportation ? "1 " : "0 ";
     index += file.name + "\n";
   }
-  return Write(PathOf(k_indexName), index);
+  return Write(ScriptPath(k_indexName), index);
 }
 
 uint32_t ScriptFiles::StorageChecksum() {
@@ -253,12 +161,10 @@ bool ScriptFiles::save() {
     return true;
   }
   uint32_t checksum = StorageChecksum();
-  m_lastChecksum = checksum;
-  m_numberOfPostponements = 0;
-  if (m_hasIndex && !m_lastSaveFailed && checksum == m_savedChecksum) {
+  if (!m_lastSaveFailed && !m_tracker.hasChanged(checksum)) {
     return true;
   }
-  CreateDirectories();
+  CreateDirectories(Directory());
 
   bool success = true;
   std::vector<File> files;
@@ -280,7 +186,7 @@ bool ScriptFiles::save() {
     File file = {name, Checksum(text), AutoImportationStatusOf(script)};
     auto previous = std::find_if(m_files.begin(), m_files.end(), [&name](const File & f) { return f.name == name; });
     if (previous == m_files.end() || previous->checksum != file.checksum) {
-      std::string path = PathOf(name);
+      std::string path = ScriptPath(name);
       bool isKnown = std::any_of(m_files.begin(), m_files.end(), [&name](const File & f) { return strcasecmp(f.name.c_str(), name.c_str()) == 0; });
       if (!isKnown && Exists(path)) {
         // This file wasn't loaded: keep it
@@ -304,7 +210,7 @@ bool ScriptFiles::save() {
     if (std::any_of(files.begin(), files.end(), [&file](const File & f) { return strcasecmp(f.name.c_str(), file.name.c_str()) == 0; })) {
       continue;
     }
-    std::string path = PathOf(file.name);
+    std::string path = ScriptPath(file.name);
     if (!success || (remove(path.c_str()) != 0 && Exists(path))) {
       success = false;
       files.push_back(file);
@@ -315,35 +221,13 @@ bool ScriptFiles::save() {
   m_hasIndex = m_hasIndex || success;
   m_files = files;
   m_lastSaveFailed = !success;
-  m_savedChecksum = checksum;
+  m_tracker.didSave(checksum);
   return success;
 }
 
 bool ScriptFiles::saveIfNeeded() {
-  if (m_isPaused) {
-    return true;
-  }
-  uint32_t checksum = StorageChecksum();
-  if ((m_hasIndex || m_lastSaveFailed) && checksum == m_savedChecksum) {
-    // Failed saves are tried again at the next change, or when leaving
-    return true;
-  }
-  if (checksum != m_lastChecksum && m_numberOfPostponements < k_maxPostponements) {
-    m_lastChecksum = checksum;
-    m_numberOfPostponements++;
-    return true;
-  }
-  return save();
-}
-
-void ScriptFiles::setPaused(bool paused) {
-  if (m_isPaused == paused) {
-    return;
-  }
-  m_isPaused = paused;
-  if (!paused) {
-    load();
-  }
+  // Failed saves are tried again at the next change, or when leaving
+  return m_isPaused || !m_tracker.shouldSaveNow(StorageChecksum()) || save();
 }
 
 }

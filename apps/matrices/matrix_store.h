@@ -52,6 +52,12 @@ public:
   const Value & value(int i, int j) const { return m_isEditingSecondMatrix ? m_secondValues[i][j] : m_values[i][storedColumn(j)]; }
   void setValue(int i, int j, const Value & value) { (m_isEditingSecondMatrix ? m_secondValues[i][j] : m_values[i][storedColumn(j)]) = value; }
 
+  // All the values, even those that the current operation doesn't use
+  Value * storedValue(bool second, int i, int j) { return second ? &m_secondValues[i][j] : &m_values[i][j]; }
+  static int NumberOfStoredColumns(bool second) { return second ? k_maxDimension : k_maxDimension + 1; }
+  int storedNumberOfColumns() const { return m_numberOfColumns; }
+  int storedSecondNumberOfColumns() const { return m_secondNumberOfColumns; }
+
   // The matrix on which the operation starts, such as [A|b] for a system
   ValueMatrix initialMatrix() const;
   ValueMatrix secondMatrix() const;

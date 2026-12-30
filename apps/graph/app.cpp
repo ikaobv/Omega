@@ -3,6 +3,7 @@
 #include "graph_icon.h"
 #include "list/equation_library.h"
 #include <apps/i18n.h>
+#include <apps/saved_session.h>
 
 using namespace Poincare;
 using namespace Shared;
@@ -46,6 +47,19 @@ void App::Snapshot::reset() {
   m_surfaceCamera = SurfaceCamera();
 #endif
 }
+
+#if ION_SAVED_FILES
+void App::Snapshot::save(SessionText * text) {
+  for (int i = 0; i < Shared::ContinuousFunction::k_numberOfPlotTypes; i++) {
+    text->addInterval("function-table", i, m_interval + i);
+  }
+}
+
+bool App::Snapshot::restore(SessionLine * line) {
+  int i;
+  return line->is("function-table") && line->read(&i, 0, Shared::ContinuousFunction::k_numberOfPlotTypes - 1) && line->readInterval(m_interval + i);
+}
+#endif
 
 App::Descriptor * App::Snapshot::descriptor() {
   static Descriptor descriptor;
