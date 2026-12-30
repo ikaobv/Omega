@@ -1,0 +1,352 @@
+# Delta integrale user manual
+
+[Español](manual.md) · **English**
+
+Version 0.19 · Nintendo 3DS
+
+Delta integrale turns the console into a graphing calculator. This manual explains how to install it, how to type on it and how to use what this fork adds to Omega and Epsilon: 3D graphs, matrices with steps, Lab, the WASD keyboard and QR import.
+
+> [!WARNING]
+> **Closing the application erases your functions, scripts, tables and settings.** They are not saved to the microSD card yet. Keep any script you care about on your computer or phone and [bring it back by QR](#import-from-qr).
+
+## Contents
+
+1. [Install and open](#install-and-open)
+2. [First steps](#first-steps)
+3. [Buttons and keyboards](#buttons-and-keyboards)
+4. [2D graphs](#2d-graphs)
+5. [3D graphs](#3d-graphs)
+6. [3D regression](#3d-regression)
+7. [Matrices](#matrices)
+8. [Lab](#lab)
+9. [Python](#python)
+10. [Import from QR](#import-from-qr)
+11. [The other applications](#the-other-applications)
+12. [Troubleshooting](#troubleshooting)
+
+## Install and open
+
+You need a console that can run homebrew. The application is designed for New Nintendo 3DS and is tested on a New 3DS XL. Download **one** of the two files from the [main page](../../README.en.md#downloads):
+
+| File | Installation | How to open it |
+| --- | --- | --- |
+| `delta-integrale.cia` | Install it with FBI or another installer. Requires Luma3DS. | From its icon on the HOME Menu |
+| `delta-integrale.3dsx` | Copy it to the `3ds` folder on the microSD card. | From the Homebrew Launcher |
+
+**To update**, install the new `.cia`, which replaces the old one, or overwrite the `.3dsx`.
+
+**To quit**, tap ⏻ in the top left corner of the calculator keyboard. If you see the WASD keyboard, press SELECT first.
+
+## First steps
+
+![Main menu and calculator keyboard](manual/en/home.png)
+
+The top screen shows the application and the bottom one is the keyboard. Move with the D-pad, open with **A** and go back with **B**. **START** always takes you to the main menu.
+
+**Choose your language.** The application starts in English. To change it, open **Settings**, the last application in the menu, and go to **Language**. This manual uses the names of the English interface.
+
+**Choose degrees or radians.** The calculator starts in degrees. To work in radians, go to **Settings > Math options > Angle measure**. The top left corner shows the current unit: `deg` for degrees and `rad` for radians.
+
+> [!IMPORTANT]
+> Integrals, derivatives and graphs with sines or cosines are usually meant to be in radians. If a result looks absurd, check the unit first.
+
+**Do a calculation.** Open **Calculation**, type the operation and press **A** or tap EXE. Press up on the D-pad to reuse earlier calculations.
+
+**Switch tabs.** In applications with tabs, press **B** until a tab is highlighted, choose another with left or right and open it with **A**.
+
+## Buttons and keyboards
+
+| Button | Action |
+| --- | --- |
+| D-pad | Move; rotate 3D graphs |
+| A | OK |
+| B | Back |
+| X | `alpha`: the next key types its gray letter |
+| Y | `shift`: the next key uses its red function |
+| L and R | Type `-` and `+`; zoom out and in on 3D graphs |
+| START | Main menu |
+| SELECT | Switch between the two touch keyboards |
+| Circle Pad | Rotate 3D graphs |
+| C-stick | Zoom on 3D graphs, New 3DS only |
+| 3D slider | Depth of 3D graphs |
+
+In **Lab** and on the **Import from QR** screen, X and Y do something else, which is shown on the screen itself.
+
+![Calculator keyboard and WASD keyboard](manual/teclados.png)
+
+### Calculator keyboard
+
+Each key has up to three uses: the large one, the red one (after `shift`) and the gray one (after `alpha`).
+
+| To type | Press |
+| --- | --- |
+| `x` | `x,n,t` |
+| `y` | `alpha`, then `3` |
+| `z` | `alpha`, then `+` |
+| `=` | `shift`, then `π` |
+| A capital letter | `shift`, `alpha` and the letter |
+| Several letters in a row | `alpha` twice, to lock it |
+
+- **⌫** deletes one character; `shift` and ⌫ (`clear`) deletes everything.
+- **The briefcase** opens the Toolbox, with functions, units and constants.
+- **`var`** lists the variables and functions you have defined. To store a value, type for example `5`, `sto→` (`shift` and `xʸ`) and the name of the variable.
+- **Parentheses close themselves** in `sin`, `cos` and similar functions. Leave them by pressing right on the D-pad; typing another `)` may give "Syntax error".
+
+### WASD keyboard
+
+This is a QWERTY keyboard with every symbol Python uses. It opens by itself in the **Python** application. Anywhere else, press **SELECT** or choose **WASD keyboard** in the Toolbox.
+
+- Tap the ⬆ arrow once for a capital letter or a red symbol, and twice to lock it.
+- Hold ⌫ to keep deleting.
+- ⬆ and the briefcase open `var`.
+- The calculator icon in the bottom left corner returns to the other keyboard.
+
+## 2D graphs
+
+1. Open **Functions** and choose **Add function**.
+2. Type the formula using `x`, for example `x^2-4`, and press **A**.
+3. Move down to **Graph 2D** and press **A**. **Table** shows the values.
+
+To use a ready-made function, open the Toolbox while editing and go to **2D functions**: there are 33, including polar and parametric curves.
+
+To change a function, select its name, for example `f(x)`, and press **A**. There you will find the curve type, the plot range, the name and the switch that shows or hides it. **To delete it**, choose **Delete function**, at the end of those options. You can also select it in the list and tap ⌫ twice: the first tap deletes the formula and the second one, the function.
+
+## 3D graphs
+
+![3D equations in the Toolbox and a saddle](manual/en/graphs-3d.png)
+
+1. Open **Functions** and choose **Add function**.
+2. Type the equation **including its equals sign**, for example `z=x^2-y^2` or `x^2+y^2+z^2=4`, and press **A**. The equals sign is what makes it a surface.
+3. Move down to the buttons, choose **Graph 3D** and press **A**.
+
+There are also 24 ready-made surfaces: open the Toolbox while editing and go to **3D equations**.
+
+| On the graph | Action |
+| --- | --- |
+| D-pad or Circle Pad | Rotate |
+| R and L | Halve and double the range of the axes |
+| C-stick | Move the image closer or farther without changing the axes |
+| 3D slider | Adjust the depth |
+| A | Return to the initial view |
+
+**What cannot be shown.** Equations whose two sides touch without crossing, such as `(x+y)^2=0`, do not appear. Type the equivalent form instead, `x+y=0`.
+
+## 3D regression
+
+![Table of points and fitted plane](manual/en/regression-3d.png)
+
+Fits a surface to a table of up to 100 points.
+
+1. Open **Regression** and go to the **3D** tab.
+2. Type the data in the X, Y and Z columns. **A** moves down to the next row, so filling in one column at a time is faster.
+3. Under **Regression**, at the top, choose **Plane** (`z=a·x+b·y+c`) or **Quadratic** (`z=a·x²+b·y²+c·x·y+d·x+e·y+f`).
+4. Choose **Graph 3D**. The coefficients and `r2` appear below the graph; the closer `r2` is to 1, the better the fit.
+
+⌫ deletes the selected point. Press **A** on a column title to clear that column; clearing X deletes every point. If you see "Data not suitable", there are too few points or they are aligned: a plane needs at least 3 and a quadratic at least 6.
+
+## Matrices
+
+![Data, operations, result and steps of a system](manual/en/matrices.png)
+
+Works with matrices up to 6×6 and shows every step. It uses exact fractions whenever it can.
+
+1. Open **Matrices**. In the top row, the first button chooses the **operation** and **Size** changes the dimensions with left and right.
+2. Type each number and press **A**: the cursor moves along the row and then down to the next one. You can type fractions such as `2/3`.
+3. After the last number, **Compute** is selected. Press **A** again.
+4. The **Result** tab shows the solution and **Steps** shows each operation. Whatever changes in a step is colored. If a matrix does not fit, scroll it with left and right.
+
+| Operation | What it does |
+| --- | --- |
+| Gauss-Jordan | Solves the system `A·x = b` and tells you whether it has one solution, infinitely many or none |
+| Reduced row form | Applies Gauss-Jordan to the matrix and gives its rank |
+| Determinant | `det(A)` by Gaussian elimination |
+| Inverse | Applies Gauss-Jordan to `[A\|I]` |
+| Sum | `A + B` |
+| Multiplication | `A·B` |
+
+In **Sum** and **Multiplication**, a **Go to B** button appears for typing the second matrix; you also move to it when you finish the first one.
+
+**Example.** To solve `2x+y−z=8`, `−3x−y+2z=−11`, `−2x+y+2z=−3`, choose Gauss-Jordan and type, row by row, `2 1 −1 8`, `−3 −1 2 −11` and `−2 1 2 −3`. The result is `x1 = 2`, `x2 = 3`, `x3 = −1`.
+
+## Lab
+
+![Settings and graph of the phase portrait](manual/en/lab.png)
+
+Lab has 20 interactive tools in three sections. Choose one to see its settings:
+
+- **Show the graph** opens it.
+- **Example** goes through the prepared cases with left and right. It is the best way to start.
+- **Formulas** can be changed by selecting them and typing. Angles are **always in radians**, whatever your settings say.
+- **Settings that count things**, such as levels or subdivisions, are rounded to a whole number if you type a decimal.
+
+On the graph:
+
+| Button | Action |
+| --- | --- |
+| L and R | Lower and raise the selected setting |
+| X | Go to the next setting |
+| A | The tool's action |
+| Y | Erase or restart, if the tool allows it |
+| D-pad | Move the cursor; if there is none, rotate the scene |
+| Circle Pad | Move the cursor in 2D; rotate in 3D |
+| C-stick | Zoom in 3D |
+
+The first line at the bottom gives the result and the second one reminds you of the buttons available at that moment.
+
+### Vector calculus
+
+| Tool | What it shows | A button |
+| --- | --- | --- |
+| Gradient | Level curves and the direction of steepest ascent | Climb from the cursor to a maximum |
+| Curl | How much a field rotates at each point, in 2D or 3D | Play or pause |
+| Divergence | Sources and sinks | Play or pause |
+| Line integral | Work done by a field along a curve | Start or finish a hand-drawn curve |
+| Flux through a surface | How much of the field goes in and out of a surface | — |
+| Laplacian | Difference between a point and its surroundings | — |
+
+### Dynamical systems
+
+| Tool | What it shows | A button |
+| --- | --- | --- |
+| Streamlines | Movement of particles in a field | Drop particles |
+| Phase portrait | Trajectories, equilibria and their type | Go to another equilibrium |
+| Slope field | Tangents and isoclines of `y'=f(x,y)` | Draw the solution through the cursor |
+| Geodesics | Shortest path between A and B on a surface | Switch the point you are moving |
+| Strange attractors | Lorenz, Rössler, Chen, Halvorsen, Thomas and Aizawa | Play or pause |
+| Poincaré section | Where an orbit crosses a plane | Play or pause |
+
+### Topology and geometry
+
+| Tool | What it shows | A button |
+| --- | --- | --- |
+| Homotopies | One shape deforming into another | Play or pause |
+| Non-orientable surfaces | A normal that comes back reversed on Möbius and Klein surfaces | Play or pause |
+| Morse theory | Critical points and level curves by height | Play or pause |
+| Curvature | Gaussian or mean curvature at each point | — |
+| Euler characteristic | The count `V−E+F` on a triangulation | Play or pause |
+| Conformal maps | How `w=f(z)` transforms a grid | Play or pause |
+| Parallel transport | Rotation of a vector carried around a loop. On a `z(x,y)` surface, the loop is a circle and you adjust its radius | Play or pause |
+| Knots and links | Crossings, writhe and linking number | Deform or pause |
+
+**Your own formulas.** Use the variables shown in each row: for example, `f(x,y)` accepts `x` and `y`. You can use the four operations, powers, `√`, `abs`, `ln`, `ℯ`, the trigonometric functions and their inverses, and `sinh`, `cosh` and `tanh`. Other functions give "This formula can't be used here".
+
+## Python
+
+The **Python** application opens the list of scripts, with four examples.
+
+- **Create:** move down to **Add a script**, press **A** and type the name.
+- **Edit:** select the script and press **A**. **B** returns to the list.
+- **Run:** select the three dots `···` to the right of the name, press **A** and choose **Execute script**. You can also rename, duplicate and delete it from that menu.
+- **Try single commands:** choose **Python shell**.
+- **Stop a script:** press **B**.
+
+The Toolbox has loops, conditions and the modules `math`, `cmath`, `matplotlib.pyplot`, `turtle`, `random`, `kandinsky`, `ion`, `os` and `time`. The shell only imports the scripts that have **Auto import in shell** turned on.
+
+## Import from QR
+
+Brings LaTeX formulas and Python scripts from your computer or phone to the console, using its rear camera.
+
+### 1. Create the code
+
+Open [generador-qr.html](../../herramientas/generador-qr.html) on GitHub, press the *Download raw file* button and open the downloaded file in your browser. It works offline and sends nothing to the internet.
+
+![The QR generator page](manual/generador-qr.png)
+
+The page is only in Spanish. These are the controls you need:
+
+| On the page | Meaning |
+| --- | --- |
+| Abrir archivo | Open file |
+| Ver un ejemplo | Show an example |
+| Nombre del script | Script name |
+| Datos por QR | Data per QR: *Automático* (automatic), *Pocos* (little, for phones), *Normal* (for computers) and *Muchos* (a lot, large QR) |
+| Cambio de QR | How often the QR changes |
+| Pausar | Pause |
+| Pantalla completa | Full screen |
+
+1. Choose **LaTeX** or **Python**.
+2. Paste the text or use **Abrir archivo**. If it is a script, give it a name.
+3. Leave the code on the screen. Long texts are split into several QR codes that change by themselves.
+
+QR codes made with other pages or applications also work, as long as they contain the text itself. In that case, the type is guessed from the content.
+
+### 2. Scan it with the console
+
+![Scanning a two-part QR and preview of a formula](manual/en/import-qr.png)
+
+1. Go to the place where you want to insert the text: a calculation, a function, the Python editor or the shell.
+2. Open the **Toolbox** and choose **Import from QR**.
+3. Point the rear camera and move the console closer or farther until the QR code fills the yellow frame. The frame turns green when it detects a code. If there are several parts, hold the console still: they are read in any order, and the colored squares are the ones it already has.
+4. Check the preview and choose:
+
+| Button | Action |
+| --- | --- |
+| A | Insert. If the script cannot be inserted there, it is saved as a new one |
+| X | Create a new script, when inserting is also possible |
+| Y | Scan another QR |
+| B | Close |
+| Up and down | Scroll through a long script |
+
+If a script with that name already exists, the new one gets a number, for example `roots2.py`. Only one-line scripts can be inserted in the shell.
+
+### Which LaTeX can be imported
+
+| Type | Examples |
+| --- | --- |
+| Fractions, roots and powers | `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[3]{x}`, `x^{2}` |
+| Functions | `\sin`, `\cos`, `\tan`, `\arcsin`, `\sinh`, `\ln`, `\log_{2}`, `\exp` |
+| Integrals, sums and products **with limits** | `\int_{0}^{1} x \, dx`, `\sum_{n=1}^{10} n^2`, `\prod_{k=1}^{5} k` |
+| Derivatives | `\frac{d}{dx}`, `\frac{d^2}{dx^2}` |
+| Matrices and determinants | `pmatrix`, `bmatrix`, `vmatrix` |
+| Combinations | `\binom{n}{k}` |
+
+- From `f(x)=x^2`, only the right side is imported, `x^2`.
+- Anything without an equivalent, such as `\pm` or `\lim`, shows a warning and inserts nothing.
+- In Python, the formula is written in Python syntax (`x**2`, `sqrt(x)`). Integrals, derivatives and `\prod` products are not converted there.
+- Before calculating formulas with sines or cosines, check whether you need [radians](#first-steps).
+
+### Limits
+
+A script can have up to 24 KB and 999 lines, and must fit in the calculator's memory: 32 KB shared by all scripts and functions. Importing is blocked in exam mode.
+
+## The other applications
+
+These come from Epsilon and Omega and work the same way as there.
+
+| Application | What it is for |
+| --- | --- |
+| Calculation | Operations, fractions, units, complex numbers and symbolic calculation |
+| RPN | Reverse Polish notation calculator |
+| Statistics | Histogram, box plot and measures of a data set |
+| Probability | Binomial, normal, Poisson, Student and other distributions |
+| Equations | Equations and systems |
+| Atomic | Periodic table |
+| Sequences | Explicit and recursive sequences, with graph and table |
+| Regression | Curve fitting in 2D, besides the 3D tab |
+| Settings | Angles, result format, language and Python font |
+
+The [NumWorks manual](https://www.numworks.com/manual/) explains them in detail. It describes a newer version than the one this fork is based on, so some screens differ.
+
+The **Brightness** setting has no effect on the 3DS: use the one in the HOME Menu. **Exam mode** erases your data when you turn it on and has no official validity on the console.
+
+## Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| My functions or scripts have disappeared | They are erased when you close the application. Bring your scripts back by QR |
+| A sine, an integral or a graph gives strange values | Check whether the unit is `deg` or `rad` |
+| "Syntax error" | Look for an extra parenthesis: some keys already type the closing one |
+| The function with `y` does not appear in 3D | Type it with `z=` in front, or change its **Curve type** to **Surface** |
+| "No surface is turned on" | Add a surface or turn it on in the function's options |
+| There is no 3D effect | Raise the 3D slider. In Lab, the flat tools have no depth |
+| The QR is not read | Raise the brightness of the screen showing it, use **Pantalla completa** (full screen) or choose **Pocos** (little) under **Datos por QR**. Move the console slowly closer or farther |
+| "This can't be converted" | The formula uses the command shown below the warning. Remove it or type the formula by hand |
+| "There is no space left" | Delete scripts or functions you do not use |
+| The keyboard shows letters instead of numbers | Press SELECT |
+| "The memory is full" | Delete scripts, functions or variables |
+
+If you find another bug, report it in [this repository](https://github.com/ikaobv/Omega), not to NumWorks or Omega. Include the version, the console model and the steps to reproduce it.
+
+---
+
+Delta integrale is an unofficial fork of [Omega](https://github.com/Omega-Numworks/Omega) and [Epsilon](https://github.com/numworks/epsilon), developed with the assistance of artificial intelligence. It is distributed under the [CC BY-NC-SA 4.0](../../LICENSE.md) license.
