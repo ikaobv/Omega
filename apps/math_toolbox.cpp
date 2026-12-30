@@ -803,6 +803,9 @@ const ToolboxMessageTree Physics[] = {
 
 
 const ToolboxMessageTree menu[] = {
+#if ION_TOUCH_KEYBOARD
+  Shared::ToolboxHelpers::TouchKeyboardLeaf,
+#endif
   ToolboxMessageTree::Leaf(I18n::Message::AbsCommandWithArg, I18n::Message::AbsoluteValue),
   ToolboxMessageTree::Leaf(I18n::Message::RootCommandWithArg, I18n::Message::NthRoot),
   ToolboxMessageTree::Leaf(I18n::Message::LogCommandWithArg, I18n::Message::BasedLogarithm),
@@ -828,9 +831,14 @@ const ToolboxMessageTree toolboxModel = ToolboxMessageTree::Node(I18n::Message::
 
 #if GRAPH_SURFACES
 const ToolboxMessageTree * menuWithLibrary[] = {
+#if ION_TOUCH_KEYBOARD
+  menu + 0,
+#endif
   &Graph::FunctionLibrary,
   &Graph::EquationLibrary,
+#if !ION_TOUCH_KEYBOARD
   menu + 0,
+#endif
   menu + 1,
   menu + 2,
   menu + 3,
@@ -846,6 +854,9 @@ const ToolboxMessageTree * menuWithLibrary[] = {
   menu + 13,
   menu + 14,
   menu + 15,
+#if ION_TOUCH_KEYBOARD
+  menu + 16,
+#endif
 };
 static_assert(sizeof(menuWithLibrary) / sizeof(menuWithLibrary[0]) == 2 + sizeof(menu) / sizeof(menu[0]), "Some sections are missing");
 
@@ -859,6 +870,15 @@ MathToolbox::MathToolbox() :
 #endif
 {
 }
+
+#if ION_TOUCH_KEYBOARD
+bool MathToolbox::handleEventForRow(Ion::Events::Event event, int selectedRow) {
+  if (selectedRow >= 0 && Shared::ToolboxHelpers::HandleEventOnTouchKeyboardLeaf(event, m_messageTreeModel->childAtIndex(selectedRow))) {
+    return true;
+  }
+  return Toolbox::handleEventForRow(event, selectedRow);
+}
+#endif
 
 bool MathToolbox::selectLeaf(int selectedRow) {
   ToolboxMessageTree * messageTree = (ToolboxMessageTree *)m_messageTreeModel->childAtIndex(selectedRow);

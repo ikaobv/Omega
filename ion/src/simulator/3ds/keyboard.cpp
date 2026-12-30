@@ -3,6 +3,7 @@
 #include "platform.h"
 #include "main.h"
 #include "stereo.h"
+#include "touch_keyboard.h"
 
 #include <3ds.h>
 #include <stdio.h>
@@ -70,10 +71,15 @@ State scan() {
   }
 
   if (touch.px == 0 && touch.py == 0) {
+    m_heldLastFrame = false;
+    Simulator::TouchKeyboard::touchUp();
+  } else if (Ion::TouchKeyboard::isShown()) {
     if (m_heldLastFrame) {
-      m_heldLastFrame = false;
+      Simulator::TouchKeyboard::touchHeld();
+    } else {
+      m_heldLastFrame = true;
+      Simulator::TouchKeyboard::touchDown(touch.px, touch.py);
     }
-    
   } else {
     if (!m_heldLastFrame) {
       m_heldLastFrame = true;
@@ -124,7 +130,7 @@ State scan() {
     state.setKey(Key::Home);
   }
   if (kDown & KEY_SELECT) {
-    state.setKey(Key::OnOff);
+    Ion::TouchKeyboard::setShown(!Ion::TouchKeyboard::isShown());
   }
   if (kDown & KEY_L) {
     state.setKey(Key::Minus);

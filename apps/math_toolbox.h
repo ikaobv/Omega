@@ -19,6 +19,9 @@ public:
   void setLibraryDelegate(LibraryDelegate * delegate) { m_libraryDelegate = delegate; }
 #endif
 protected:
+#if ION_TOUCH_KEYBOARD
+  bool handleEventForRow(Ion::Events::Event event, int selectedRow) override;
+#endif
   bool selectLeaf(int selectedRow) override;
   MessageTableCellWithMessage * leafCellAtIndex(int index) override;
   MessageTableCellWithChevron* nodeCellAtIndex(int index) override;

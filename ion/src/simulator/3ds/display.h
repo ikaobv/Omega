@@ -12,6 +12,8 @@ void init();
 void quit();
 
 void draw();
+// Only the bottom screen
+void drawKeyboard();
 
 }
 }

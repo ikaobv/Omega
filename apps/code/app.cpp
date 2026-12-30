@@ -2,6 +2,7 @@
 #include "code_icon.h"
 #include <apps/i18n.h>
 #include "helpers.h"
+#include <ion/touch_keyboard.h>
 #include <ion/unicode/utf8_helper.h>
 
 namespace Code {
@@ -95,12 +96,18 @@ App::App(Snapshot * snapshot) :
   m_variableBoxController(snapshot->scriptStore())
 {
   Clipboard::sharedClipboard()->enterPython();
+#if ION_TOUCH_KEYBOARD
+  Ion::TouchKeyboard::setShown(true);
+#endif
 }
 
 App::~App() {
   assert(!m_consoleController.inputRunLoopActive());
   deinitPython();
   Clipboard::sharedClipboard()->exitPython();
+#if ION_TOUCH_KEYBOARD
+  Ion::TouchKeyboard::setShown(false);
+#endif
 }
 
 bool App::handleEvent(Ion::Events::Event event) {
