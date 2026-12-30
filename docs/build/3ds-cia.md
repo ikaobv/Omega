@@ -22,7 +22,14 @@ The result is `output/release/simulator/3ds/epsilon.cia`. Its version comes from
   - Services have to be listed there. A `.3dsx` can use every service, but an installed title only gets the ones in the list. `ptm:sysm`, for instance, sets the CPU speed.
   - On New 3DS it runs at 804 MHz with the L2 cache and 124 MB of memory. Other models ignore those settings.
 - The icon comes from `logo.png`. The name, the author and the description come from the `N3DS_APP_*` variables in `build/targets.simulator.3ds.mak`.
-- `banner.bnr` is the banner of the HOME menu. After changing `banner.png`, generate it again with [bannertool](https://github.com/carstene1ns/3ds-bannertool): `bannertool makebanner -i banner.png -a sound.wav -o banner.bnr`.
+- `banner.bnr` is the banner of the HOME menu: an animated 3D model of the logo, with the surface z = cos(r) and the title. `banner.py` generates it, keeping the sound of the current file. It needs [pycgfx](https://github.com/skyfloogle/pycgfx) (MIT) and the font [Righteous](https://github.com/google/fonts/tree/main/ofl/righteous) (OFL):
+
+  ```
+  pip install numpy pillow fonttools mapbox_earcut gltflib
+  python3 ion/src/simulator/3ds/assets/banner.py path/to/pycgfx path/to/Righteous-Regular.ttf
+  ```
+
+  The console doesn't accept models over 512 KiB, and the script stops if this one is. `banner.png` is the flat version, for web pages.
 
 ## Check it
 
