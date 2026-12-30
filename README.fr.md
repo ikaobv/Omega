@@ -1,3 +1,84 @@
+<!-- Traducción de README.md. Si cambia uno de los README (español, inglés, francés), hay que cambiar los tres en el mismo PR. -->
+# Delta integrale
+
+[Español](README.md) · [English](README.en.md) · **Français**
+
+![Delta integrale](ion/src/simulator/3ds/assets/banner.png)
+
+Calculatrice graphique avec graphiques 3D stéréoscopiques pour Nintendo 3DS, conçue pour la New Nintendo 3DS. C'est un fork d'[Omega](https://github.com/Omega-Numworks/Omega), lui-même issu d'[Epsilon](https://github.com/numworks/epsilon), le système des calculatrices NumWorks.
+
+> [!IMPORTANT]
+> **Fork non officiel, développé avec l'assistance d'une intelligence artificielle.** Le code ajouté ici a été écrit avec Claude, d'Anthropic. Son but est d'enrichir et d'améliorer Epsilon sur la console. Il n'est affilié ni à NumWorks, ni à l'équipe d'Omega, ni à Nintendo, et aucun d'eux ne le cautionne. Signalez les bugs de cette version dans [ce dépôt](https://github.com/ikaobv/Omega), et non auprès des projets d'origine.
+
+## Téléchargements
+
+Version actuelle : **0.19**. Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md) (en espagnol), et toutes les versions publiques, dans [Releases](https://github.com/ikaobv/Omega/releases).
+
+| Téléchargement | Utilisation | État |
+| --- | --- | --- |
+| **[delta-integrale.3dsx](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.3dsx)** | Copiez-le dans le dossier `3ds` de la carte microSD et ouvrez-le depuis le Homebrew Launcher. | Testé sur émulateur |
+| **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Installez-le avec FBI ou un autre installateur. Il apparaît dans le menu HOME et remplace la version précédente. Nécessite Luma3DS. | Testé sur émulateur |
+| **[generador-qr.html](https://github.com/ikaobv/Omega/raw/master/herramientas/generador-qr.html)** | Enregistrez-le sur votre ordinateur ou votre téléphone et ouvrez-le avec le navigateur. Il crée, hors ligne, les QR qui servent à importer des formules et des scripts. La page est en espagnol. | Testé sur Chromium |
+
+Le code de cette version, y compris la lecture des QR avec la caméra, a aussi été testé sur une New 3DS XL.
+
+Les fonctions et les scripts sont perdus à la fermeture de l'application : cette version ne les enregistre pas encore sur la carte microSD.
+
+**Manuel d'utilisation**, en [anglais](docs/3ds/manual.en.md) et en [espagnol](docs/3ds/manual.md) : installation, claviers, graphiques 3D, matrices, Laboratoire, Python et importation par QR.
+
+## Nouveautés de ce fork
+
+- **Graphiques 3D stéréoscopiques :** surfaces `z=f(x,y)` et équations en `x`, `y`, `z`, avec une profondeur réglée par le curseur 3D de la console.
+- **Équations prêtes à l'emploi :** 24 surfaces 3D et 33 fonctions 2D dans la Boîte à outils.
+- **Régression 3D :** ajustement d'un plan ou d'une surface quadratique à un tableau de points.
+- **Matrices :** somme, multiplication, déterminant, inverse, forme réduite et systèmes par Gauss-Jordan, avec toutes les étapes.
+- **Laboratoire :** 20 outils interactifs de calcul vectoriel, systèmes dynamiques, topologie et géométrie différentielle.
+- **Clavier QWERTY** sur l'écran tactile, avec tous les signes de Python. Il s'ouvre tout seul dans l'application Python, et dans les autres depuis la Boîte à outils ou avec SELECT.
+- **Importer par QR :** la caméra lit des formules LaTeX et des scripts Python depuis la Boîte à outils. Les QR se créent avec [generador-qr.html](herramientas/generador-qr.html).
+- **Adaptation à la console :** interface sur les 400 pixels de largeur de l'écran supérieur et clavier tactile repensé sur l'écran inférieur.
+
+![Équations 3D de la Boîte à outils et selle de cheval](docs/3ds/manual/fr/graphs-3d.png)
+
+![Application Matrices](docs/3ds/manual/fr/matrices.png)
+
+### Laboratoire
+
+![Réglages et graphique du portrait de phase](docs/3ds/manual/fr/lab.png)
+
+- **Calcul vectoriel :** gradient, rotationnel, divergence, intégrales curvilignes, flux à travers une surface et laplacien.
+- **Systèmes dynamiques :** lignes de courant, portraits de phase, champs de pentes avec isoclines, géodésiques, attracteurs étranges et sections de Poincaré.
+- **Topologie et géométrie :** homotopies, surfaces non orientables, théorie de Morse, courbure gaussienne et moyenne, caractéristique d'Euler, applications conformes, transport parallèle, et nœuds et entrelacs.
+
+Chaque outil propose des exemples et accepte vos propres formules, avec les angles en radians. Sur le graphique, L et R modifient le réglage choisi, X passe au réglage suivant, A exécute l'action de l'outil et Y efface ou réinitialise. La croix directionnelle déplace le curseur ; le Circle Pad le déplace en 2D et fait tourner la scène en 3D.
+
+## Commandes
+
+| Bouton | Action |
+| --- | --- |
+| Écran tactile | Clavier de la calculatrice |
+| Croix directionnelle, A, B | Se déplacer, OK, retour |
+| X, Y | Alpha, Shift |
+| L, R | `-` et `+` ; sur un graphique 3D, éloigner et rapprocher |
+| START | Menu principal |
+| SELECT | Alterner entre les touches de la calculatrice et le clavier QWERTY |
+| Circle Pad, C-stick | Faire tourner le graphique 3D et zoomer (C-stick sur New 3DS uniquement) |
+
+## Crédits
+
+- **[NumWorks](https://www.numworks.com)** a créé [Epsilon](https://github.com/numworks/epsilon), la base de tout le projet.
+- **[L'équipe d'Omega](https://github.com/Omega-Numworks)** et [ses contributeurs](https://github.com/Omega-Numworks/Omega/graphs/contributors) ont créé Omega, les applications RPN et Atomic et la première adaptation à la 3DS.
+- La lecture des codes QR utilise [quirc](https://github.com/dlbeer/quirc), de Daniel Beer (licence ISC), et le générateur, [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licence MIT).
+- Les changements de ce fork sont de [ikaobv](https://github.com/ikaobv), avec l'assistance d'une IA.
+
+## Licence
+
+Epsilon, Omega et ce fork sont distribués sous la licence [CC BY-NC-SA 4.0](LICENSE.md) : vous pouvez les partager et les modifier en citant leurs auteurs, sans but commercial et sous la même licence. NumWorks est une marque déposée de NumWorks SAS. Nintendo et Nintendo 3DS sont des marques déposées de Nintendo.
+
+---
+
+<details>
+<summary><b>README d'origine d'Omega (en français)</b> : compilation, installation sur les calculatrices NumWorks et dépôts associés</summary>
+
 <p align="center"><img src="https://user-images.githubusercontent.com/12123721/160276449-891ac0fe-0034-45b0-b43f-0fcc81826dc0.png" /></p>
 
 <p align="center">
@@ -8,7 +89,7 @@
 </p>
 
 > [!NOTE]
-> Don't understand french ? speak english ? here's the [english README](./README.md) !
+> Don't understand French? Omega's original README in English is at the end of [README.md](./README.md).
 
 > [!WARNING]
 > *Mise à jour 31-07-2026*: Ceci est la branche **experimentale** d'Omega. Son but et de contenir différentes modifications apportées par les contributeurs originaux, principalement sur le code bas-niveau (comme porter Omega sur des modèles plus récents de calculatrices Numworks). Si vous souhaitez ajouter de vrai nouvelles fonctionnalités, considérer l'option de contribuer à [Upsilon ⭐️](https://github.com/UpsilonNumworks/Upsilon/).
@@ -185,3 +266,5 @@ NumWorks SAS et Nintendo of America Inc ne sont en aucun cas associés avec ce p
 
 * NumWorks Epsilon est disponible sous [Lisense CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
 * Omega est disponible sous [Lisense CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
+
+</details>
