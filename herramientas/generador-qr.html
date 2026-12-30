@@ -97,8 +97,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; overflo
         <label for="datos">Datos por QR</label>
         <select id="datos">
           <option value="0">Automático</option>
-          <option value="90">Pocos, para el móvil</option>
-          <option value="176">Normal, para el PC</option>
+          <option value="90">Pocos, más fáciles de leer</option>
+          <option value="176">Más, QR mediano</option>
           <option value="409">Muchos, QR grande</option>
         </select>
       </div>
@@ -128,7 +128,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; overflo
       <summary>Cómo importarlo en la consola</summary>
       <ol>
         <li>En Delta integrale, escribe en cualquier cálculo, función o script y abre la Caja de herramientas.</li>
-        <li>Elige <strong>Importar por QR</strong> y apunta con la cámara de atrás, a unos 20 cm.</li>
+        <li>Elige <strong>Importar por QR</strong> y apunta con la cámara de atrás, de forma que el QR llene el recuadro.</li>
         <li>Si hay varios QR, mantén la consola quieta: los lee en cualquier orden y marca los que ya tiene.</li>
         <li>Pulsa A para insertar, o X para crear un script nuevo.</li>
       </ol>
@@ -2486,7 +2486,7 @@ const MAXIMO_CODIGOS = 255;
 
 function bytesPorCodigo(longitud) {
   // En automático, con más datos por código si no cabría en el máximo de códigos
-  return Number($("datos").value) || Math.max(Math.min(innerWidth, innerHeight) < 600 ? 90 : 176, Math.ceil(longitud / MAXIMO_CODIGOS));
+  return Number($("datos").value) || Math.max(90, Math.ceil(longitud / MAXIMO_CODIGOS));
 }
 
 function dividir(tipo, texto, nombre) {

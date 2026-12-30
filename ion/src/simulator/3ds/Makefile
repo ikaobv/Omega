@@ -11,6 +11,7 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
   events.cpp \
   stereo.cpp \
   touch_keyboard.cpp \
+  qr_decoder.cpp \
   qr_scanner.cpp \
   driver/display.cpp \
   driver/language.cpp \

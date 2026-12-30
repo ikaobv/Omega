@@ -297,10 +297,31 @@ void ImportController::showMessage(I18n::Message message) {
   m_view.reload();
 }
 
+static void drawGuide(int width, int height, KDColor color) {
+  /* The corners of the square where the code should be. In the picture rather
+   * than over it, to avoid blinking. */
+  constexpr int k_length = 24;
+  constexpr int k_thickness = 3;
+  int size = height * 3 / 4;
+  int left = (width - size) / 2;
+  int top = (height - size) / 2;
+  for (int y = 0; y < size; y++) {
+    int yToSide = std::min(y, size - 1 - y);
+    for (int x = 0; x < size; x++) {
+      int xToSide = std::min(x, size - 1 - x);
+      if (std::min(xToSide, yToSide) < k_thickness && std::max(xToSide, yToSide) < k_length) {
+        sPicture[(top + y) * width + left + x] = color;
+      }
+    }
+  }
+}
+
 bool ImportController::scan() {
   assert(m_state == State::Scanning);
   bool hasChanged = false;
   if (Ion::QRScanner::getPicture(sPicture, ContentView::k_pictureWidth, ContentView::k_pictureHeight)) {
+    // Another color when there is something like a code
+    drawGuide(ContentView::k_pictureWidth, ContentView::k_pictureHeight, Ion::QRScanner::hasSeenCode() ? KDColorGreen : KDColorYellow);
     m_view.reloadPicture();
     hasChanged = true;
   }

@@ -120,23 +120,21 @@ static void perspective_unmap(const double *c,
 
 /************************************************************************
  * Span-based floodfill routine
+ *
+ * Changed for this project: the original is recursive, and needs more stack
+ * than what a thread of a console has when the picture has noise.
  */
-
-#define FLOOD_FILL_MAX_DEPTH		4096
 
 typedef void (*span_func_t)(void *user_data, int y, int left, int right);
 
-static void flood_fill_seed(struct quirc *q, int x, int y, int from, int to,
+static void flood_fill_span(struct quirc *q, int x, int y, int from, int to,
 			    span_func_t func, void *user_data,
-			    int depth)
+			    struct quirc_flood_fill_span *span)
 {
 	int left = x;
 	int right = x;
 	int i;
 	quirc_pixel_t *row = q->pixels + y * q->w;
-
-	if (depth >= FLOOD_FILL_MAX_DEPTH)
-		return;
 
 	while (left > 0 && row[left - 1] == from)
 		left--;
@@ -151,23 +149,53 @@ static void flood_fill_seed(struct quirc *q, int x, int y, int from, int to,
 	if (func)
 		func(user_data, y, left, right);
 
-	/* Seed new flood-fills */
-	if (y > 0) {
-		row = q->pixels + (y - 1) * q->w;
+	span->y = y;
+	span->right = right;
+	span->next_up = left;
+	span->next_down = left;
+}
 
-		for (i = left; i <= right; i++)
-			if (row[i] == from)
-				flood_fill_seed(q, i, y - 1, from, to,
-						func, user_data, depth + 1);
-	}
+static void flood_fill_seed(struct quirc *q, int x, int y, int from, int to,
+			    span_func_t func, void *user_data)
+{
+	struct quirc_flood_fill_span *spans = q->flood_fill_spans;
+	int count = 1;
 
-	if (y < q->h - 1) {
-		row = q->pixels + (y + 1) * q->w;
+	flood_fill_span(q, x, y, from, to, func, user_data, &spans[0]);
 
-		for (i = left; i <= right; i++)
-			if (row[i] == from)
-				flood_fill_seed(q, i, y + 1, from, to,
-						func, user_data, depth + 1);
+	while (count > 0) {
+		struct quirc_flood_fill_span *span = &spans[count - 1];
+		int next_y = -1;
+		int next_x = 0;
+
+		if (count < QUIRC_MAX_FLOOD_FILL_SPANS) {
+			if (span->y > 0) {
+				const quirc_pixel_t *row = q->pixels + (span->y - 1) * q->w;
+
+				while (span->next_up <= span->right && row[span->next_up] != from)
+					span->next_up++;
+				if (span->next_up <= span->right) {
+					next_x = span->next_up;
+					next_y = span->y - 1;
+				}
+			}
+			if (next_y < 0 && span->y < q->h - 1) {
+				const quirc_pixel_t *row = q->pixels + (span->y + 1) * q->w;
+
+				while (span->next_down <= span->right && row[span->next_down] != from)
+					span->next_down++;
+				if (span->next_down <= span->right) {
+					next_x = span->next_down;
+					next_y = span->y + 1;
+				}
+			}
+		}
+		if (next_y < 0) {
+			count--;
+			continue;
+		}
+		flood_fill_span(q, next_x, next_y, from, to, func, user_data, &spans[count]);
+		count++;
 	}
 }
 
@@ -260,7 +288,7 @@ static int region_code(struct quirc *q, int x, int y)
 	box->seed.y = y;
 	box->capstone = -1;
 
-	flood_fill_seed(q, x, y, pixel, region, area_count, box, 0);
+	flood_fill_seed(q, x, y, pixel, region, area_count, box);
 
 	return region;
 }
@@ -330,7 +358,7 @@ static void find_region_corners(struct quirc *q,
 	psd.scores[0] = -1;
 	flood_fill_seed(q, region->seed.x, region->seed.y,
 			rcode, QUIRC_PIXEL_BLACK,
-			find_one_corner, &psd, 0);
+			find_one_corner, &psd);
 
 	psd.ref.x = psd.corners[0].x - psd.ref.x;
 	psd.ref.y = psd.corners[0].y - psd.ref.y;
@@ -348,7 +376,7 @@ static void find_region_corners(struct quirc *q,
 
 	flood_fill_seed(q, region->seed.x, region->seed.y,
 			QUIRC_PIXEL_BLACK, rcode,
-			find_other_corners, &psd, 0);
+			find_other_corners, &psd);
 }
 
 static void record_capstone(struct quirc *q, int ring, int stone)
@@ -964,10 +992,10 @@ static void record_qr_grid(struct quirc *q, int a, int b, int c)
 
 			flood_fill_seed(q, reg->seed.x, reg->seed.y,
 					qr->align_region, QUIRC_PIXEL_BLACK,
-					NULL, NULL, 0);
+					NULL, NULL);
 			flood_fill_seed(q, reg->seed.x, reg->seed.y,
 					QUIRC_PIXEL_BLACK, qr->align_region,
-					find_leftmost_to_line, &psd, 0);
+					find_leftmost_to_line, &psd);
 		}
 	}
 
