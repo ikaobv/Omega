@@ -7,7 +7,7 @@ Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensad
 > [!IMPORTANT]
 > **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
 
-*English: unofficial, AI-assisted fork of Omega and NumWorks' Epsilon that brings stereoscopic 3D graphing to the Nintendo 3DS: `z=f(x,y)` surfaces and equations in `x`, `y` and `z`, 3D regression, matrices solved step by step, and 20 interactive tools for vector calculus, dynamical systems and topology. Downloads are in the [descargas](descargas) folder.*
+**English:** [read this page in English](README.en.md) · [user manual](docs/3ds/manual.en.md)
 
 ## Descargas
 
