@@ -1,7 +1,7 @@
 
 # Shown in the Homebrew Launcher and the HOME menu. Increase the version for
 # each build given for testing.
-N3DS_TEST_VERSION ?= 0.19
+N3DS_TEST_VERSION ?= 0.22
 N3DS_APP_NAME ?= Delta integrale
 N3DS_APP_AUTHOR ?= ikaobv
 # Use N3DS_RELEASE=1 for the files that are published.

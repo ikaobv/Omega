@@ -1,4 +1,5 @@
 #include "script_store.h"
+#include "script_files.h"
 
 namespace Code {
 
@@ -9,6 +10,11 @@ bool ScriptStore::ScriptNameIsFree(const char * baseName) {
 }
 
 ScriptStore::ScriptStore() {
+#if ION_SCRIPT_FILES
+  if (ScriptFiles::sharedScriptFiles()->load()) {
+    return;
+  }
+#endif
   addScriptFromTemplate(ScriptTemplate::Squares());
   addScriptFromTemplate(ScriptTemplate::Parabola());
   addScriptFromTemplate(ScriptTemplate::Mandelbrot());

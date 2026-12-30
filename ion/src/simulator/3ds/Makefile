@@ -25,6 +25,9 @@ ion_src += ion/src/shared/collect_registers.cpp
 
 SFLAGS += -DION_TOUCH_KEYBOARD=1
 
+# The Python scripts are kept on the SD card, see apps/code/script_files.h
+SFLAGS += -DION_SCRIPT_FILES=1 -DION_SCRIPT_FILES_DIRECTORY='"sdmc:/3ds/delta-integrale/scripts"'
+
 # See ION_QR_SCANNER in build/platform.simulator.3ds.mak
 SFLAGS += -DION_QR_SCANNER=1
 ion_src += $(addprefix ion/src/external/quirc/, \

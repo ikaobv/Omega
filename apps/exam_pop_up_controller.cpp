@@ -1,6 +1,7 @@
 #include "exam_pop_up_controller.h"
 #include "apps_container.h"
 #include "exam_mode_configuration.h"
+#include <apps/code/script_files.h>
 #include <assert.h>
 #include <poincare/preferences.h>
 
@@ -19,6 +20,9 @@ ExamPopUpController::ExamPopUpController(ExamPopUpControllerDelegate * delegate)
         if (mode == GlobalPreferences::ExamMode::Off) {
           Ion::LED::setColor(KDColorBlack);
           Ion::LED::updateColorWithPlugAndCharge();
+#if ION_SCRIPT_FILES
+          Code::ScriptFiles::sharedScriptFiles()->setPaused(false);
+#endif
         } else {
           container->activateExamMode(mode);
         }

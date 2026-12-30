@@ -2,6 +2,7 @@
 #include "apps_container_storage.h"
 #include "global_preferences.h"
 #include "exam_mode_configuration.h"
+#include <apps/code/script_files.h>
 #include <ion.h>
 #include <poincare/init.h>
 #include <poincare/exception_checkpoint.h>
@@ -34,6 +35,9 @@ AppsContainer::AppsContainer() :
   m_suspendTimer(),
   m_backlightDimmingTimer(),
   m_clockTimer(ClockTimer(this)),
+#if ION_SCRIPT_FILES
+  m_scriptFilesTimer(this),
+#endif
   m_homeSnapshot(),
   m_onBoardingSnapshot(),
   m_hardwareTestSnapshot(),
@@ -93,6 +97,11 @@ App::Snapshot * AppsContainer::usbConnectedAppSnapshot() {
 }
 
 void AppsContainer::reset() {
+#if ION_SCRIPT_FILES
+  // Emptying the storage must not delete the files. Paused until exam mode ends.
+  Code::ScriptFiles::sharedScriptFiles()->save();
+  Code::ScriptFiles::sharedScriptFiles()->setPaused(true);
+#endif
   // Empty storage (delete functions, variables, python scripts)
   Ion::Storage::sharedStorage()->destroyAllRecords();
   // Empty clipboard
@@ -349,6 +358,9 @@ void AppsContainer::run() {
   }
   Container::run();
   switchTo(nullptr);
+#if ION_SCRIPT_FILES
+  Code::ScriptFiles::sharedScriptFiles()->save();
+#endif
 }
 
 bool AppsContainer::updateClock() {
@@ -455,16 +467,33 @@ void AppsContainer::storageIsFull() {
   }
 }
 
+#if ION_SCRIPT_FILES
+void AppsContainer::scriptsWereNotSaved() {
+  if (s_activeApp) {
+    s_activeApp->displayWarning(I18n::Message::ScriptsNotSaved1, I18n::Message::ScriptsNotSaved2, true);
+  }
+}
+#endif
+
 Window * AppsContainer::window() {
   return &m_window;
 }
 
 int AppsContainer::numberOfContainerTimers() {
+#if ION_SCRIPT_FILES
+  return 5;
+#else
   return 4;
+#endif
 }
 
 Timer * AppsContainer::containerTimerAtIndex(int i) {
-  Timer * timers[4] = {&m_batteryTimer, &m_suspendTimer, &m_backlightDimmingTimer, &m_clockTimer};
+  Timer * timers[] = {
+    &m_batteryTimer, &m_suspendTimer, &m_backlightDimmingTimer, &m_clockTimer,
+#if ION_SCRIPT_FILES
+    &m_scriptFilesTimer,
+#endif
+  };
   return timers[i];
 }
 

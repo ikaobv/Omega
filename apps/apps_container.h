@@ -17,6 +17,7 @@
 #include "backlight_dimming_timer.h"
 #include "shared/global_context.h"
 #include "clock_timer.h"
+#include "script_files_timer.h"
 #include "on_boarding/prompt_controller.h"
 #if ION_QR_SCANNER
 #include "qr/import_controller.h"
@@ -61,6 +62,9 @@ public:
   // Ion::StorageDelegate
   void storageDidChangeForRecord(const Ion::Storage::Record record) override;
   void storageIsFull() override;
+#if ION_SCRIPT_FILES
+  void scriptsWereNotSaved();
+#endif
 protected:
   Home::App::Snapshot * homeAppSnapshot() { return &m_homeSnapshot; }
 private:
@@ -88,6 +92,9 @@ private:
   SuspendTimer m_suspendTimer;
   BacklightDimmingTimer m_backlightDimmingTimer;
   ClockTimer m_clockTimer;
+#if ION_SCRIPT_FILES
+  ScriptFilesTimer m_scriptFilesTimer;
+#endif
   Home::App::Snapshot m_homeSnapshot;
   OnBoarding::App::Snapshot m_onBoardingSnapshot;
   HardwareTest::App::Snapshot m_hardwareTestSnapshot;
