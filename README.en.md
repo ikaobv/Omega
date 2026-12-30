@@ -32,7 +32,7 @@ Closing the application erases your functions and scripts: this version does not
 - **3D regression:** fits a plane or a quadratic surface to a table of points.
 - **Matrices:** sum, multiplication, determinant, inverse, reduced row form and systems by Gauss-Jordan, with every step.
 - **Lab:** 20 interactive tools for vector calculus, dynamical systems, topology and differential geometry.
-- **WASD keyboard:** a QWERTY keyboard on the touch screen with every symbol Python uses. It opens by itself in the Python application, and from the Toolbox or with SELECT in the others.
+- **QWERTY keyboard** on the touch screen, with every symbol Python uses. It opens by itself in the Python application, and from the Toolbox or with SELECT in the others.
 - **Import from QR:** the camera reads LaTeX formulas and Python scripts from the Toolbox. The QR codes are created with [generador-qr.html](herramientas/generador-qr.html).
 - **Adapted to the console:** the interface uses the full 400-pixel width of the top screen, with a redesigned touch keyboard on the bottom one.
 
@@ -59,7 +59,7 @@ Every tool has examples and accepts your own formulas, with angles in radians. O
 | X, Y | Alpha, Shift |
 | L, R | `-` and `+`; on a 3D graph, zoom out and in |
 | START | Main menu |
-| SELECT | Switch between the calculator keys and the WASD keyboard |
+| SELECT | Switch between the calculator keys and the QWERTY keyboard |
 | Circle Pad, C-stick | Rotate the 3D graph and zoom (C-stick on New 3DS only) |
 
 ## Credits

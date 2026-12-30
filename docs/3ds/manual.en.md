@@ -4,7 +4,7 @@
 
 Version 0.19 · Nintendo 3DS
 
-Delta integrale turns the console into a graphing calculator. This manual explains how to install it, how to type on it and how to use what this fork adds to Omega and Epsilon: 3D graphs, matrices with steps, Lab, the WASD keyboard and QR import.
+Delta integrale turns the console into a graphing calculator. This manual explains how to install it, how to type on it and how to use what this fork adds to Omega and Epsilon: 3D graphs, matrices with steps, Lab, the QWERTY keyboard and QR import.
 
 > [!WARNING]
 > **Closing the application erases your functions, scripts, tables and settings.** They are not saved to the microSD card yet. Keep any script you care about on your computer or phone and [bring it back by QR](#import-from-qr).
@@ -35,7 +35,7 @@ You need a console that can run homebrew. The application is designed for New Ni
 
 **To update**, install the new `.cia`, which replaces the old one, or overwrite the `.3dsx`.
 
-**To quit**, tap ⏻ in the top left corner of the calculator keyboard. If you see the WASD keyboard, press SELECT first.
+**To quit**, tap ⏻ in the top left corner of the calculator keyboard. If you see the QWERTY keyboard, press SELECT first.
 
 ## First steps
 
@@ -72,7 +72,7 @@ The top screen shows the application and the bottom one is the keyboard. Move wi
 
 In **Lab** and on the **Import from QR** screen, X and Y do something else, which is shown on the screen itself.
 
-![Calculator keyboard and WASD keyboard](manual/teclados.png)
+![Calculator keyboard and QWERTY keyboard](manual/teclados.png)
 
 ### Calculator keyboard
 
@@ -92,9 +92,9 @@ Each key has up to three uses: the large one, the red one (after `shift`) and th
 - **`var`** lists the variables and functions you have defined. To store a value, type for example `5`, `sto→` (`shift` and `xʸ`) and the name of the variable.
 - **Parentheses close themselves** in `sin`, `cos` and similar functions. Leave them by pressing right on the D-pad; typing another `)` may give "Syntax error".
 
-### WASD keyboard
+### QWERTY keyboard
 
-This is a QWERTY keyboard with every symbol Python uses. It opens by itself in the **Python** application. Anywhere else, press **SELECT** or choose **WASD keyboard** in the Toolbox.
+It has every symbol Python uses. It opens by itself in the **Python** application. Anywhere else, press **SELECT** or choose **QWERTY keyboard** in the Toolbox (0.19 calls it "WASD keyboard").
 
 - Tap the ⬆ arrow once for a capital letter or a red symbol, and twice to lock it.
 - Hold ⌫ to keep deleting.

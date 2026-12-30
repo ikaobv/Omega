@@ -37,12 +37,12 @@ Reúne las versiones de prueba 0.15 a 0.18.
   - Cálculo vectorial: gradiente, rotacional, divergencia, integrales de línea, flujo de superficie y laplaciano.
   - Sistemas dinámicos: líneas de flujo, retratos de fase, campos de pendientes con isoclinas, geodésicas, atractores extraños y secciones de Poincaré.
   - Topología y geometría: homotopías, superficies no orientables, teoría de Morse, curvatura gaussiana y media, característica de Euler, mapeos conformes, transporte paralelo, y nudos y enlaces.
-- **Teclado WASD** en la pantalla táctil: un QWERTY completo con todos los signos de Python. Se abre solo en la aplicación Python; en las demás, desde la Caja de herramientas o con SELECT.
+- **Teclado QWERTY** en la pantalla táctil, con todos los signos de Python. Se abre solo en la aplicación Python; en las demás, desde la Caja de herramientas o con SELECT.
 - **Logo 3D animado** en el menú HOME, con la superficie `z = cos(r)` girando. Solo en el `.cia`.
 
 ### Cambiado
 
-- SELECT, que antes no hacía nada, cambia entre las teclas de la calculadora y el teclado WASD.
+- SELECT, que antes no hacía nada, cambia entre las teclas de la calculadora y el teclado QWERTY.
 
 ### Corregido
 
