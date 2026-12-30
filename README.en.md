@@ -22,7 +22,7 @@ Current version: **0.19**. The changes in each version are listed in [CHANGELOG.
 
 The code in this version, including reading QR codes with the camera, has also been tested on a New 3DS XL.
 
-Closing the application erases your functions and scripts: this version does not save them to the microSD card yet.
+Since version 0.22, Python scripts are saved automatically to the microSD card, in the `3ds/delta-integrale/scripts` folder, and come back when you open the application. Functions, tables and settings are lost when you close it.
 
 **[User manual](docs/3ds/manual.en.md)**: installation, keyboards, 3D graphs, matrices, Lab, Python and QR import.
 

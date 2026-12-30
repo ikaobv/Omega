@@ -7,7 +7,7 @@ Version 0.19 · Nintendo 3DS
 Delta integrale turns the console into a graphing calculator. This manual explains how to install it, how to type on it and how to use what this fork adds to Omega and Epsilon: 3D graphs, matrices with steps, Lab, the QWERTY keyboard and QR import.
 
 > [!WARNING]
-> **Closing the application erases your functions, scripts, tables and settings.** They are not saved to the microSD card yet. Keep any script you care about on your computer or phone and [bring it back by QR](#import-from-qr).
+> **Closing the application erases your functions, tables and settings.** Python scripts are kept since version 0.22: [they are saved automatically to the microSD card](#where-scripts-are-saved). In 0.19 and earlier they are lost too.
 
 ## Contents
 
@@ -242,6 +242,17 @@ The **Python** application opens the list of scripts, with four examples.
 
 The Toolbox has loops, conditions and the modules `math`, `cmath`, `matplotlib.pyplot`, `turtle`, `random`, `kandinsky`, `ion`, `os` and `time`. The shell only imports the scripts that have **Auto import in shell** turned on.
 
+### Where scripts are saved
+
+Since version 0.22, scripts are saved automatically to the microSD card, even while you edit them: each change is written a couple of seconds after you stop typing, and when you quit. You don't have to press anything. When you open the application, they are back in the list, in the same order.
+
+They are in the `3ds/delta-integrale/scripts` folder on the microSD card, one per `.py` file. With the application closed, you can:
+
+- **Copy them to your computer** to keep a backup or edit them there.
+- **Add scripts:** copy the `.py` file into that folder. The name can only contain unaccented letters, numbers and `_`.
+
+Deleting a script on the calculator also deletes its file. Examples you delete do not come back; to recover them, delete `index.txt` from that folder. Scripts share 32 KB with functions: if you copy more than fits, the extra ones are not loaded, but their files are left untouched.
+
 ## Import from QR
 
 Brings LaTeX formulas and Python scripts from your computer or phone to the console, using its rear camera.
@@ -327,13 +338,15 @@ These come from Epsilon and Omega and work the same way as there.
 
 The [NumWorks manual](https://www.numworks.com/manual/) explains them in detail. It describes a newer version than the one this fork is based on, so some screens differ.
 
-The **Brightness** setting has no effect on the 3DS: use the one in the HOME Menu. **Exam mode** erases your data when you turn it on and has no official validity on the console.
+The **Brightness** setting has no effect on the 3DS: use the one in the HOME Menu. **Exam mode** erases your data when you turn it on and has no official validity on the console. Scripts saved on the microSD card are not erased: they come back when you leave that mode or open the application again. Scripts you create during the exam are only saved if you leave the mode before closing.
 
 ## Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
-| My functions or scripts have disappeared | They are erased when you close the application. Bring your scripts back by QR |
+| My functions have disappeared | They are erased when you close the application |
+| My scripts have disappeared | Up to version 0.19 they are erased when you close it. Since 0.22, check that they are still in `3ds/delta-integrale/scripts` and that the microSD card is the same one |
+| "The scripts couldn't be saved" | Check that the microSD card has free space and is not write-protected. If you renamed a script with the `os` module, use only unaccented letters, numbers and `_` |
 | A sine, an integral or a graph gives strange values | Check whether the unit is `deg` or `rad` |
 | "Syntax error" | Look for an extra parenthesis: some keys already type the closing one |
 | The function with `y` does not appear in 3D | Type it with `z=` in front, or change its **Curve type** to **Surface** |
