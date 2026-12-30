@@ -12,6 +12,14 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 ### Corregido
 
 - La consola de Python se congelaba al importar un script con errores de sintaxis. Ahora muestra el error y la línea.
+- Cierres de la aplicación: en RPN, al operar con números demasiado largos; en húngaro, en la regresión 3D sin datos suficientes; y en el gradiente de Laboratorio, que se quedaba congelado con funciones constantes.
+- Al borrar o sustituir un texto seleccionado, el campo podía quedar dañado o dejar de admitir texto.
+- El menú de opciones de una función no mostraba "Eliminar la función".
+- Las letras con acento y la ñ de los textos importados se veían como "≥".
+- Los QR con texto en ISO 8859-1 no se leían bien.
+- En Laboratorio, el transporte paralelo sobre una gráfica recorría un lazo que se salía de la superficie, y los ajustes enteros mostraban decimales que no usaban.
+- El generador de QR daba error en el móvil con scripts de más de 23 KB.
+- Al salir de una celda con ALPHA y una flecha, o de la fecha y la hora con las flechas, la celda se quedaba a medio editar.
 
 ### Limitaciones
 

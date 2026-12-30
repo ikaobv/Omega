@@ -140,7 +140,52 @@ Payload::Status Payload::finish() {
   return Status::Complete;
 }
 
+static bool IsUTF8(const char * text, size_t length) {
+  size_t i = 0;
+  while (i < length) {
+    unsigned char c = text[i++];
+    int numberOfFollowingBytes = c < 0x80 ? 0 : (c >= 0xC2 && c < 0xE0 ? 1 : (c >= 0xE0 && c < 0xF0 ? 2 : (c >= 0xF0 && c < 0xF5 ? 3 : -1)));
+    if (numberOfFollowingBytes < 0) {
+      return false;
+    }
+    for (int k = 0; k < numberOfFollowingBytes; k++) {
+      if (i >= length || (text[i++] & 0xC0) != 0x80) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+void Payload::decodeLatin1() {
+  /* The text of a QR code is in ISO 8859-1 when it isn't in UTF-8. Decoding
+   * UTF-8 in the rest of the app requires a valid text. */
+  if (IsUTF8(m_buffer + m_textOffset, m_length - m_textOffset)) {
+    return;
+  }
+  size_t numberOfLongCharacters = 0;
+  for (size_t i = m_textOffset; i < m_length; i++) {
+    numberOfLongCharacters += static_cast<unsigned char>(m_buffer[i]) >= 0xA0;
+  }
+  bool canExpand = m_length + numberOfLongCharacters <= k_maxSize;
+  size_t i = m_length;
+  size_t j = canExpand ? m_length + numberOfLongCharacters : m_length;
+  m_length = j;
+  m_buffer[m_length] = 0;
+  // Backwards, because the text gets longer
+  while (i > m_textOffset) {
+    unsigned char c = m_buffer[--i];
+    if (c >= 0xA0 && canExpand) {
+      m_buffer[--j] = 0x80 | (c & 0x3F);
+      m_buffer[--j] = 0xC0 | (c >> 6);
+    } else {
+      m_buffer[--j] = c < 0x80 ? c : '?';
+    }
+  }
+}
+
 void Payload::cleanText() {
+  decodeLatin1();
   /* Remove the characters that the editor can't show, and null characters
    * because the text ends with one. Tabulations become as many spaces as the
    * editor uses, when there is enough room. */

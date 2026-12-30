@@ -71,6 +71,8 @@ const char * TextField::ContentView::editedText() const {
 }
 
 void TextField::ContentView::setText(const char * text) {
+  // The selection would not match the new text
+  resetSelection();
   size_t textRealLength = strlen(text);
   size_t maxBufferSize = m_textBufferSize;
   char * buffer = m_textBuffer;
@@ -82,6 +84,10 @@ void TextField::ContentView::setText(const char * text) {
     // The text was too long to be copied
     // TODO Maybe add a warning for the user?
     buffer[0] = 0;
+    if (m_isEditing || m_textBuffer == s_draftTextBuffer) {
+      m_currentDraftTextLength = 0;
+    }
+    markRectAsDirty(bounds());
     return;
   }
   int textLength = std::min(textRealLength, maxBufferSize - 1);
@@ -111,6 +117,8 @@ void TextField::ContentView::setEditing(bool isEditing) {
 }
 
 void TextField::ContentView::reinitDraftTextBuffer() {
+  // The selection would not match the new text
+  resetSelection();
   /* We first need to clear the buffer, otherwise setCursorLocation might do
    * various operations on a buffer with maybe non-initialized content, such as
    * stringSize, etc. Those operation might be perilous on non-UTF8 content. */
@@ -277,7 +285,9 @@ void TextField::setText(const char * text) {
   m_contentView.setText(text);
   /* Set the cursor location here and not in ContentView::setText so that
    * TextInput::willSetCursorLocation is called. */
-  setCursorLocation(m_contentView.editedText()+strlen(text));
+  /* The text might have been too long to be copied: use the length of the
+   * content. */
+  setCursorLocation(m_contentView.editedText()+strlen(m_contentView.text()));
 }
 
 bool TextField::privateHandleEvent(Ion::Events::Event event) {
@@ -321,7 +331,13 @@ bool TextField::privateHandleEvent(Ion::Events::Event event) {
       && (event == Ion::Events::Up
         || event == Ion::Events::Down
         || event == Ion::Events::Left
-        || event == Ion::Events::Right))
+        || event == Ion::Events::Right
+        /* The parent table would otherwise select another cell and leave this
+         * field in edition mode. */
+        || event == Ion::Events::AlphaUp
+        || event == Ion::Events::AlphaDown
+        || event == Ion::Events::AlphaLeft
+        || event == Ion::Events::AlphaRight))
   {
     return true;
   }

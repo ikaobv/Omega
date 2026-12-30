@@ -383,7 +383,8 @@ public:
   }
 private:
   static constexpr int k_steps = 480;
-  bool isCircle() const { return choice(2) == 0; }
+  // The parallel only closes around the surfaces of revolution
+  bool isCircle() const { return choice(2) == 0 || !m_surface.wrapsU(); }
   int position() const { return static_cast<int>(std::min(1.0f, m_progress) * k_steps); }
   void arrow(Painter * painter, int i, float length, KDColor color, int thickness) const {
     Vector p = above(m_points[i], m_normals[i], painter);

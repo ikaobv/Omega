@@ -252,7 +252,11 @@ const ToolDescription Tools[k_numberOfTools] = {
   {Message::LabTransport, Message::LabTransportSummary, BuildParallelTransport,
     1, {{"z(x,y)", "xy"}},
     4, {k_surface, k_size, {Message::LabLoop, 0.0f, 1.0f, 1.0f, k_loops}, {Message::LabRadius, 0.1f, 3.0f, 0.1f, nullptr}},
-    LAB_EXAMPLES(k_transportExamples), [](const Settings * s, int index) { return s->choice(0) == 0; }, [](const Settings * s, int index) { return index < 3 || s->choice(2) == 0; }},
+    LAB_EXAMPLES(k_transportExamples), [](const Settings * s, int index) { return s->choice(0) == 0; }, [](const Settings * s, int index) {
+      // A graph has no parallel
+      bool isGraph = s->choice(0) == 0;
+      return index < 2 || (index == 2 ? !isGraph : (isGraph || s->choice(2) == 0));
+    }},
   {Message::LabKnots, Message::LabKnotsSummary, BuildKnot,
     3, {{"x(t)", "t"}, {"y(t)", "t"}, {"z(t)", "t"}},
     5, {{Message::LabKnot, 0.0f, 3.0f, 1.0f, k_knots}, {Message::LabP, 1.0f, 9.0f, 1.0f, nullptr}, {Message::LabQ, 1.0f, 9.0f, 1.0f, nullptr}, {Message::LabThickness, 2.0f, 25.0f, 1.0f, nullptr}, {Message::LabDeformation, 0.0f, 1.0f, 0.05f, nullptr}},

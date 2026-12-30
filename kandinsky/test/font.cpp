@@ -1,4 +1,6 @@
+#include <initializer_list>
 #include <quiz.h>
+#include <string.h>
 #include <kandinsky.h>
 #include <assert.h>
 
@@ -36,4 +38,25 @@ QUIZ_CASE(kandinsky_font_index_for_code_point) {
     KDFont::GlyphIndex result = testFont.indexForCodePoint(i);
     quiz_assert(result == index_for_code_point[i]);
   }
+}
+
+QUIZ_CASE(kandinsky_font_letters_with_marks) {
+  // "é" is drawn as "e" and a combining acute accent
+  KDFont::GlyphBuffer single;
+  KDFont::GlyphBuffer combined;
+  KDFont::GlyphBuffer replacement;
+  for (const KDFont * font : {KDFont::LargeFont, KDFont::SmallFont}) {
+    int length = font->glyphSize().width() * font->glyphSize().height() / 2;
+    font->setGlyphGrayscalesForCodePoint(0xE9, &single);
+    font->setGlyphGrayscalesForCodePoint('e', &combined);
+    font->accumulateGlyphGrayscalesForCodePoint(0x301, &combined);
+    font->setGlyphGrayscalesForCodePoint(0xFFFD, &replacement);
+    quiz_assert(memcmp(single.grayscaleBuffer(), combined.grayscaleBuffer(), length) == 0);
+    quiz_assert(memcmp(single.grayscaleBuffer(), replacement.grayscaleBuffer(), length) != 0);
+    // What the font does not have
+    font->setGlyphGrayscalesForCodePoint(0x4E2D, &single);
+    quiz_assert(memcmp(single.grayscaleBuffer(), replacement.grayscaleBuffer(), length) == 0);
+  }
+  quiz_assert(KDFont::CanBeWrittenWithGlyphs("a\xC3\xB1o"));
+  quiz_assert(!KDFont::CanBeWrittenWithGlyphs("\xE4\xB8\xAD"));
 }

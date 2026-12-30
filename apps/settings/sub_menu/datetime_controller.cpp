@@ -124,6 +124,11 @@ bool DateTimeController::textFieldDidReceiveEvent(TextField * view, Ion::Events:
     Ion::RTC::setDateTime(dateTime);
   }
   if (event == Ion::Events::Up || event == Ion::Events::Down) {
+    if (view->isEditing()) {
+      // Leave edition before selecting another cell
+      view->setEditing(false);
+      textFieldDidFinishEditing(view, view->text(), event);
+    }
     m_selectableTableView.handleEvent(event);
     return true;
   }

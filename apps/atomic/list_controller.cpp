@@ -106,8 +106,8 @@ void ListController::tableViewDidChangeSelection(SelectableTableView * t, int pr
 }
 
 int ListController::reusableCellCount(int type) {
-  assert(type == 0);
-  return k_numberOfRow;
+  assert(type >= 0 && type < 3);
+  return type == 0 ? 1 : (type == 1 ? k_numberOfCellsWithBuffer : k_numberOfCellsWithExpression);
 }
 
 int ListController::typeAtLocation(int i, int j) {

@@ -4,6 +4,7 @@
 #include "../tool.h"
 #include <apps/shared/global_context.h>
 #include <cmath>
+#include <initializer_list>
 #include <stdlib.h>
 #include <string.h>
 
@@ -293,6 +294,31 @@ QUIZ_CASE(lab_knots) {
   text.clear();
   tool->describe(&text);
   quiz_assert(atof(strrchr(text.text(), '=') + 1) == 0.0);
+}
+
+QUIZ_CASE(lab_gradient_of_almost_constant_functions) {
+  // It must end
+  int index = indexOf(I18n::Message::LabGradient);
+  for (const char * text : {"1000", "-10^30", "10^8+x", "10^30×x", "x-x", "1/0"}) {
+    draw(open(index, 0, text));
+  }
+}
+
+QUIZ_CASE(lab_transport_on_a_graph) {
+  // There is no parallel on a graph: the loop is always a circle
+  static GlobalContext context;
+  int index = indexOf(I18n::Message::LabTransport);
+  Tool * tool = open(index, 0, "x^2+y^2");
+  float angle[2];
+  for (int loop = 0; loop < 2; loop++) {
+    sSettings.values[0] = 0.0f;
+    sSettings.values[2] = loop;
+    tool->open(Tools + index, &sSettings, &context, KDSize(k_width, k_height));
+    draw(tool);
+    angle[loop] = resultAfter(tool, "=");
+    quiz_assert(!Tools[index].isValueUsed(&sSettings, 2) && Tools[index].isValueUsed(&sSettings, 3));
+  }
+  quiz_assert(angle[0] == angle[1] && angle[0] != 0.0f);
 }
 
 }
