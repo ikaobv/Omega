@@ -30,7 +30,6 @@ Al cerrar la aplicación se pierden las funciones y los scripts: esta versión t
 - **Matrices:** suma, multiplicación, determinante, inversa, forma reducida y sistemas por Gauss-Jordan, con todos los pasos.
 - **Laboratorio:** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
 - **Teclado WASD:** teclado QWERTY con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
-- **Logo 3D animado** en el menú HOME, con el `.cia`.
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 
 ![Funciones y superficies 3D](docs/3ds/graficas-3d.png)
