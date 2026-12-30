@@ -19,7 +19,7 @@ public:
   void setLibraryDelegate(LibraryDelegate * delegate) { m_libraryDelegate = delegate; }
 #endif
 protected:
-#if ION_TOUCH_KEYBOARD
+#if ION_TOUCH_KEYBOARD || ION_QR_SCANNER
   bool handleEventForRow(Ion::Events::Event event, int selectedRow) override;
 #endif
   bool selectLeaf(int selectedRow) override;

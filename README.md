@@ -62,6 +62,7 @@ Cada herramienta tiene ejemplos y admite fórmulas propias, con los ángulos en 
 
 - **[NumWorks](https://www.numworks.com)** creó [Epsilon](https://github.com/numworks/epsilon), la base de todo el proyecto.
 - **[El equipo de Omega](https://github.com/Omega-Numworks)** y [sus colaboradores](https://github.com/Omega-Numworks/Omega/graphs/contributors) crearon Omega, las aplicaciones RPN y Atomic y la primera adaptación a 3DS.
+- La lectura de códigos QR usa [quirc](https://github.com/dlbeer/quirc), de Daniel Beer (licencia ISC), y el generador, [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT).
 - Los cambios de este fork son de [ikaobv](https://github.com/ikaobv), con asistencia de IA.
 
 ## Licencia

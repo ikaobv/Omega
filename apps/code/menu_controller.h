@@ -16,6 +16,7 @@ class MenuController : public ViewController, public TableViewDataSource, public
 public:
   MenuController(Responder * parentResponder, App * pythonDelegate, ScriptStore * scriptStore, ButtonRowController * footer);
   ConsoleController * consoleController();
+  EditorController * editorController() { return &m_editorController; }
   StackViewController * stackViewController();
   void willExitResponderChain(Responder * nextFirstResponder) override;
   void renameSelectedScript();
@@ -24,6 +25,7 @@ public:
   void reloadConsole();
   void openConsoleWithScript(Script script);
   void scriptContentEditionDidFinish();
+  void reloadConsoleLater() { m_reloadConsoleWhenBecomingFirstResponder = true; }
   void willExitApp();
   int editedScriptIndex() const { return m_editorController.scriptIndex(); }
 

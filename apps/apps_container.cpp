@@ -131,6 +131,15 @@ void AppsContainer::suspend(bool checkIfOnOffKeyReleased) {
 }
 
 bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
+#if ION_QR_SCANNER
+  // Some apps would keep this event for themselves
+  if (event == Ion::Events::AnalogInput && m_qrImportController.isScanning()) {
+    if (m_qrImportController.scan()) {
+      window()->redraw();
+    }
+    return true;
+  }
+#endif
   bool alphaLockWantsRedraw = updateAlphaLock();
   bool didProcessEvent = false;
 

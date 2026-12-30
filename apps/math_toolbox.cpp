@@ -4,6 +4,9 @@
 #if GRAPH_SURFACES
 #include "graph/list/equation_library.h"
 #endif
+#if ION_QR_SCANNER
+#include "qr/import_controller.h"
+#endif
 #include <assert.h>
 #include <string.h>
 
@@ -806,6 +809,9 @@ const ToolboxMessageTree menu[] = {
 #if ION_TOUCH_KEYBOARD
   Shared::ToolboxHelpers::TouchKeyboardLeaf,
 #endif
+#if ION_QR_SCANNER
+  QR::ImportLeaf,
+#endif
   ToolboxMessageTree::Leaf(I18n::Message::AbsCommandWithArg, I18n::Message::AbsoluteValue),
   ToolboxMessageTree::Leaf(I18n::Message::RootCommandWithArg, I18n::Message::NthRoot),
   ToolboxMessageTree::Leaf(I18n::Message::LogCommandWithArg, I18n::Message::BasedLogarithm),
@@ -830,33 +836,40 @@ const ToolboxMessageTree menu[] = {
 const ToolboxMessageTree toolboxModel = ToolboxMessageTree::Node(I18n::Message::Toolbox, menu);
 
 #if GRAPH_SURFACES
+// What opens a tool comes before the library
+#if ION_TOUCH_KEYBOARD && ION_QR_SCANNER
+#define FIRST_SECTION 2
+#elif ION_TOUCH_KEYBOARD || ION_QR_SCANNER
+#define FIRST_SECTION 1
+#else
+#define FIRST_SECTION 0
+#endif
+
 const ToolboxMessageTree * menuWithLibrary[] = {
-#if ION_TOUCH_KEYBOARD
+#if FIRST_SECTION > 0
   menu + 0,
+#endif
+#if FIRST_SECTION > 1
+  menu + 1,
 #endif
   &Graph::FunctionLibrary,
   &Graph::EquationLibrary,
-#if !ION_TOUCH_KEYBOARD
-  menu + 0,
-#endif
-  menu + 1,
-  menu + 2,
-  menu + 3,
-  menu + 4,
-  menu + 5,
-  menu + 6,
-  menu + 7,
-  menu + 8,
-  menu + 9,
-  menu + 10,
-  menu + 11,
-  menu + 12,
-  menu + 13,
-  menu + 14,
-  menu + 15,
-#if ION_TOUCH_KEYBOARD
-  menu + 16,
-#endif
+  menu + FIRST_SECTION + 0,
+  menu + FIRST_SECTION + 1,
+  menu + FIRST_SECTION + 2,
+  menu + FIRST_SECTION + 3,
+  menu + FIRST_SECTION + 4,
+  menu + FIRST_SECTION + 5,
+  menu + FIRST_SECTION + 6,
+  menu + FIRST_SECTION + 7,
+  menu + FIRST_SECTION + 8,
+  menu + FIRST_SECTION + 9,
+  menu + FIRST_SECTION + 10,
+  menu + FIRST_SECTION + 11,
+  menu + FIRST_SECTION + 12,
+  menu + FIRST_SECTION + 13,
+  menu + FIRST_SECTION + 14,
+  menu + FIRST_SECTION + 15,
 };
 static_assert(sizeof(menuWithLibrary) / sizeof(menuWithLibrary[0]) == 2 + sizeof(menu) / sizeof(menu[0]), "Some sections are missing");
 
@@ -871,11 +884,18 @@ MathToolbox::MathToolbox() :
 {
 }
 
-#if ION_TOUCH_KEYBOARD
+#if ION_TOUCH_KEYBOARD || ION_QR_SCANNER
 bool MathToolbox::handleEventForRow(Ion::Events::Event event, int selectedRow) {
+#if ION_TOUCH_KEYBOARD
   if (selectedRow >= 0 && Shared::ToolboxHelpers::HandleEventOnTouchKeyboardLeaf(event, m_messageTreeModel->childAtIndex(selectedRow))) {
     return true;
   }
+#endif
+#if ION_QR_SCANNER
+  if (selectedRow >= 0 && QR::HandleEventOnImportLeaf(event, m_messageTreeModel->childAtIndex(selectedRow), sender(), QR::LatexTarget::Calculator)) {
+    return true;
+  }
+#endif
   return Toolbox::handleEventForRow(event, selectedRow);
 }
 #endif

@@ -6,6 +6,9 @@ extern "C" {
 #include <ctype.h>
 }
 #include "app.h"
+#if ION_QR_SCANNER
+#include "../qr/import_controller.h"
+#endif
 
 namespace Code {
 
@@ -434,6 +437,9 @@ const ToolboxMessageTree menu[] = {
 #if ION_TOUCH_KEYBOARD
   Shared::ToolboxHelpers::TouchKeyboardLeaf,
 #endif
+#if ION_QR_SCANNER
+  QR::ImportLeaf,
+#endif
   ToolboxMessageTree::Node(I18n::Message::LoopsAndTests, loopsAndTestsChildren),
   ToolboxMessageTree::Node(I18n::Message::Modules, modulesChildren),
   ToolboxMessageTree::Node(I18n::Message::Catalog, catalogChildren),
@@ -478,11 +484,18 @@ bool PythonToolbox::handleEvent(Ion::Events::Event event) {
   return false;
 }
 
-#if ION_TOUCH_KEYBOARD
+#if ION_TOUCH_KEYBOARD || ION_QR_SCANNER
 bool PythonToolbox::handleEventForRow(Ion::Events::Event event, int selectedRow) {
+#if ION_TOUCH_KEYBOARD
   if (selectedRow >= 0 && Shared::ToolboxHelpers::HandleEventOnTouchKeyboardLeaf(event, m_messageTreeModel->childAtIndex(selectedRow))) {
     return true;
   }
+#endif
+#if ION_QR_SCANNER
+  if (selectedRow >= 0 && QR::HandleEventOnImportLeaf(event, m_messageTreeModel->childAtIndex(selectedRow), sender(), QR::LatexTarget::Python, App::app()->menuController()->editorController())) {
+    return true;
+  }
+#endif
   return Toolbox::handleEventForRow(event, selectedRow);
 }
 #endif
