@@ -1,6 +1,6 @@
 QRImport = "Import from QR"
 QRImportDescription = "LaTeX or Python"
-QRAim = "Point the rear camera at the QR, from about 20 cm"
+QRAim = "Fit the QR inside the frame, with the rear camera"
 QRParts = "Parts"
 QRNoCamera = "The camera could not be opened"
 QRCorrupted = "Damaged code. Scan it again"

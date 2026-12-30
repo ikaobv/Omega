@@ -1,6 +1,6 @@
 QRImport = "Aus QR importieren"
 QRImportDescription = "LaTeX oder Python"
-QRAim = "Rückkamera auf den QR richten, etwa 20 cm Abstand"
+QRAim = "Den QR mit der Rückkamera in den Rahmen bringen"
 QRParts = "Teile"
 QRNoCamera = "Kamera konnte nicht geöffnet werden"
 QRCorrupted = "Code beschädigt. Neu scannen"

@@ -1,6 +1,6 @@
 QRImport = "Importálás QR-ből"
 QRImportDescription = "LaTeX vagy Python"
-QRAim = "Irányítsd a hátsó kamerát a QR-re, kb. 20 cm-ről"
+QRAim = "Tedd a QR-t a keretbe, a hátsó kamerával"
 QRParts = "Részek"
 QRNoCamera = "A kamera nem nyitható meg"
 QRCorrupted = "Sérült kód. Olvasd be újra"

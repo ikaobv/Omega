@@ -262,7 +262,7 @@ También sirven los QR hechos con otras páginas o aplicaciones, si contienen di
 
 1. Colócate donde quieras insertar el texto: un cálculo, una función, el editor de Python o el intérprete.
 2. Abre la **Caja de herramientas** y elige **Importar por QR**.
-3. Apunta con la cámara de atrás, a unos 20 cm. Si hay varias partes, mantén la consola quieta: se leen en cualquier orden y los cuadros de color son las que ya tiene.
+3. Apunta con la cámara de atrás y acerca o aleja la consola hasta que el QR llene el recuadro amarillo. Se pone verde cuando detecta un código. Si hay varias partes, mantén la consola quieta: se leen en cualquier orden y los cuadros de color son las que ya tiene.
 4. Revisa la vista previa y elige:
 
 | Botón | Acción |

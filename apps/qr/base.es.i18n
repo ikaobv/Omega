@@ -1,6 +1,6 @@
 QRImport = "Importar por QR"
 QRImportDescription = "LaTeX o Python"
-QRAim = "Apunta al QR con la cámara de atrás, a unos 20 cm"
+QRAim = "Pon el QR dentro del recuadro, con la cámara de atrás"
 QRParts = "Partes"
 QRNoCamera = "No se pudo abrir la cámara"
 QRCorrupted = "Código dañado. Repite la lectura"
