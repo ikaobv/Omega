@@ -431,6 +431,9 @@ const ToolboxMessageTree exceptionsChildren[] = {
 };
 
 const ToolboxMessageTree menu[] = {
+#if ION_TOUCH_KEYBOARD
+  Shared::ToolboxHelpers::TouchKeyboardLeaf,
+#endif
   ToolboxMessageTree::Node(I18n::Message::LoopsAndTests, loopsAndTestsChildren),
   ToolboxMessageTree::Node(I18n::Message::Modules, modulesChildren),
   ToolboxMessageTree::Node(I18n::Message::Catalog, catalogChildren),
@@ -474,6 +477,15 @@ bool PythonToolbox::handleEvent(Ion::Events::Event event) {
   }
   return false;
 }
+
+#if ION_TOUCH_KEYBOARD
+bool PythonToolbox::handleEventForRow(Ion::Events::Event event, int selectedRow) {
+  if (selectedRow >= 0 && Shared::ToolboxHelpers::HandleEventOnTouchKeyboardLeaf(event, m_messageTreeModel->childAtIndex(selectedRow))) {
+    return true;
+  }
+  return Toolbox::handleEventForRow(event, selectedRow);
+}
+#endif
 
 KDCoordinate PythonToolbox::rowHeight(int j) {
   if (typeAtLocation(0, j) == Toolbox::LeafCellType && (m_messageTreeModel->label() == I18n::Message::IfStatementMenu || m_messageTreeModel->label() == I18n::Message::Exceptions)) {

@@ -1,6 +1,7 @@
 #include "main.h"
 #include "platform.h"
 #include "stereo.h"
+#include "touch_keyboard.h"
 #include "driver/common.h"
 
 #include <assert.h>
@@ -34,6 +35,11 @@ Event getPlatformEvent() {
     was_plugged = false;
   }
   
+
+  result = Simulator::TouchKeyboard::popPendingEvent();
+  if (result != None) {
+    return result;
+  }
 
   if (Simulator::Stereo::popPendingInput()) {
     result = AnalogInput;
