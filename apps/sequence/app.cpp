@@ -2,6 +2,7 @@
 #include "../apps_container.h"
 #include "sequence_icon.h"
 #include "../shared/global_context.h"
+#include <apps/saved_session.h>
 
 using namespace Poincare;
 
@@ -37,6 +38,17 @@ void App::Snapshot::reset() {
   Shared::FunctionApp::Snapshot::reset();
   m_interval.reset();
 }
+
+#if ION_SAVED_FILES
+void App::Snapshot::save(SessionText * text) {
+  text->addInterval("sequence-table", 0, &m_interval);
+}
+
+bool App::Snapshot::restore(SessionLine * line) {
+  int i;
+  return line->is("sequence-table") && line->read(&i, 0, 0) && line->readInterval(&m_interval);
+}
+#endif
 
 App::Descriptor * App::Snapshot::descriptor() {
   static Descriptor descriptor;

@@ -2,6 +2,7 @@
 #include "stat_icon.h"
 #include "../apps_container.h"
 #include <apps/i18n.h>
+#include <apps/saved_session.h>
 
 using namespace Shared;
 
@@ -48,6 +49,19 @@ void App::Snapshot::reset() {
   m_selectedBoxQuantile = BoxView::Quantile::Min;
   setActiveTab(0);
 }
+
+#if ION_SAVED_FILES
+void App::Snapshot::save(SessionText * text) {
+  for (int i = 0; i < Store::k_numberOfSeries; i++) {
+    text->addSeries("statistics", &m_store, i);
+  }
+}
+
+bool App::Snapshot::restore(SessionLine * line) {
+  int series;
+  return line->is("statistics") && line->read(&series, 0, Store::k_numberOfSeries - 1) && line->readSeries(&m_store, series);
+}
+#endif
 
 App::Descriptor * App::Snapshot::descriptor() {
   static Descriptor descriptor;

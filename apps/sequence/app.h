@@ -29,6 +29,10 @@ public:
     Snapshot();
     App * unpack(Container * container) override;
     void reset() override;
+#if ION_SAVED_FILES
+    void save(SessionText * text) override;
+    bool restore(SessionLine * line) override;
+#endif
     Descriptor * descriptor() override;
     Shared::SequenceStore * functionStore() override { return static_cast<Shared::GlobalContext *>(AppsContainer::sharedAppsContainer()->globalContext())->sequenceStore(); }
     CurveViewRange * graphRange() { return &m_graphRange; }
