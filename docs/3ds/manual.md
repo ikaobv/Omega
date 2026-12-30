@@ -4,7 +4,7 @@
 
 Versión 0.19 · Nintendo 3DS
 
-Delta integrale convierte la consola en una calculadora gráfica. Este manual explica cómo instalarla, cómo escribir en ella y cómo usar lo que este fork añade a Omega y Epsilon: gráficas 3D, matrices con pasos, Laboratorio, teclado WASD e importación por QR.
+Delta integrale convierte la consola en una calculadora gráfica. Este manual explica cómo instalarla, cómo escribir en ella y cómo usar lo que este fork añade a Omega y Epsilon: gráficas 3D, matrices con pasos, Laboratorio, teclado QWERTY e importación por QR.
 
 > [!WARNING]
 > **Al cerrar la aplicación se pierden las funciones, los scripts, las tablas y los ajustes.** Todavía no se guardan en la microSD. Conserva en el PC o el móvil los scripts que te importen y [tráelos por QR](#importar-por-qr).
@@ -35,7 +35,7 @@ Necesitas una consola con software casero (*homebrew*). La aplicación está pen
 
 **Para actualizar**, instala el `.cia` nuevo, que sustituye al anterior, o reemplaza el `.3dsx`.
 
-**Para salir**, toca ⏻ en la esquina superior izquierda del teclado de la calculadora. Si ves el teclado WASD, pulsa antes SELECT.
+**Para salir**, toca ⏻ en la esquina superior izquierda del teclado de la calculadora. Si ves el teclado QWERTY, pulsa antes SELECT.
 
 ## Primeros pasos
 
@@ -72,7 +72,7 @@ La pantalla superior muestra la aplicación y la inferior es el teclado. Muévet
 
 En **Laboratorio** y en la pantalla de **Importar por QR**, X e Y tienen otro uso, que se indica en la propia pantalla.
 
-![Teclado de la calculadora y teclado WASD](manual/teclados.png)
+![Teclado de la calculadora y teclado QWERTY](manual/teclados.png)
 
 ### Teclado de la calculadora
 
@@ -92,9 +92,9 @@ Cada tecla tiene hasta tres usos: el grande, el rojo (después de `shift`) y el 
 - **`var`** muestra las variables y funciones que has definido. Para guardar un valor, escribe por ejemplo `5`, `sto→` (`shift` y `xʸ`) y el nombre de la variable.
 - **Los paréntesis se cierran solos** en `sin`, `cos` y funciones parecidas. Sal del paréntesis con la cruceta hacia la derecha; si escribes otro `)`, puede aparecer «Error sintáctico».
 
-### Teclado WASD
+### Teclado QWERTY
 
-Es un teclado QWERTY con todos los signos de Python. Se abre solo en la aplicación **Python**. En las demás, pulsa **SELECT** o elige **Teclado WASD** en la Caja de herramientas.
+Tiene todos los signos de Python. Se abre solo en la aplicación **Python**. En las demás, pulsa **SELECT** o elige **Teclado QWERTY** en la Caja de herramientas (en la 0.19 aparece como "Teclado WASD").
 
 - Toca la flecha ⬆ una vez para una mayúscula o un signo rojo, y dos veces para bloquearla.
 - Mantén ⌫ para borrar seguido.
