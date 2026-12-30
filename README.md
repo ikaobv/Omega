@@ -1,4 +1,7 @@
+<!-- Si cambia uno de los README (español, inglés, francés), hay que cambiar los tres en el mismo PR. El español es el principal. -->
 # Delta integrale
+
+**Español** · [English](README.en.md) · [Français](README.fr.md)
 
 ![Delta integrale](ion/src/simulator/3ds/assets/banner.png)
 
@@ -6,8 +9,6 @@ Calculadora gráfica con gráficas 3D estereoscópicas para Nintendo 3DS, pensad
 
 > [!IMPORTANT]
 > **Fork no oficial, desarrollado con asistencia de inteligencia artificial.** El código añadido aquí se escribió con Claude, de Anthropic. Su propósito es ampliar y mejorar Epsilon en la consola. No está afiliado a NumWorks, al equipo de Omega ni a Nintendo, y ninguno de ellos lo respalda. Los fallos de esta versión se comunican en [este repositorio](https://github.com/ikaobv/Omega), no a los proyectos originales.
-
-**English:** [read this page in English](README.en.md) · [user manual](docs/3ds/manual.en.md)
 
 ## Descargas
 

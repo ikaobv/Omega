@@ -1,6 +1,7 @@
+<!-- Si cambia uno de los README (español, inglés, francés), hay que cambiar los tres en el mismo PR. El español es el principal. -->
 # Delta integrale
 
-[Español](README.md) · **English**
+[Español](README.md) · **English** · [Français](README.fr.md)
 
 ![Delta integrale](ion/src/simulator/3ds/assets/banner.png)
 
