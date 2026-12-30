@@ -22,7 +22,7 @@ Version actuelle : **0.19**. Les changements de chaque version sont dans [CHANGE
 
 Le code de cette version, y compris la lecture des QR avec la caméra, a aussi été testé sur une New 3DS XL.
 
-Depuis la version 0.22, les scripts Python sont enregistrés automatiquement sur la carte microSD, dans le dossier `3ds/delta-integrale/scripts`, et réapparaissent à l'ouverture de l'application. Les fonctions, les tableaux et les réglages sont perdus à sa fermeture.
+Depuis la version 0.23, les scripts Python, les fonctions, les tableaux et les réglages sont enregistrés automatiquement sur la carte microSD, dans le dossier `3ds/delta-integrale`, et réapparaissent à l'ouverture de l'application. L'historique de Calculs est perdu à sa fermeture.
 
 **Manuel d'utilisation**, en [anglais](docs/3ds/manual.en.md) et en [espagnol](docs/3ds/manual.md) : installation, claviers, graphiques 3D, matrices, Laboratoire, Python et importation par QR.
 
