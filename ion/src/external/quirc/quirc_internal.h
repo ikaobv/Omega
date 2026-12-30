@@ -24,8 +24,10 @@
 #define QUIRC_PIXEL_REGION	2
 
 #ifndef QUIRC_MAX_REGIONS
-#define QUIRC_MAX_REGIONS	254
+/* The original value, 254, is used up by the noise of the pictures */
+#define QUIRC_MAX_REGIONS	8192
 #endif
+#define QUIRC_MAX_FLOOD_FILL_SPANS	4096
 #define QUIRC_MAX_CAPSTONES	32
 #define QUIRC_MAX_GRIDS		8
 #define QUIRC_PERSPECTIVE_PARAMS	8
@@ -75,6 +77,13 @@ struct quirc_grid {
 	double			c[QUIRC_PERSPECTIVE_PARAMS];
 };
 
+struct quirc_flood_fill_span {
+	int			y;
+	int			right;
+	int			next_up;
+	int			next_down;
+};
+
 struct quirc {
 	uint8_t			*image;
 	quirc_pixel_t		*pixels;
@@ -89,6 +98,8 @@ struct quirc {
 
 	int			num_grids;
 	struct quirc_grid	grids[QUIRC_MAX_GRIDS];
+
+	struct quirc_flood_fill_span	flood_fill_spans[QUIRC_MAX_FLOOD_FILL_SPANS];
 };
 
 /************************************************************************

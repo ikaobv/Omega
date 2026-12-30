@@ -19,7 +19,7 @@ Current version: **0.19**. The changes in each version are listed in [CHANGELOG.
 | **[delta-integrale.cia](https://github.com/ikaobv/Omega/raw/master/descargas/delta-integrale.cia)** | Install it with FBI or another installer. It appears on the HOME Menu and replaces the previous version. Requires Luma3DS. | Tested in an emulator |
 | **[generador-qr.html](https://github.com/ikaobv/Omega/raw/master/herramientas/generador-qr.html)** | Save it on your computer or phone and open it with your browser. It creates the QR codes for importing formulas and scripts, offline. The page is in Spanish; the manual translates its controls. | Tested in Chromium |
 
-The camera, which QR import uses, has only been tested with images in the emulator.
+The code in this version, including reading QR codes with the camera, has also been tested on a New 3DS XL.
 
 Closing the application erases your functions and scripts: this version does not save them to the microSD card yet.
 

@@ -276,7 +276,7 @@ QR codes made with other pages or applications also work, as long as they contai
 
 1. Go to the place where you want to insert the text: a calculation, a function, the Python editor or the shell.
 2. Open the **Toolbox** and choose **Import from QR**.
-3. Point the rear camera from about 20 cm (8 in) away. If there are several parts, hold the console still: they are read in any order, and the colored squares are the ones it already has.
+3. Point the rear camera and move the console closer or farther until the QR code fills the yellow frame. The frame turns green when it detects a code. If there are several parts, hold the console still: they are read in any order, and the colored squares are the ones it already has.
 4. Check the preview and choose:
 
 | Button | Action |

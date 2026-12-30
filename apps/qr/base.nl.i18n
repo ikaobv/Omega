@@ -1,6 +1,6 @@
 QRImport = "Importeren via QR"
 QRImportDescription = "LaTeX of Python"
-QRAim = "Richt de camera achterop op de QR, op zo'n 20 cm"
+QRAim = "Plaats de QR binnen het kader, met de camera achterop"
 QRParts = "Delen"
 QRNoCamera = "De camera kan niet worden geopend"
 QRCorrupted = "Beschadigde code. Scan opnieuw"
