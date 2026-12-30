@@ -8,6 +8,7 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 
 - **Importar por QR**, en la Caja de herramientas: la cámara de la consola lee un QR y trae una fórmula de LaTeX o un script de Python. Las fórmulas se convierten a la sintaxis de la calculadora, o a la de Python dentro de esa aplicación. Los scripts se insertan en el editor o se guardan como scripts nuevos.
 - **Generador de QR** para PC y móvil: [generador-qr.html](herramientas/generador-qr.html), una página que funciona sin conexión y no envía nada a internet. Los textos largos se reparten en varios QR que se van alternando.
+- **[Manual de usuario](docs/3ds/manual.md)** en español, con capturas de cada aplicación nueva.
 
 ### Corregido
 

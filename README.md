@@ -20,6 +20,8 @@ Versión actual: **0.18**. Los cambios de cada versión están en [CHANGELOG.md]
 
 Al cerrar la aplicación se pierden las funciones y los scripts: esta versión todavía no los guarda en la microSD.
 
+**[Manual de usuario](docs/3ds/manual.md)**: instalación, teclados, gráficas 3D, matrices, Laboratorio, Python e importación por QR. Describe la versión 0.19.
+
 ## Novedades de este fork
 
 ![Menú principal, superficie 3D y sistema resuelto en Matrices](docs/3ds/delta-integrale.png)
