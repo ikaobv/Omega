@@ -7,7 +7,7 @@ Versión 0.19 · Nintendo 3DS
 Delta integrale convierte la consola en una calculadora gráfica. Este manual explica cómo instalarla, cómo escribir en ella y cómo usar lo que este fork añade a Omega y Epsilon: gráficas 3D, matrices con pasos, Laboratorio, teclado QWERTY e importación por QR.
 
 > [!WARNING]
-> **Al cerrar la aplicación se pierden las funciones, los scripts, las tablas y los ajustes.** Todavía no se guardan en la microSD. Conserva en el PC o el móvil los scripts que te importen y [tráelos por QR](#importar-por-qr).
+> **Al cerrar la aplicación se pierden las funciones, las tablas y los ajustes.** Los scripts de Python sí se conservan desde la versión 0.22: [se guardan solos en la microSD](#dónde-se-guardan-los-scripts). En la 0.19 y anteriores también se pierden.
 
 ## Índice
 
@@ -242,6 +242,17 @@ La aplicación **Python** abre la lista de scripts con cuatro ejemplos.
 
 En la Caja de herramientas están los bucles, las condiciones y los módulos `math`, `cmath`, `matplotlib.pyplot`, `turtle`, `random`, `kandinsky`, `ion`, `os` y `time`. El intérprete importa solo los scripts que tienen activada la **Importación auto en intérprete**.
 
+### Dónde se guardan los scripts
+
+Desde la versión 0.22, los scripts se guardan solos en la microSD, también mientras los editas: el cambio se escribe un par de segundos después de dejar de teclear, y al salir. No hay que pulsar nada. Al abrir la aplicación vuelven a estar en la lista, en el mismo orden.
+
+Están en la carpeta `3ds/delta-integrale/scripts` de la microSD, uno por archivo `.py`. Con la aplicación cerrada, puedes:
+
+- **Copiarlos al PC** para tener una copia o editarlos allí.
+- **Añadir scripts:** copia el archivo `.py` en esa carpeta. El nombre solo puede tener letras sin acento, números y `_`.
+
+Al eliminar un script en la calculadora se borra también su archivo. Los ejemplos que elimines no vuelven a aparecer; para recuperarlos, borra `index.txt` de esa carpeta. Los scripts comparten 32 KB con las funciones: si copias más de lo que cabe, los que sobran no se cargan, pero sus archivos no se tocan.
+
 ## Importar por QR
 
 Pasa fórmulas de LaTeX y scripts de Python del PC o el móvil a la consola, usando su cámara trasera.
@@ -315,13 +326,15 @@ Vienen de Epsilon y Omega y funcionan igual que en ellas.
 
 El [manual de NumWorks](https://www.numworks.com/manual/), en inglés, las explica con detalle. Describe una versión más reciente que la base de este fork, así que algunas pantallas cambian.
 
-El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola.
+El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Los scripts guardados en la microSD no se borran: vuelven al salir de ese modo o al abrir de nuevo la aplicación. Los que crees durante el examen solo se guardan si sales del modo antes de cerrar.
 
 ## Solución de problemas
 
 | Problema | Solución |
 | --- | --- |
-| Han desaparecido mis funciones o scripts | Se pierden al cerrar la aplicación. Vuelve a traer los scripts por QR |
+| Han desaparecido mis funciones | Se pierden al cerrar la aplicación |
+| Han desaparecido mis scripts | Hasta la versión 0.19 se pierden al cerrar. Desde la 0.22, comprueba que siguen en `3ds/delta-integrale/scripts` y que la microSD es la misma |
+| «No se pudieron guardar los scripts» | Comprueba que la microSD tiene espacio y no está protegida contra escritura. Si cambiaste el nombre de un script con el módulo `os`, usa solo letras sin acento, números y `_` |
 | Un seno, una integral o una gráfica dan valores raros | Revisa si la unidad es `gra` o `rad` |
 | «Error sintáctico» | Busca un paréntesis de más: algunas teclas ya escriben el de cierre |
 | La función con `y` no sale en 3D | Escríbela con `z=` delante, o cambia su **Tipo de curva** a **Superficie** |

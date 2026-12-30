@@ -2,6 +2,20 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## 0.22 (sin publicar)
+
+### Nuevo
+
+- **Los scripts de Python se conservan** al cerrar la aplicación. Se guardan solos en la microSD, en `3ds/delta-integrale/scripts`, uno por archivo `.py`: también se pueden copiar al PC o añadir desde él.
+
+### Cambiado
+
+- El teclado de la pantalla táctil se llama "Teclado QWERTY" en la Caja de herramientas; antes, "Teclado WASD".
+
+### Limitaciones
+
+- Las funciones, las tablas y los ajustes se siguen perdiendo al cerrar la aplicación.
+
 ## 0.19 (29 de diciembre de 2026)
 
 ### Nuevo
