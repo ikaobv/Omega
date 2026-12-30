@@ -7,7 +7,7 @@ Versión 0.19 · Nintendo 3DS
 Delta integrale convierte la consola en una calculadora gráfica. Este manual explica cómo instalarla, cómo escribir en ella y cómo usar lo que este fork añade a Omega y Epsilon: gráficas 3D, matrices con pasos, Laboratorio, teclado QWERTY e importación por QR.
 
 > [!WARNING]
-> **Al cerrar la aplicación se pierden las funciones, las tablas y los ajustes.** Los scripts de Python sí se conservan desde la versión 0.22: [se guardan solos en la microSD](#dónde-se-guardan-los-scripts). En la 0.19 y anteriores también se pierden.
+> **Tus datos se guardan solos desde la versión 0.23**, en la microSD: scripts, funciones, tablas y ajustes. [Qué se conserva y dónde está](#qué-se-guarda-al-cerrar). En la 0.19 y anteriores se pierde todo al cerrar la aplicación.
 
 ## Índice
 
@@ -53,6 +53,20 @@ La pantalla superior muestra la aplicación y la inferior es el teclado. Muévet
 **Haz un cálculo.** Abre **Cálculo**, escribe la operación y pulsa **A** o toca EXE. Con la cruceta hacia arriba puedes recuperar cálculos anteriores.
 
 **Cambia de pestaña.** En las aplicaciones con pestañas, pulsa **B** hasta que se resalte una, elige otra con izquierda o derecha y ábrela con **A**.
+
+### Qué se guarda al cerrar
+
+Desde la versión 0.23, la aplicación guarda sola tus datos en la microSD, un par de segundos después de cada cambio y al salir. Al abrirla vuelven a estar.
+
+| Se guarda | No se guarda |
+| --- | --- |
+| [Scripts de Python](#dónde-se-guardan-los-scripts) | Historial de Cálculo y pila de RPN |
+| Funciones, superficies, sucesiones y ecuaciones, con su color y su intervalo | Encuadre y giro de las gráficas |
+| Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad |
+| Datos de Estadística, Regresión (también 3D), Matrices y Laboratorio | Resultados y pasos de Matrices: vuelve a calcularlos |
+| Configuración: ángulos, formatos, idioma, tipografía | |
+
+Está todo en la carpeta `3ds/delta-integrale` de la microSD: los scripts en `scripts`, y lo demás en `session.txt`. Para tener una copia, copia esa carpeta al PC con la aplicación cerrada.
 
 ## Botones y teclados
 
@@ -244,7 +258,7 @@ En la Caja de herramientas están los bucles, las condiciones y los módulos `ma
 
 ### Dónde se guardan los scripts
 
-Desde la versión 0.22, los scripts se guardan solos en la microSD, también mientras los editas: el cambio se escribe un par de segundos después de dejar de teclear, y al salir. No hay que pulsar nada. Al abrir la aplicación vuelven a estar en la lista, en el mismo orden.
+Desde la versión 0.23, los scripts se guardan solos en la microSD, también mientras los editas: el cambio se escribe un par de segundos después de dejar de teclear, y al salir. No hay que pulsar nada. Al abrir la aplicación vuelven a estar en la lista, en el mismo orden.
 
 Están en la carpeta `3ds/delta-integrale/scripts` de la microSD, uno por archivo `.py`. Con la aplicación cerrada, puedes:
 
@@ -326,15 +340,16 @@ Vienen de Epsilon y Omega y funcionan igual que en ellas.
 
 El [manual de NumWorks](https://www.numworks.com/manual/), en inglés, las explica con detalle. Describe una versión más reciente que la base de este fork, así que algunas pantallas cambian.
 
-El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Los scripts guardados en la microSD no se borran: vuelven al salir de ese modo o al abrir de nuevo la aplicación. Los que crees durante el examen solo se guardan si sales del modo antes de cerrar.
+El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Lo guardado en la microSD no se borra: tus datos vuelven al salir de ese modo o al abrir de nuevo la aplicación. Lo que crees durante el examen solo se guarda si sales del modo antes de cerrar. Si creaste algo con el mismo nombre que una función o variable tuya, vuelve la tuya.
 
 ## Solución de problemas
 
 | Problema | Solución |
 | --- | --- |
-| Han desaparecido mis funciones | Se pierden al cerrar la aplicación |
-| Han desaparecido mis scripts | Hasta la versión 0.19 se pierden al cerrar. Desde la 0.22, comprueba que siguen en `3ds/delta-integrale/scripts` y que la microSD es la misma |
-| «No se pudieron guardar los scripts» | Comprueba que la microSD tiene espacio y no está protegida contra escritura. Si cambiaste el nombre de un script con el módulo `os`, usa solo letras sin acento, números y `_` |
+| Han desaparecido mis funciones o tablas | Hasta la versión 0.19 se pierden al cerrar. Desde la 0.23, comprueba que la microSD es la misma y que existe `3ds/delta-integrale/session.txt`. Si hay un `session.old`, la aplicación se cerró al leer el archivo y empezó de cero: ese es el anterior |
+| Quiero empezar de cero | Con la aplicación cerrada, borra `3ds/delta-integrale/session.txt`. Los scripts no se tocan |
+| Han desaparecido mis scripts | Hasta la versión 0.19 se pierden al cerrar. Desde la 0.23, comprueba que siguen en `3ds/delta-integrale/scripts` y que la microSD es la misma |
+| «No se pudieron guardar los datos» | Comprueba que la microSD tiene espacio y no está protegida contra escritura. Si cambiaste el nombre de un script con el módulo `os`, usa solo letras sin acento, números y `_` |
 | Un seno, una integral o una gráfica dan valores raros | Revisa si la unidad es `gra` o `rad` |
 | «Error sintáctico» | Busca un paréntesis de más: algunas teclas ya escriben el de cierre |
 | La función con `y` no sale en 3D | Escríbela con `z=` delante, o cambia su **Tipo de curva** a **Superficie** |
