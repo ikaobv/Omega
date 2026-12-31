@@ -2,18 +2,22 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
-## 0.24 (sin publicar)
+## 0.25 (sin publicar)
 
 ### Nuevo
 
 - **Los scripts de Python se conservan** al cerrar la aplicación. Se guardan solos en la microSD, en `3ds/delta-integrale/scripts`, uno por archivo `.py`: también se pueden copiar al PC o añadir desde él.
 - **También se conservan las funciones, las tablas y los ajustes**: funciones y superficies, sucesiones, ecuaciones, variables, y los datos de Estadística, Regresión, Matrices y Laboratorio. Están en `3ds/delta-integrale/session.txt`.
 - Al salir del modo examen vuelven los datos que había antes de activarlo.
-- El menú principal muestra el número de versión junto al título, "DELTA INTEGRALE 0.24".
+- El menú principal muestra el número de versión junto al título.
 
 ### Cambiado
 
 - El teclado de la pantalla táctil se llama "Teclado QWERTY" en la Caja de herramientas; antes, "Teclado WASD".
+
+### Corregido
+
+- La aplicación se congelaba al abrirla, y también en uso, si la consola daba la batería por agotada y no estaba cargando.
 
 ### Limitaciones
 
