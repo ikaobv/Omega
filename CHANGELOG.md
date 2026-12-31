@@ -2,6 +2,16 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## Próxima versión (sin publicar)
+
+### Nuevo
+
+- **Añadir archivo desde QR**, un botón en la lista de scripts de Python: lee el código, guarda el script y lo deja seleccionado, sin abrir el editor ni la Caja de herramientas.
+
+### Cambiado
+
+- En la lista de scripts de Python, el botón A ejecuta el script. Para editarlo, elige "Editar el archivo" en su menú `···`.
+
 ## 0.24 (sin publicar)
 
 ### Nuevo

@@ -7,12 +7,19 @@
 #include "script_name_cell.h"
 #include "script_parameter_controller.h"
 #include "script_store.h"
+#if ION_QR_SCANNER
+#include "../qr/import_controller.h"
+#endif
 
 namespace Code {
 
 class ScriptParameterController;
 
-class MenuController : public ViewController, public TableViewDataSource, public SelectableTableViewDataSource, public SelectableTableViewDelegate, public TextFieldDelegate, public ButtonRowDelegate {
+class MenuController : public ViewController, public TableViewDataSource, public SelectableTableViewDataSource, public SelectableTableViewDelegate, public TextFieldDelegate, public ButtonRowDelegate
+#if ION_QR_SCANNER
+  , public QR::ScriptDelegate
+#endif
+{
 public:
   MenuController(Responder * parentResponder, App * pythonDelegate, ScriptStore * scriptStore, ButtonRowController * footer);
   ConsoleController * consoleController();
@@ -20,6 +27,7 @@ public:
   StackViewController * stackViewController();
   void willExitResponderChain(Responder * nextFirstResponder) override;
   void renameSelectedScript();
+  void editSelectedScript();
   void duplicateScript(Script script);
   void deleteScript(Script script);
   void reloadConsole();
@@ -64,13 +72,31 @@ public:
   bool textFieldDidHandleEvent(TextField * textField, bool returnValue, bool textSizeDidChange) override;
 
   /* ButtonRowDelegate */
-  int numberOfButtons(ButtonRowController::Position position) const override { return 1; }
+  int numberOfButtons(ButtonRowController::Position position) const override { return k_numberOfButtons; }
   Button * buttonAtIndex(int index, ButtonRowController::Position position) const override {
-    assert(index == 0);
+    assert(index >= 0 && index < k_numberOfButtons);
+#if ION_QR_SCANNER
+    if (index == 1) {
+      return const_cast<Button *>(&m_importButton);
+    }
+#endif
     return const_cast<Button *>(&m_consoleButton);
   }
 
+#if ION_QR_SCANNER
+  /* QR::ScriptDelegate */
+  void willCreateScript() override {}
+  void didCreateScript(bool success) override;
+  bool isEditingScript() const override { return false; }
+  bool insertLines(InputEventHandler * editor, const char * text) override { return false; }
+#endif
+
 private:
+#if ION_QR_SCANNER
+  static constexpr int k_numberOfButtons = 2;
+#else
+  static constexpr int k_numberOfButtons = 1;
+#endif
   static constexpr int k_maxNumberOfDisplayableScriptCells = 5; // = 240/50
   static constexpr int k_parametersColumnWidth = Metric::EllipsisCellWidth;
   static constexpr int AddScriptCellType = 0;
@@ -79,7 +105,6 @@ private:
   static constexpr int EmptyCellType = 3;
   void addScript();
   void configureScript();
-  void editScriptAtIndex(int scriptIndex);
   void numberedDefaultScriptName(char * buffer);
   void updateAddScriptRowDisplay();
   bool privateTextFieldDidAbortEditing(TextField * textField, bool menuControllerStaysInResponderChain);
@@ -89,6 +114,9 @@ private:
   EvenOddMessageTextCell m_addNewScriptCell;
   EvenOddCell m_emptyCell;
   Button m_consoleButton;
+#if ION_QR_SCANNER
+  Button m_importButton;
+#endif
   SelectableTableView m_selectableTableView;
   ScriptParameterController m_scriptParameterController;
   EditorController m_editorController;

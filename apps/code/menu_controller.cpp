@@ -10,6 +10,13 @@
 
 namespace Code {
 
+#if ION_QR_SCANNER
+// Both buttons have to fit in the row, in every language
+static constexpr const KDFont * k_buttonFont = KDFont::SmallFont;
+#else
+static constexpr const KDFont * k_buttonFont = KDFont::LargeFont;
+#endif
+
 MenuController::MenuController(Responder * parentResponder, App * pythonDelegate, ScriptStore * scriptStore, ButtonRowController * footer) :
   ViewController(parentResponder),
   ButtonRowDelegate(nullptr, footer),
@@ -20,7 +27,13 @@ MenuController::MenuController(Responder * parentResponder, App * pythonDelegate
         menu->consoleController()->setAutoImport(true);
         menu->stackViewController()->push(menu->consoleController());
         return true;
-        }, this), KDFont::LargeFont),
+        }, this), k_buttonFont),
+#if ION_QR_SCANNER
+  m_importButton(this, I18n::Message::QRAddScript, Invocation([](void * context, void * sender) {
+        QR::OpenImportController(nullptr, QR::LatexTarget::Python, static_cast<MenuController *>(context));
+        return true;
+        }, this), k_buttonFont),
+#endif
   m_selectableTableView(this, this, this, this),
   m_scriptParameterController(nullptr, I18n::Message::ScriptOptions, this),
   m_editorController(this, pythonDelegate),
@@ -60,9 +73,10 @@ void MenuController::didBecomeFirstResponder() {
   if (m_reloadConsoleWhenBecomingFirstResponder) {
     reloadConsole();
   }
-  if (footer()->selectedButton() == 0) {
+  int selectedButton = footer()->selectedButton();
+  if (selectedButton >= 0) {
     assert(m_selectableTableView.selectedRow() < 0);
-    Container::activeApp()->setFirstResponder(&m_consoleButton);
+    Container::activeApp()->setFirstResponder(buttonAtIndex(selectedButton, ButtonRowController::Position::Bottom));
     return;
   }
   if (m_selectableTableView.selectedRow() < 0) {
@@ -86,12 +100,15 @@ void MenuController::viewWillAppear() {
 
 bool MenuController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::Down) {
+    if (footer()->selectedButton() >= 0) {
+      return true;
+    }
     m_selectableTableView.deselectTable();
     footer()->setSelectedButton(0);
     return true;
   }
   if (event == Ion::Events::Up) {
-    if (footer()->selectedButton() == 0) {
+    if (footer()->selectedButton() >= 0) {
       footer()->setSelectedButton(-1);
       m_selectableTableView.selectCellAtLocation(0, numberOfRows()-1);
       Container::activeApp()->setFirstResponder(&m_selectableTableView);
@@ -107,7 +124,7 @@ bool MenuController::handleEvent(Ion::Events::Event event) {
         return true;
       }
       assert(selectedColumn == 0);
-      editScriptAtIndex(selectedRow);
+      openConsoleWithScript(m_scriptStore->scriptAtIndex(selectedRow));
       return true;
     } else if (m_shouldDisplayAddScriptRow
         && selectedColumn == 0
@@ -133,6 +150,15 @@ void MenuController::renameSelectedScript() {
   tf->setEditing(true);
   tf->setText(previousText);
   tf->setCursorLocation(tf->text() + strlen(previousText));
+}
+
+void MenuController::editSelectedScript() {
+  int scriptIndex = m_selectableTableView.selectedRow();
+  assert(scriptIndex >= 0 && scriptIndex < m_scriptStore->numberOfScripts());
+  // Select its name, to execute it with OK when the editor is closed
+  m_selectableTableView.selectCellAtLocation(0, scriptIndex);
+  m_editorController.setScript(m_scriptStore->scriptAtIndex(scriptIndex), scriptIndex);
+  stackViewController()->push(&m_editorController);
 }
 
 void MenuController::duplicateScript(Script script) {
@@ -169,6 +195,20 @@ void MenuController::openConsoleWithScript(Script script) {
 void MenuController::scriptContentEditionDidFinish() {
   reloadConsole();
 }
+
+#if ION_QR_SCANNER
+void MenuController::didCreateScript(bool success) {
+  if (!success) {
+    return;
+  }
+  reloadConsole();
+  updateAddScriptRowDisplay();
+  // Select the new script, which comes last
+  footer()->setSelectedButton(-1);
+  m_selectableTableView.selectCellAtLocation(0, m_scriptStore->numberOfScripts() - 1);
+  Container::activeApp()->setFirstResponder(&m_selectableTableView);
+}
+#endif
 
 void MenuController::willExitApp() {
   m_editorController.willExitApp();
@@ -380,13 +420,6 @@ void MenuController::configureScript() {
   assert(m_selectableTableView.selectedRow() < m_scriptStore->numberOfScripts());
   m_scriptParameterController.setScript(m_scriptStore->scriptAtIndex(m_selectableTableView.selectedRow()));
   stackViewController()->push(&m_scriptParameterController);
-}
-
-void MenuController::editScriptAtIndex(int scriptIndex) {
-  assert(scriptIndex >=0 && scriptIndex < m_scriptStore->numberOfScripts());
-  Script script = m_scriptStore->scriptAtIndex(scriptIndex);
-  m_editorController.setScript(script, scriptIndex);
-  stackViewController()->push(&m_editorController);
 }
 
 void MenuController::updateAddScriptRowDisplay() {
