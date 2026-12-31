@@ -22,6 +22,10 @@ public:
   public:
     App * unpack(Container * container) override;
     void reset() override;
+#if ION_SAVED_FILES
+    void save(SessionText * text) override;
+    bool restore(SessionLine * line) override;
+#endif
     Descriptor * descriptor() override;
     MatrixStore * store() { return &m_store; }
   private:

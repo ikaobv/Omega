@@ -19,6 +19,9 @@ ExamPopUpController::ExamPopUpController(ExamPopUpControllerDelegate * delegate)
         if (mode == GlobalPreferences::ExamMode::Off) {
           Ion::LED::setColor(KDColorBlack);
           Ion::LED::updateColorWithPlugAndCharge();
+#if ION_SAVED_FILES
+          container->examModeDidEnd();
+#endif
         } else {
           container->activateExamMode(mode);
         }

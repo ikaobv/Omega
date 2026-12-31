@@ -27,15 +27,18 @@ const char * SequenceStore::firstAvailableName(int * nameIndex) {
 
 Ion::Storage::Record::ErrorStatus SequenceStore::addEmptyModel() {
   // Choose available name
-  int nameIndex;
-  const char * name = firstAvailableName(&nameIndex);
+  return AddEmptyModelNamed(firstAvailableName());
+}
+
+Ion::Storage::Record::ErrorStatus SequenceStore::AddEmptyModelNamed(const char * name) {
   assert(name);
+  int nameIndex = sequenceIndexForName(name[0]);
   // Choose the corresponding color
   assert(nameIndex < Palette::numberOfDataColors());
   KDColor color = Palette::DataColor[nameIndex];
   Sequence::RecordDataBuffer data(color);
   // m_sequences
-  return Ion::Storage::sharedStorage()->createRecordWithExtension(name, modelExtension(), &data, sizeof(data));
+  return Ion::Storage::sharedStorage()->createRecordWithExtension(name, Ion::Storage::seqExtension, &data, sizeof(data));
 }
 
 int SequenceStore::sequenceIndexForName(char name) {

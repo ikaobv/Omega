@@ -21,6 +21,7 @@ app_code_src = $(addprefix apps/code/,\
 app_code_test_src = $(addprefix apps/code/,\
   python_toolbox.cpp \
   script.cpp \
+  script_files.cpp \
   script_node_cell.cpp \
   script_store.cpp \
   script_template.cpp \

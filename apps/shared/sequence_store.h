@@ -21,6 +21,8 @@ public:
    * changed */
   int maxNumberOfModels() const override { return MaxNumberOfSequences; }
 
+  // name is one of k_sequenceNames
+  static Ion::Storage::Record::ErrorStatus AddEmptyModelNamed(const char * name);
   static int sequenceIndexForName(char name);
   static const char * firstAvailableName(int * nameIndex = nullptr);
   static constexpr const char * k_sequenceNames[MaxNumberOfSequences] = {

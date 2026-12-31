@@ -28,6 +28,10 @@ public:
     Snapshot();
     App * unpack(Container * container) override;
     void reset() override;
+#if ION_SAVED_FILES
+    void save(SessionText * text) override;
+    bool restore(SessionLine * line) override;
+#endif
     Descriptor * descriptor() override;
     Settings * settings(int tool) { return m_settings + tool; }
   private:

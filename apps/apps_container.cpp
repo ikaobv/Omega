@@ -2,6 +2,8 @@
 #include "apps_container_storage.h"
 #include "global_preferences.h"
 #include "exam_mode_configuration.h"
+#include "saved_session.h"
+#include <apps/code/script_files.h>
 #include <ion.h>
 #include <poincare/init.h>
 #include <poincare/exception_checkpoint.h>
@@ -34,6 +36,10 @@ AppsContainer::AppsContainer() :
   m_suspendTimer(),
   m_backlightDimmingTimer(),
   m_clockTimer(ClockTimer(this)),
+#if ION_SAVED_FILES
+  m_savedFilesTimer(this),
+  m_shouldResumeSaving(false),
+#endif
   m_homeSnapshot(),
   m_onBoardingSnapshot(),
   m_hardwareTestSnapshot(),
@@ -93,6 +99,14 @@ App::Snapshot * AppsContainer::usbConnectedAppSnapshot() {
 }
 
 void AppsContainer::reset() {
+#if ION_SAVED_FILES
+  // Emptying the storage must not delete the files. Paused until exam mode ends.
+  Code::ScriptFiles::sharedScriptFiles()->save();
+  Code::ScriptFiles::sharedScriptFiles()->setPaused(true);
+  SavedSession::sharedSavedSession()->save();
+  SavedSession::sharedSavedSession()->setPaused(true);
+  m_shouldResumeSaving = false;
+#endif
   // Empty storage (delete functions, variables, python scripts)
   Ion::Storage::sharedStorage()->destroyAllRecords();
   // Empty clipboard
@@ -310,6 +324,10 @@ void AppsContainer::run() {
   if (GlobalPreferences::sharedGlobalPreferences()->isInExamMode()) {
     activateExamMode(GlobalPreferences::sharedGlobalPreferences()->examMode());
   }
+#if ION_SAVED_FILES
+  // The scripts have been loaded by Code::ScriptStore
+  SavedSession::sharedSavedSession()->load(this);
+#endif
   refreshPreferences();
 
   /* ExceptionCheckpoint stores the value of the stack pointer when setjump is
@@ -349,6 +367,10 @@ void AppsContainer::run() {
   }
   Container::run();
   switchTo(nullptr);
+#if ION_SAVED_FILES
+  Code::ScriptFiles::sharedScriptFiles()->save();
+  SavedSession::sharedSavedSession()->save();
+#endif
 }
 
 bool AppsContainer::updateClock() {
@@ -455,16 +477,50 @@ void AppsContainer::storageIsFull() {
   }
 }
 
+#if ION_SAVED_FILES
+void AppsContainer::dataWasNotSaved() {
+  if (s_activeApp) {
+    s_activeApp->displayWarning(I18n::Message::DataNotSaved1, I18n::Message::DataNotSaved2, true);
+  }
+}
+#endif
+
+#if ION_SAVED_FILES
+void AppsContainer::resumeSavingIfNeeded() {
+  /* The data of the apps can't be replaced while they are displayed. Leaving
+   * them can require another event loop. */
+  if (!m_shouldResumeSaving || !switchTo(appSnapshotAtIndex(0))) {
+    return;
+  }
+  m_shouldResumeSaving = false;
+  Code::ScriptFiles::sharedScriptFiles()->setPaused(false);
+  Code::ScriptFiles::sharedScriptFiles()->load();
+  SavedSession::sharedSavedSession()->setPaused(false);
+  SavedSession::sharedSavedSession()->load(this);
+  refreshPreferences();
+  redrawWindow(true);
+}
+#endif
+
 Window * AppsContainer::window() {
   return &m_window;
 }
 
 int AppsContainer::numberOfContainerTimers() {
+#if ION_SAVED_FILES
+  return 5;
+#else
   return 4;
+#endif
 }
 
 Timer * AppsContainer::containerTimerAtIndex(int i) {
-  Timer * timers[4] = {&m_batteryTimer, &m_suspendTimer, &m_backlightDimmingTimer, &m_clockTimer};
+  Timer * timers[] = {
+    &m_batteryTimer, &m_suspendTimer, &m_backlightDimmingTimer, &m_clockTimer,
+#if ION_SAVED_FILES
+    &m_savedFilesTimer,
+#endif
+  };
   return timers[i];
 }
 

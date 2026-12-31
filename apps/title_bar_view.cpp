@@ -7,6 +7,21 @@ extern "C" {
 
 using namespace Poincare;
 
+const char * TitleBarView::TitleView::text() const {
+  const char * title = MessageTextView::text();
+#ifdef APPS_HOME_TITLE_VERSION
+  if (title == I18n::translate(I18n::Message::AppsCapital)) {
+    static char buffer[40];
+    size_t length = strlcpy(buffer, title, sizeof(buffer));
+    if (length < sizeof(buffer)) {
+      strlcpy(buffer + length, " " APPS_HOME_TITLE_VERSION, sizeof(buffer) - length);
+    }
+    return buffer;
+  }
+#endif
+  return title;
+}
+
 TitleBarView::TitleBarView() :
   View(),
   m_titleView(KDFont::SmallFont, I18n::Message::Default, 0.5f, 0.5f, Palette::ToolbarText, Palette::Toolbar),

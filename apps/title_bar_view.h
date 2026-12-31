@@ -19,6 +19,13 @@ public:
   void refreshPreferences();
   void reload();
 private:
+  /* Adds the version after the name of the application. The text is composed
+   * when it is read, to follow the changes of language. */
+  class TitleView : public MessageTextView {
+  public:
+    using MessageTextView::MessageTextView;
+    const char * text() const override;
+  };
   constexpr static KDCoordinate k_alphaRightMargin = 5;
   constexpr static KDCoordinate k_examIconWidth = 18;
   constexpr static KDCoordinate k_examIconHeight = 9;
@@ -26,7 +33,7 @@ private:
   int numberOfSubviews() const override;
   void layoutSubviews(bool force = false) override;
   View * subviewAtIndex(int index) override;
-  MessageTextView m_titleView;
+  TitleView m_titleView;
   BatteryView m_batteryView;
   ShiftAlphaLockView m_shiftAlphaLockView;
   BufferTextView m_preferenceView;

@@ -25,6 +25,9 @@ ion_src += ion/src/shared/collect_registers.cpp
 
 SFLAGS += -DION_TOUCH_KEYBOARD=1
 
+# The data of the user is kept on the SD card, see apps/saved_session.h
+SFLAGS += -DION_SAVED_FILES=1 -DION_SAVED_FILES_DIRECTORY='"sdmc:/3ds/delta-integrale"'
+
 # See ION_QR_SCANNER in build/platform.simulator.3ds.mak
 SFLAGS += -DION_QR_SCANNER=1
 ion_src += $(addprefix ion/src/external/quirc/, \
