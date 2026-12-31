@@ -58,8 +58,13 @@ void Ion::Simulator::CommonDriver::pullData() {
   if (difftime(current, last_pull) >= PULL_DELAY) {
     PTMU_GetAdapterState(&plugged);
     
+    /* Never report an EMPTY battery: AppsContainer would wait in a loop until
+     * the calculator is plugged, which freezes the application. The console
+     * warns the user and turns itself off. */
     u8 bat_level = 0;
-    PTMU_GetBatteryLevel(&bat_level);
+    if (R_FAILED(PTMU_GetBatteryLevel(&bat_level))) {
+      bat_level = 5;
+    }
     
     switch(bat_level) {
       case 5:
@@ -69,13 +74,8 @@ void Ion::Simulator::CommonDriver::pullData() {
       case 3:
         battery_level = Ion::Battery::Charge::SOMEWHERE_INBETWEEN;
         break;
-      case 2:
-      case 1:
-        battery_level = Ion::Battery::Charge::LOW;
-        break;
-      case 0:
       default:
-        battery_level = Ion::Battery::Charge::EMPTY;
+        battery_level = Ion::Battery::Charge::LOW;
         break;
     }
     
