@@ -45,7 +45,7 @@ public:
 #if ION_QR_SCANNER
   /* QR::ScriptDelegate */
   void willCreateScript() override;
-  void didCreateScript() override;
+  void didCreateScript(bool success) override;
   bool isEditingScript() const override { return m_isShown; }
   bool insertLines(InputEventHandler * editor, const char * text) override;
 #endif

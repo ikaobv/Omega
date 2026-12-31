@@ -170,7 +170,7 @@ void EditorController::willCreateScript() {
   }
 }
 
-void EditorController::didCreateScript() {
+void EditorController::didCreateScript(bool success) {
   if (!m_isShown) {
     // Created from the console, which imports the scripts when it is reloaded
     m_menuController->reloadConsoleLater();

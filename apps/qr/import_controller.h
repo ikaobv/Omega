@@ -17,12 +17,15 @@ public:
   /* The edited script takes all the free space of the storage: give it back
    * before creating another one. */
   virtual void willCreateScript() = 0;
-  virtual void didCreateScript() = 0;
+  virtual void didCreateScript(bool success) = 0;
   virtual bool isEditingScript() const = 0; // Rather than using the console
   // Only when a script is edited. Return false if there is no room.
   virtual bool insertLines(InputEventHandler * editor, const char * text) = 0;
 };
 
+/* Without a sender, there is nowhere to insert anything: only scripts can be
+ * imported, and the view closes once one has been created. */
+void OpenImportController(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate);
 bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node, InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate = nullptr);
 
 /* Shows what the camera sees until something has been read, then the result and
@@ -31,6 +34,7 @@ bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node,
 class ImportController : public ViewController {
 public:
   ImportController();
+  // See OpenImportController
   void configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate);
   /* To be called many times per second. Return true if the view has changed. */
   bool scan();
@@ -88,6 +92,7 @@ private:
   void finishScanning();
   void showMessage(I18n::Message message);
   void close();
+  bool importsOnlyScripts() const { return m_sender == nullptr; }
   bool canInsert() const;
   bool canCreateScript() const;
   void insert();

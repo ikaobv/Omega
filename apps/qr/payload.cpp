@@ -75,7 +75,7 @@ Payload::Status Payload::add(const char * code, size_t length) {
     bool looksLikePython = strstr(m_buffer, "print(") || strstr(m_buffer, "import ") || strstr(m_buffer, "def ") || strchr(m_buffer, '#') || strstr(m_buffer, "**");
     const char * lineFeed = strchr(m_buffer, '\n');
     bool looksLikeLatex = strchr(m_buffer, '\\') || strchr(m_buffer, '$') || strchr(m_buffer, '^') || lineFeed == nullptr;
-    m_type = looksLikePython || !looksLikeLatex ? Type::Python : Type::Latex;
+    m_type = m_expectsScript || looksLikePython || !looksLikeLatex ? Type::Python : Type::Latex;
     cleanText();
     return m_length == 0 ? Status::Corrupted : Status::Complete;
   }
