@@ -5,6 +5,7 @@
 static bool plugged = false;
 static bool battery_charging = false;
 static Ion::Battery::Charge battery_level = Ion::Battery::Charge::FULL;
+static Ion::Battery::Percentage battery_percentage = {Ion::Battery::Percentage::k_unknown, false};
 static time_t last_pull = 0;
 
 static Handle ptmsysmHandle = 0;
@@ -52,6 +53,55 @@ Ion::Battery::Charge Ion::Simulator::CommonDriver::getLevel() {
   return battery_level;
 }
 
+Ion::Battery::Percentage Ion::Simulator::CommonDriver::getPercentage() {
+  pullData();
+  return battery_percentage;
+}
+
+/* Only an installed application (.cia) can use this service: the Homebrew
+ * Launcher doesn't give it to a .3dsx. It accepts few sessions and Luma3DS also
+ * uses it, so don't keep it open. */
+static bool readExactPercentage(u8 * percentage) {
+  static int numberOfFailures = 0;
+  constexpr int maxNumberOfFailures = 5;
+  static bool hasSucceeded = false;
+  static u8 lastPercentage = 0;
+  if (!hasSucceeded && numberOfFailures >= maxNumberOfFailures) {
+    return false; // Probably forbidden
+  }
+  // Don't wait if another process is using it
+  srvSetBlockingPolicy(true);
+  Result result = mcuHwcInit();
+  srvSetBlockingPolicy(false);
+  if (R_SUCCEEDED(result)) {
+    u8 value = 0;
+    result = MCUHWC_GetBatteryLevel(&value);
+    mcuHwcExit();
+    if (R_SUCCEEDED(result) && value <= 100) {
+      lastPercentage = value;
+      hasSucceeded = true;
+    }
+  }
+  if (R_FAILED(result)) {
+    numberOfFailures++;
+  }
+  *percentage = lastPercentage;
+  return hasSucceeded;
+}
+
+static Ion::Battery::Percentage readPercentage(bool hasLevel, u8 level) {
+  u8 exactPercentage = 0;
+  if (readExactPercentage(&exactPercentage)) {
+    return {static_cast<int8_t>(exactPercentage), true};
+  }
+  // The ranges of the levels, from https://www.3dbrew.org/wiki/PTM:GetBatteryLevel
+  constexpr int8_t minimums[] = {0, 1, 6, 11, 31, 61};
+  if (!hasLevel || level >= sizeof(minimums)) {
+    return {Ion::Battery::Percentage::k_unknown, false};
+  }
+  return {minimums[level], false};
+}
+
 void Ion::Simulator::CommonDriver::pullData() {
   time_t current = time(NULL);
   
@@ -62,7 +112,9 @@ void Ion::Simulator::CommonDriver::pullData() {
      * the calculator is plugged, which freezes the application. The console
      * warns the user and turns itself off. */
     u8 bat_level = 0;
-    if (R_FAILED(PTMU_GetBatteryLevel(&bat_level))) {
+    bool has_level = R_SUCCEEDED(PTMU_GetBatteryLevel(&bat_level));
+    battery_percentage = readPercentage(has_level, bat_level);
+    if (!has_level) {
       bat_level = 5;
     }
     

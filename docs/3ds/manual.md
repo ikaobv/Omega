@@ -64,7 +64,7 @@ Desde la versión 0.23, la aplicación guarda sola tus datos en la microSD, un p
 | Funciones, superficies, sucesiones y ecuaciones, con su color y su intervalo | Encuadre y giro de las gráficas |
 | Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad |
 | Datos de Estadística, Regresión (también 3D), Matrices y Laboratorio | Resultados y pasos de Matrices: vuelve a calcularlos |
-| Configuración: ángulos, formatos, idioma, tipografía | |
+| Configuración: ángulos, formatos, idioma, tipografía, modo oscuro, diferencia de hora con la consola | Brillo |
 
 Está todo en la carpeta `3ds/delta-integrale` de la microSD: los scripts en `scripts`, y lo demás en `session.txt`. Para tener una copia, copia esa carpeta al PC con la aplicación cerrada.
 
@@ -336,11 +336,22 @@ Vienen de Epsilon y Omega y funcionan igual que en ellas.
 | Atomic | Tabla periódica |
 | Sucesión | Sucesiones explícitas y recurrentes, con gráfico y tabla |
 | Regresión | Ajuste de curvas en 2D, además de la pestaña 3D |
-| Configuración | Ángulos, formato de los resultados, idioma y tipografía de Python |
+| Configuración | Ángulos, formato de los resultados, idioma, brillo, modo oscuro, fecha y hora, y tipografía de Python |
 
 El [manual de NumWorks](https://www.numworks.com/manual/), en inglés, las explica con detalle. Describe una versión más reciente que la base de este fork, así que algunas pantallas cambian.
 
-El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Lo guardado en la microSD no se borra: tus datos vuelven al salir de ese modo o al abrir de nuevo la aplicación. Lo que crees durante el examen solo se guarda si sales del modo antes de cerrar. Si creaste algo con el mismo nombre que una función o variable tuya, vuelve la tuya.
+### Pantalla, batería y reloj
+
+Lo siguiente llega con la próxima versión. En la 0.24 y anteriores no hay modo oscuro, y el brillo y el cambio de hora de Configuración no tienen efecto.
+
+- **Modo oscuro:** actívalo en **Configuración > Modo oscuro**. Cambia todas las aplicaciones y los teclados de la pantalla táctil. Los dibujos hechos con Python mantienen el fondo blanco.
+- **Brillo:** el de Configuración vale mientras usas la aplicación. Al salir o ir al menú HOME vuelve el de la consola. En los modelos que no permiten leerlo no tiene efecto: usa el del menú HOME.
+- **Fecha y hora:** cambiarlas en Configuración solo afecta a la calculadora, no al reloj de la consola.
+- **Batería:** arriba a la derecha está el porcentaje, con un rayo si está cargando. El `.cia` muestra el valor exacto. El `.3dsx` no puede leerlo y muestra el tramo: `>60%` significa entre 61 y 100.
+
+### Modo examen
+
+El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Lo guardado en la microSD no se borra: tus datos vuelven al salir de ese modo o al abrir de nuevo la aplicación. Lo que crees durante el examen solo se guarda si sales del modo antes de cerrar. Si creaste algo con el mismo nombre que una función o variable tuya, vuelve la tuya.
 
 ## Solución de problemas
 

@@ -3,31 +3,28 @@
 
 #include <escher.h>
 
+// The percentage, after a flash when the battery is charging
+
 class BatteryView : public TransparentView {
 public:
   BatteryView() :
-    m_chargeState(Ion::Battery::Charge::SOMEWHERE_INBETWEEN),
-    m_isCharging(false),
-    m_isPlugged(false)
+    m_percentage{Ion::Battery::Percentage::k_unknown, false},
+    m_isCharging(false)
   {}
-  bool setChargeState(Ion::Battery::Charge chargeState);
+  // These return true if the view has changed
+  bool setPercentage(Ion::Battery::Percentage percentage);
   bool setIsCharging(bool isCharging);
-  bool setIsPlugged(bool isPlugged);
   void drawRect(KDContext * ctx, KDRect rect) const override;
   KDSize minimalSizeForOptimalDisplay() const override;
   constexpr static int k_flashHeight = 8;
   constexpr static int k_flashWidth = 4;
-  constexpr static int k_tickHeight = 6;
-  constexpr static int k_tickWidth = 8;
 private:
-  constexpr static KDCoordinate k_batteryHeight = 8;
-  constexpr static KDCoordinate k_batteryWidth = 15;
-  constexpr static KDCoordinate k_elementWidth = 1;
-  constexpr static KDCoordinate k_capHeight = 4;
-  constexpr static KDCoordinate k_separatorThickness = Metric::CellSeparatorThickness;
-  Ion::Battery::Charge m_chargeState;
+  constexpr static int k_maxTextLength = 4; // "100%"
+  constexpr static int k_lowPercentage = 10;
+  constexpr static KDCoordinate k_flashMargin = 2;
+  static const KDFont * Font() { return KDFont::SmallFont; }
+  Ion::Battery::Percentage m_percentage;
   bool m_isCharging;
-  bool m_isPlugged;
 };
 
 #endif

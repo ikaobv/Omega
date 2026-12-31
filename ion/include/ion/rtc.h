@@ -26,6 +26,10 @@ void setMode(Mode mode);
 Mode mode();
 void setDateTime(DateTime dateTime);
 DateTime dateTime();
+/* Only for the simulators, which don't change the clock of the system: the
+ * seconds between it and the time set by the user. */
+int clockOffset();
+void setClockOffset(int seconds);
 
 bool parseDate(const char * text, DateTime & target);
 bool parseTime(const char * text, DateTime & target);

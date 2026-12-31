@@ -71,67 +71,121 @@ def get_data(theme, path):
     return data
 
 
-def write_palette_h(data, file_p):
+# Colors that aren't in the themes: (light, dark)
+DEFAULT_COLORS = {
+    "YellowDark": ("ffb734", "ffb734"),
+    "YellowLight": ("ffcc7b", "ffcc7b"),
+    "PurpleBright": ("d0d0e0", "d0d0e0"),
+    "PurpleDark": ("414147", "414147"),
+    "GrayWhite": ("f5f5f5", "080808"),
+    "GrayBright": ("ececec", "202020"),
+    "GrayMiddle": ("d9d9d9", "282828"),
+    "GrayDark": ("a7a7a7", "7a7a7a"),
+    "GrayVeryDark": ("8c8c8c", "8c8c8c"),
+    "Select": ("d4d7e0", "2b3350"),
+    "SelectDark": ("b0b8d8", "3a4570"),
+    "WallScreen": ("f7f9fa", "080808"),
+    "WallScreenDark": ("e0e6ed", "191f26"),
+    "SubTab": ("b8bbc5", "3a3d47"),
+    "LowBattery": ("f30211", "f30211"),
+    "Red": ("ff000c", "ff000c"),
+    "RedLight": ("fe6363", "fe6363"),
+    "Magenta": ("ff0588", "ff0588"),
+    "Turquoise": ("60c1ec", "60c1ec"),
+    "Pink": ("ffabb6", "ffabb6"),
+    "Blue": ("5075f2", "5075f2"),
+    "BlueLight": ("718fee", "718fee"),
+    "Orange": ("fe871f", "fe871f"),
+    "Green": ("50c102", "50c102"),
+    "GreenLight": ("52db8f", "52db8f"),
+    "Brown": ("8d7350", "8d7350"),
+    "Purple": ("6e2d79", "6e2d79"),
+    "BlueishGrey": ("919ea4", "919ea4"),
+    "PopUpBackground": ("000000", "282828"),
+    # Python
+    "CodeAutocomplete": ("c6c6c6", "5a5a5a"),
+    # Laboratory
+    "LabInk": ("303030", "d8d8d8"),
+    "LabGray": ("909090", "808080"),
+    "LabLightGray": ("d0d0d0", "404040"),
+    "LabPaper": ("ffffff", "000000"),
+    "LabRed": ("d03030", "f05858"),
+    "LabBlue": ("2860d0", "5c92ff"),
+    "LabGreen": ("189048", "38c070"),
+    "LabPurple": ("9030b0", "c878e8"),
+}
+
+
+def flatten_colors(data):
+    """
+    Return the colors of a theme, by name in the palette
+    """
+    colors = {}
+    for key, value in data["colors"].items():
+        if type(value) is str:
+            colors[key] = value.lower()
+        else:
+            for sub_key in value:
+                colors[key + sub_key] = value[sub_key].lower()
+    return colors
+
+
+def get_dark_data(theme, path):
+    """
+    Load the theme used by the dark mode: omega_dark for omega_light
+    """
+    if theme.endswith("_light") and os.path.isfile(path + os.path.sep + theme[:-len("light")] + "dark.json"):
+        return get_data(theme[:-len("light")] + "dark", path)
+    return get_data(theme, path)
+
+
+def write_palette_h(data, dark_data, file_p):
     """
     Write the header to file_p
     """
+    light = flatten_colors(data)
+    dark = flatten_colors(dark_data)
+    colors = {name: (light[name], dark.get(name, light[name])) for name in light}
+    for name in DEFAULT_COLORS:
+        colors.setdefault(name, DEFAULT_COLORS[name])
+    # The other colors change with Palette::setDark
+    constants = [name for name in colors if colors[name][0] == colors[name][1]]
+    variables = [name for name in colors if name not in constants]
+
     file_p.write("#ifndef ESCHER_PALETTE_H\n")
     file_p.write("#define ESCHER_PALETTE_H\n\n")
     file_p.write("#include <kandinsky/color.h>\n")
     file_p.write("#include <stddef.h>\n\n")
+
+    file_p.write("// name\n#define PALETTE_CONSTANT_COLORS(X)")
+    for name in constants:
+        file_p.write(" \\\n  X(" + name + ")")
+    file_p.write("\n\n// name, light, dark\n#define PALETTE_THEME_COLORS(X)")
+    for name in variables:
+        file_p.write(" \\\n  X(" + name + ", 0x" + colors[name][0] + ", 0x" + colors[name][1] + ")")
+    file_p.write("\n\n")
+
     file_p.write("class Palette {\n")
     file_p.write("public:\n")
-
-    for key in data["colors"].keys():
-        if type(data["colors"][key]) is str:
-            file_p.write("  constexpr static KDColor " + key + " = KDColor::RGB24(0x" + data["colors"][key] + ");\n")
-        else:
-            for sub_key in data["colors"][key].keys():
-                file_p.write("  constexpr static KDColor " + key + sub_key + " = KDColor::RGB24(0x" + data["colors"][key][sub_key] + ");\n")
-
-    # Default values - Sometimes never used
-    file_p.write("  constexpr static KDColor YellowDark = KDColor::RGB24(0xffb734);\n")
-    file_p.write("  constexpr static KDColor YellowLight = KDColor::RGB24(0xffcc7b);\n")
-    file_p.write("  constexpr static KDColor PurpleBright = KDColor::RGB24(0x656975);\n")
-    file_p.write("  constexpr static KDColor PurpleDark = KDColor::RGB24(0x414147);\n")
-    file_p.write("  constexpr static KDColor GrayWhite = KDColor::RGB24(0xf5f5f5);\n")
-    file_p.write("  constexpr static KDColor GrayBright = KDColor::RGB24(0xececec);\n")
-    file_p.write("  constexpr static KDColor GrayMiddle = KDColor::RGB24(0xd9d9d9);\n")
-    file_p.write("  constexpr static KDColor GrayDark = KDColor::RGB24(0xa7a7a7);\n")
-    file_p.write("  constexpr static KDColor GrayVeryDark = KDColor::RGB24(0x8c8c8c);\n")
-    file_p.write("  constexpr static KDColor Select = KDColor::RGB24(0xd4d7e0);\n")
-    file_p.write("  constexpr static KDColor SelectDark = KDColor::RGB24(0xb0b8d8);\n")
-    file_p.write("  constexpr static KDColor WallScreen = KDColor::RGB24(0xf7f9fa);\n")
-    file_p.write("  constexpr static KDColor WallScreenDark = KDColor::RGB24(0xe0e6ed);\n")
-    file_p.write("  constexpr static KDColor SubTab = KDColor::RGB24(0xb8bbc5);\n")
-    file_p.write("  constexpr static KDColor LowBattery = KDColor::RGB24(0xf30211);\n")
-    file_p.write("  constexpr static KDColor Red = KDColor::RGB24(0xff000c);\n")
-    file_p.write("  constexpr static KDColor RedLight = KDColor::RGB24(0xfe6363);\n")
-    file_p.write("  constexpr static KDColor Magenta = KDColor::RGB24(0xff0588);\n")
-    file_p.write("  constexpr static KDColor Turquoise = KDColor::RGB24(0x60c1ec);\n")
-    file_p.write("  constexpr static KDColor Pink = KDColor::RGB24(0xffabb6);\n")
-    file_p.write("  constexpr static KDColor Blue = KDColor::RGB24(0x5075f2);\n")
-    file_p.write("  constexpr static KDColor BlueLight = KDColor::RGB24(0x718fee);\n")
-    file_p.write("  constexpr static KDColor Orange = KDColor::RGB24(0xfe871f);\n")
-    file_p.write("  constexpr static KDColor Green = KDColor::RGB24(0x50c102);\n")
-    file_p.write("  constexpr static KDColor GreenLight = KDColor::RGB24(0x52db8f);\n")
-    file_p.write("  constexpr static KDColor Brown = KDColor::RGB24(0x8d7350);\n")
-    file_p.write("  constexpr static KDColor Purple = KDColor::RGB24(0x6e2d79);\n")
-    file_p.write("  constexpr static KDColor BlueishGrey = KDColor::RGB24(0x919ea4);\n")
+    file_p.write("  /* The views keep their colors: the ones that already exist have to be created\n")
+    file_p.write("   * again after this, see AppsContainer::setDarkMode. */\n")
+    file_p.write("  static void setDark(bool dark);\n")
+    file_p.write("  static bool isDark() { return s_isDark; }\n\n")
+    for name in constants:
+        file_p.write("  constexpr static KDColor " + name + " = KDColor::RGB24(0x" + colors[name][0] + ");\n")
     file_p.write("  constexpr static KDColor Cyan = KDColorBlue;\n")
-    # End
+    for name in variables:
+        file_p.write("  static KDColor " + name + ";\n")
 
-    file_p.write("  constexpr static KDColor DataColor[] = {Red, Blue, Green, YellowDark, Magenta, Turquoise, Pink, Orange};\n")
+    file_p.write("\n  constexpr static KDColor DataColor[] = {Red, Blue, Green, YellowDark, Magenta, Turquoise, Pink, Orange};\n")
     file_p.write("  constexpr static KDColor DataColorLight[] = {RedLight, BlueLight, GreenLight, YellowLight};\n")
-
-    file_p.write("  constexpr static KDColor AtomColor[] = {\n")
-    file_p.write("    AtomUnknown, AtomAlkaliMetal, AtomAlkaliEarthMetal, AtomLanthanide, AtomActinide, AtomTransitionMetal,\n")
-    file_p.write("    AtomPostTransitionMetal, AtomMetalloid, AtomHalogen, AtomReactiveNonmetal, AtomNobleGas\n")
-    file_p.write("  };\n\n")
+    file_p.write("  static KDColor AtomColor[11];\n\n")
 
     file_p.write("  constexpr static size_t numberOfDataColors() { return sizeof(DataColor)/sizeof(KDColor); }\n")
     file_p.write("  constexpr static size_t numberOfLightDataColors() { return sizeof(DataColorLight)/sizeof(KDColor); }\n")
     file_p.write("  static KDColor nextDataColor(int * colorIndex);\n")
+    file_p.write("private:\n")
+    file_p.write("  static bool s_isDark;\n")
     file_p.write("};\n\n")
 
     file_p.write("#endif\n")
@@ -173,10 +227,10 @@ def handle_theme(args, path):
             shutil.copyfile(args.output.replace(args.build_dir, ""), args.output)
     else:
         if (args.stdout):
-            write_palette_h(data, sys.stdout)
+            write_palette_h(data, get_dark_data(args.theme, path), sys.stdout)
         else:
             with open(args.output, "w") as palette_file:
-                write_palette_h(data, palette_file)
+                write_palette_h(data, get_dark_data(args.theme, path), palette_file)
 
 
 def main(args):

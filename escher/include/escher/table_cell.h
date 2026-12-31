@@ -23,7 +23,7 @@ public:
   virtual View * subAccessoryView() const;
   void drawRect(KDContext * ctx, KDRect rect) const override;
 protected:
-  virtual KDColor backgroundColor() const { return KDColorWhite; }
+  virtual KDColor backgroundColor() const { return Palette::ListCellBackground; }
   virtual KDCoordinate labelMargin() const { return k_horizontalMargin; }
   virtual KDCoordinate accessoryMargin() const { return k_horizontalMargin; }
   int numberOfSubviews() const override;

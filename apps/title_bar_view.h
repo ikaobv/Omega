@@ -12,9 +12,8 @@ public:
   void drawRect(KDContext * ctx, KDRect rect) const override;
   void setTitle(I18n::Message title);
   bool setClock(int hours, int mins, bool enabled);
-  bool setChargeState(Ion::Battery::Charge chargeState);
+  bool setBatteryPercentage(Ion::Battery::Percentage percentage);
   bool setIsCharging(bool isCharging);
-  bool setIsPlugged(bool isPlugged);
   bool setShiftAlphaLockStatus(Ion::Events::ShiftAlphaStatus status);
   void refreshPreferences();
   void reload();

@@ -4,7 +4,7 @@ ifeq ($(THEME_REPO),local)
 $(eval $(call rule_for, \
   THEME, \
   escher/palette.h, \
-  $(addprefix themes/themes/local/, $(addsuffix .json, $(THEME_NAME))), \
+  $(wildcard $(addprefix themes/themes/local/, $(addsuffix .json, $(THEME_NAME) $(THEME_NAME:_light=_dark)))) themes/themes_manager.py, \
   $$(PYTHON) themes/themes_manager.py $(THEME_REPO) $(THEME_NAME) $$@ $(BUILD_DIR)/, \
   global \
 ))

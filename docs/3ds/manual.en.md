@@ -64,7 +64,7 @@ Since version 0.23, the application saves your data to the microSD card by itsel
 | Functions, surfaces, sequences and equations, with their color and range | Framing and rotation of graphs |
 | Variables and matrices stored with `sto→` | Probability parameters |
 | Data in Statistics, Regression (3D too), Matrices and Lab | Results and steps in Matrices: compute them again |
-| Settings: angles, formats, language, font | |
+| Settings: angles, formats, language, font, dark mode, time difference with the console | Brightness |
 
 Everything is in the `3ds/delta-integrale` folder on the microSD card: scripts in `scripts`, and the rest in `session.txt`. To keep a backup, copy that folder to your computer with the application closed.
 
@@ -348,11 +348,22 @@ These come from Epsilon and Omega and work the same way as there.
 | Atomic | Periodic table |
 | Sequences | Explicit and recursive sequences, with graph and table |
 | Regression | Curve fitting in 2D, besides the 3D tab |
-| Settings | Angles, result format, language and Python font |
+| Settings | Angles, result format, language, brightness, dark mode, date and time, and Python font |
 
 The [NumWorks manual](https://www.numworks.com/manual/) explains them in detail. It describes a newer version than the one this fork is based on, so some screens differ.
 
-The **Brightness** setting has no effect on the 3DS: use the one in the HOME Menu. **Exam mode** erases your data when you turn it on and has no official validity on the console. What is saved on the microSD card is not erased: your data comes back when you leave that mode or open the application again. Anything you create during the exam is only saved if you leave the mode before closing. If you created something with the same name as one of your functions or variables, yours comes back.
+### Screen, battery and clock
+
+The following comes with the next version. In 0.24 and earlier there is no dark mode, and the brightness and time settings have no effect.
+
+- **Dark mode:** turn it on in **Settings > Dark mode**. It changes every application and the keyboards on the touch screen. Drawings made with Python keep their white background.
+- **Brightness:** the one in Settings applies while you use the application. When you leave it or go to the HOME Menu, the console's own brightness comes back. On models that don't let it be read it has no effect: use the one in the HOME Menu.
+- **Date and time:** changing them in Settings only affects the calculator, not the console's clock.
+- **Battery:** the top right corner shows the percentage, with a lightning bolt while charging. The `.cia` shows the exact value. The `.3dsx` can't read it and shows a range: `>60%` means between 61 and 100.
+
+### Exam mode
+
+**Exam mode** erases your data when you turn it on and has no official validity on the console. What is saved on the microSD card is not erased: your data comes back when you leave that mode or open the application again. Anything you create during the exam is only saved if you leave the mode before closing. If you created something with the same name as one of your functions or variables, yours comes back.
 
 ## Troubleshooting
 

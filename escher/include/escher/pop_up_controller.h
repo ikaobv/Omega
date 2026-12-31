@@ -21,7 +21,7 @@ protected:
   class ContentView : public View, public Responder {
   public:
     ContentView(Responder * parentResponder, int numberOfLines, Invocation okInvocation);
-    void drawRect(KDContext * ctx, KDRect rect) const override { ctx->fillRect(bounds(), KDColorBlack); }
+    void drawRect(KDContext * ctx, KDRect rect) const override { ctx->fillRect(bounds(), Palette::PopUpBackground); }
     void setSelectedButton(int selectedButton);
     int selectedButton();
     void setMessage(int index, I18n::Message message);

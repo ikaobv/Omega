@@ -59,19 +59,25 @@ constexpr static I18n::Message s_betaTestersUsernames[s_numberOfBetaTesters] = {
 
 void ContributorsController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   MessageTableCellWithBuffer * myTextCell = (MessageTableCellWithBuffer *)cell;
+  constexpr int developersIndex = 3; // After the authors of this fork
+  constexpr int betaTestersIndex = developersIndex + 1 + s_numberOfDevelopers;
+  const char * username = "";
+  KDColor textColor = Palette::PrimaryText;
   if (index == 0) {
-    myTextCell->setAccessoryText("");
-    myTextCell->setTextColor(KDColor::RGB24(0xC03535));
-  } else if (index > 0 && index <= s_numberOfDevelopers) {
-    myTextCell->setAccessoryText(I18n::translate(s_developersUsernames[index - 1]));
-    myTextCell->setTextColor(Palette::PrimaryText);
-  } else if (index == s_numberOfDevelopers + 1) {
-    myTextCell->setAccessoryText("");
-    myTextCell->setTextColor(KDColor::RGB24(0x1ABC9A));
-  } else {
-    myTextCell->setAccessoryText(I18n::translate(s_betaTestersUsernames[index - 2 - s_numberOfDevelopers]));
-    myTextCell->setTextColor(Palette::PrimaryText);
+    textColor = Palette::AccentText;
+  } else if (index == 1) {
+    username = "GitHub";
+  } else if (index == developersIndex) {
+    textColor = KDColor::RGB24(0xC03535);
+  } else if (index == betaTestersIndex) {
+    textColor = KDColor::RGB24(0x1ABC9A);
+  } else if (index > betaTestersIndex) {
+    username = I18n::translate(s_betaTestersUsernames[index - betaTestersIndex - 1]);
+  } else if (index > developersIndex) {
+    username = I18n::translate(s_developersUsernames[index - developersIndex - 1]);
   }
+  myTextCell->setAccessoryText(username);
+  myTextCell->setTextColor(textColor);
   myTextCell->setAccessoryTextColor(Palette::SecondaryText);
   GenericSubController::willDisplayCellForIndex(cell, index);
 }

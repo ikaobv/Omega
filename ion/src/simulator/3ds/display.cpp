@@ -69,12 +69,29 @@ static void drawRightEyeOverlay(u8 * framebuffer) {
   }
 }
 
+static void drawCalculatorKeys(u8 * framebuffer) {
+  if (!TouchKeyboard::isDark()) {
+    memcpy(framebuffer, k_keyboardImage, sizeof(k_keyboardImage));
+    return;
+  }
+  // Computed once, because the whole screen is drawn each time
+  static u8 sDarkKeyboardImage[sizeof(k_keyboardImage)];
+  static bool sIsComputed = false;
+  if (!sIsComputed) {
+    for (size_t i = 0; i < sizeof(k_keyboardImage); i += 3) {
+      TouchKeyboard::invertLightness(k_keyboardImage + i, sDarkKeyboardImage + i);
+    }
+    sIsComputed = true;
+  }
+  memcpy(framebuffer, sDarkKeyboardImage, sizeof(sDarkKeyboardImage));
+}
+
 static u8 * drawBottomScreen() {
   u8 * framebuffer = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
   if (Ion::TouchKeyboard::isShown()) {
     TouchKeyboard::draw(framebuffer);
   } else {
-    memcpy(framebuffer, k_keyboardImage, sizeof(k_keyboardImage));
+    drawCalculatorKeys(framebuffer);
   }
   return framebuffer;
 }

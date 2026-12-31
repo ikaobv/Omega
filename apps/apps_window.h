@@ -11,7 +11,6 @@ public:
   bool updateBatteryLevel();
   bool updateClock();
   bool updateIsChargingState();
-  bool updatePluggedState();
   void refreshPreferences();
   void reloadTitleBarView();
   bool updateAlphaLock();
