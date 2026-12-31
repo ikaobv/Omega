@@ -15,6 +15,7 @@
 #include "calculation/left_integral_calculation.h"
 #include "calculation/right_integral_calculation.h"
 #include "calculation/finite_integral_calculation.h"
+#include "inference/menu_controller.h"
 #include "../shared/shared_app.h"
 
 constexpr static size_t max(const int * data, int seed = 0) {
@@ -46,6 +47,7 @@ public:
     void reset() override;
     Distribution * distribution();
     Calculation * calculation();
+    Inference * inference() { return &m_inference; }
     Page activePage();
     void setActivePage(Page activePage);
 
@@ -69,6 +71,7 @@ public:
     char m_distribution[k_distributionSize];
     char m_calculation[k_calculationSize];
 #endif
+    Inference m_inference;
     Page m_activePage;
   };
   static App * app() {
@@ -80,6 +83,8 @@ private:
   App(Snapshot * snapshot);
   CalculationController m_calculationController;
   ParametersController m_parametersController;
+  InferenceFormController m_inferenceFormController;
+  InferenceMenuController m_inferenceMenuController;
   DistributionController m_distributionController;
   StackViewController m_stackViewController;
 };

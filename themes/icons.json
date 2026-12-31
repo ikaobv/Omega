@@ -39,6 +39,8 @@
     "apps/probability/images/focused_negative_binomial_icon.png" : "probability/focused_negative_binomial_icon.png",
     "apps/probability/images/hypergeometric_icon.png" : "probability/hypergeometric_icon.png",
     "apps/probability/images/negative_binomial_icon.png" : "probability/negative_binomial_icon.png",
+    "apps/probability/images/focused_inference_icon.png" : "probability/focused_inference_icon.png",
+    "apps/probability/images/inference_icon.png" : "probability/inference_icon.png",
     "apps/probability/images/focused_poisson_icon.png" : "probability/focused_poisson_icon.png",
     "apps/probability/images/focused_student_icon.png" : "probability/focused_student_icon.png",
     "apps/probability/images/focused_uniform_icon.png" : "probability/focused_uniform_icon.png",

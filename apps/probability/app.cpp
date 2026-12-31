@@ -26,6 +26,7 @@ const Image * App::Descriptor::icon() {
 App::Snapshot::Snapshot() :
   m_distribution{},
   m_calculation{},
+  m_inference(),
   m_activePage(Page::Distribution)
 {
   initializeDistributionAndCalculation();
@@ -47,6 +48,7 @@ App::Descriptor * App::Snapshot::descriptor() {
 void App::Snapshot::reset() {
   deleteDistributionAndCalculation();
   initializeDistributionAndCalculation();
+  m_inference = Inference();
   m_activePage = Page::Distribution;
 }
 
@@ -80,7 +82,9 @@ App::App(Snapshot * snapshot) :
   TextFieldDelegateApp(snapshot, &m_stackViewController),
   m_calculationController(&m_stackViewController, this, snapshot->distribution(), snapshot->calculation()),
   m_parametersController(&m_stackViewController, this, snapshot->distribution(), &m_calculationController),
-  m_distributionController(&m_stackViewController, snapshot->distribution(), &m_parametersController),
+  m_inferenceFormController(&m_stackViewController, this, snapshot->inference()),
+  m_inferenceMenuController(&m_stackViewController, snapshot->inference(), &m_inferenceFormController),
+  m_distributionController(&m_stackViewController, snapshot->distribution(), &m_parametersController, &m_inferenceMenuController),
   m_stackViewController(&m_modalViewController, &m_distributionController)
 {
     switch (snapshot->activePage()) {
