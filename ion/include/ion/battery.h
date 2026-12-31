@@ -27,6 +27,15 @@ Charge level();
 
 float voltage();
 
+struct Percentage {
+  // Between 0 and 100, or k_unknown
+  int8_t value;
+  // Otherwise, the battery has at least this percentage
+  bool isExact;
+  static constexpr int8_t k_unknown = -1;
+};
+Percentage percentage();
+
 }
 }
 

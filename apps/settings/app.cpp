@@ -34,6 +34,9 @@ App::App(Snapshot * snapshot) :
   m_mainController(&m_stackViewController, this),
   m_stackViewController(&m_modalViewController, &m_mainController)
 {
+  if (snapshot->didChangeDarkMode()) {
+    m_mainController.selectDarkModeRow();
+  }
 }
 
 }

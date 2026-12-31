@@ -17,6 +17,20 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 ### Cambiado
 
 - En la lista de scripts de Python, el botón A ejecuta el script. Para editarlo, elige "Editar el archivo" en su menú `···`.
+### Nuevo
+
+- **Modo oscuro**, en Configuración, debajo de Brillo. Cambia todas las aplicaciones y los teclados de la pantalla táctil sin reiniciar, y se conserva al cerrar. Los dibujos hechos con Python mantienen el fondo blanco.
+- **La batería se muestra en porcentaje**, con un rayo si está cargando y en amarillo al llegar al 10 %. El `.cia` lee el valor exacto. El `.3dsx` no tiene acceso a ese dato y muestra el tramo en que está: `>60%`, `>30%`, `>10%`, `>5%` o `>0%`.
+
+### Cambiado
+
+- **"Acerca de"** muestra la versión de Delta integrale, las de Omega y Epsilon en que se basa y, en Colaboradores, los de este fork. Se quitan el número de serie y el FCC ID, que son de la calculadora NumWorks y no de la consola.
+
+### Corregido
+
+- El **brillo** de Configuración no hacía nada. Ahora cambia el de las dos pantallas, y al salir o ir al menú HOME vuelve el de la consola. En los modelos que no permiten leerlo sigue sin efecto.
+- **Cambiar la fecha o la hora** no hacía nada. Ahora cambia la de la calculadora, sin tocar el reloj de la consola. Ya no se aceptan fechas imposibles, como el 30 de febrero.
+- Textos mal traducidos en Configuración: "Cruz" en lugar de "Contrariar", entre otros. También en portugués, neerlandés e italiano.
 
 ## 0.24 (sin publicar)
 

@@ -1,4 +1,5 @@
 #include <kandinsky/color.h>
+#include <algorithm>
 
 KDColor KDColor::blend(KDColor first, KDColor second, uint8_t alpha) {
   /* This function is a hot path since it's being called for every single pixel
@@ -25,4 +26,13 @@ KDColor KDColor::blend(KDColor first, KDColor second, uint8_t alpha) {
   uint16_t green = first.green()*alpha + second.green()*oneMinusAlpha;
   uint16_t blue = first.blue()*alpha + second.blue()*oneMinusAlpha;
   return RGB888(red>>8, green>>8, blue>>8);
+}
+
+KDColor KDColor::invertLightness() const {
+  // Fill the missing bits, for white to be 255
+  int r = red() | (red() >> 5);
+  int g = green() | (green() >> 6);
+  int b = blue() | (blue() >> 5);
+  int offset = 255 - std::max(std::max(r, g), b) - std::min(std::min(r, g), b);
+  return RGB888(r + offset, g + offset, b + offset);
 }

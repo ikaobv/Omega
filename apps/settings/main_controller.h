@@ -24,8 +24,13 @@ extern const Shared::SettingsMessageTree s_modelMathOptionsChildren[6];
 extern const Shared::SettingsMessageTree s_modelFontChildren[2];
 extern const Shared::SettingsMessageTree s_modelDateTimeChildren[3];
 extern const Shared::SettingsMessageTree s_accessibilityChildren[6];
-extern const Shared::SettingsMessageTree s_contributorsChildren[23];
-extern const Shared::SettingsMessageTree s_modelAboutChildren[8];
+extern const Shared::SettingsMessageTree s_contributorsChildren[26];
+#ifdef _3DS
+constexpr int k_numberOfAboutRows = 7;
+#else
+constexpr int k_numberOfAboutRows = 8;
+#endif
+extern const Shared::SettingsMessageTree s_modelAboutChildren[k_numberOfAboutRows];
 extern const Shared::SettingsMessageTree s_model;
 
 class MainController : public ViewController, public ListViewDataSource, public SelectableTableViewDataSource {
@@ -43,11 +48,14 @@ public:
   int typeAtLocation(int i, int j) override;
   void willDisplayCellForIndex(HighlightCell * cell, int index) override;
   void viewWillAppear() override;
+  // Changing the dark mode opens the app again
+  void selectDarkModeRow() { selectCellAtLocation(0, k_indexOfDarkModeCell); }
   TELEMETRY_ID("");
 private:
   constexpr static int k_indexOfMathOptionsChildren = 0;
   constexpr static int k_indexOfBrightnessCell = k_indexOfMathOptionsChildren + 1;
-  constexpr static int k_indexOfLanguageCell = k_indexOfBrightnessCell + 1;
+  constexpr static int k_indexOfDarkModeCell = k_indexOfBrightnessCell + 1;
+  constexpr static int k_indexOfLanguageCell = k_indexOfDarkModeCell + 1;
   constexpr static int k_indexOfExamModeCell = k_indexOfLanguageCell + 1;
   constexpr static int k_indexOfFontCell = k_indexOfExamModeCell + 1;
   /* Pop-up cell and About cell are located at the same index because pop-up
@@ -65,6 +73,7 @@ private:
   MessageTableCellWithChevronAndMessage m_cells[k_numberOfSimpleChevronCells];
   MessageTableCellWithGaugeWithSeparator m_brightnessCell;
   MessageTableCellWithSwitch m_popUpCell;
+  MessageTableCellWithSwitch m_darkModeCell;
   SelectableTableView m_selectableTableView;
   MathOptionsController m_mathOptionsController;
   LocalizationController m_localizationController;

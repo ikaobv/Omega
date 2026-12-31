@@ -150,6 +150,8 @@ AccessControlInfo:
    - cfg:u
    - fs:USER
    - gsp::Gpu
+   - gsp::Lcd # Brightness
+   - mcu::HWC # Battery percentage
    - hid:USER
    - ndm:u
    - pxi:dev

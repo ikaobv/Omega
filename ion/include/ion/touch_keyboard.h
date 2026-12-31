@@ -9,6 +9,8 @@ namespace TouchKeyboard {
 
 bool isShown();
 void setShown(bool shown);
+// Also for the calculator keys
+void setDark(bool dark);
 
 }
 }
