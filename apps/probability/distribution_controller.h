@@ -39,7 +39,7 @@ private:
   };
   void setDistributionAccordingToIndex(int index);
   constexpr static KDCoordinate k_cellHeight = Metric::ParameterCellHeight;
-  constexpr static int k_totalNumberOfModels = 9;
+  constexpr static int k_totalNumberOfModels = 11;
   constexpr static int k_numberOfCells = (Ion::Display::Height - Metric::TitleBarHeight - 14 - ContentView::k_titleMargin) /k_cellHeight + 1 + 1; // 14 for the small font height, + 1 to get the upper rounding and + 1 for half-displayed rows
   Cell m_cells[k_numberOfCells];
   SelectableTableView m_selectableTableView;

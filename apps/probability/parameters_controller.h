@@ -8,7 +8,7 @@
 
 namespace Probability {
 
-class ParametersController : public Shared::FloatParameterController<float> {
+class ParametersController : public Shared::FloatParameterController<float>, public SelectableTableViewDelegate {
 public:
   ParametersController(Responder * parentResponder, InputEventHandlerDelegate * inputEventHandlerDelegate, Distribution * m_distribution, CalculationController * calculationController);
   const char * title() override;
@@ -20,12 +20,15 @@ public:
   TELEMETRY_ID("Parameters");
   int numberOfRows() const override;
   void willDisplayCellForIndex(HighlightCell * cell, int index) override;
+  // SelectableTableViewDelegate
+  void tableViewDidChangeSelection(SelectableTableView * t, int previousSelectedCellX, int previousSelectedCellY, bool withinTemporarySelection = false) override;
 private:
   HighlightCell * reusableParameterCell(int index, int type) override;
   int reusableParameterCellCount(int type) override;
   void buttonAction() override;
   float parameterAtIndex(int index) override;
   bool setParameterAtIndex(int parameterIndex, float f) override;
+  void reloadDefinitions();
   bool textFieldDidFinishEditing(TextField * textField, const char * text, Ion::Events::Event event) override;
   class ContentView : public View {
   public:
@@ -34,9 +37,12 @@ private:
     MessageTextView * parameterDefinitionAtIndex(int index);
     void layoutSubviews(bool force = false) override;
     void setNumberOfParameters(int numberOfParameters);
+    // Otherwise, only that of the selected parameter is displayed
+    bool canDisplayAllDefinitions() const { return m_numberOfParameters <= 2; }
   private:
     constexpr static KDCoordinate k_textMargin = 5;
     constexpr static KDCoordinate k_titleMargin = 5;
+    constexpr static KDCoordinate k_smallMargin = 5;
     int numberOfSubviews() const override;
     View * subviewAtIndex(int index) override;
     int m_numberOfParameters;
@@ -45,7 +51,7 @@ private:
     MessageTextView m_secondParameterDefinition;
     SelectableTableView * m_selectableTableView;
   };
-  constexpr static int k_maxNumberOfCells = 2;
+  constexpr static int k_maxNumberOfCells = 3;
   ContentView m_contentView;
   MessageTableCellWithEditableText m_menuListCell[k_maxNumberOfCells];
   Distribution * m_distribution;

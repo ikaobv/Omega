@@ -8,6 +8,7 @@
 #include "../shared/text_field_delegate_app.h"
 #include "distribution/binomial_distribution.h"
 #include "distribution/exponential_distribution.h"
+#include "distribution/hypergeometric_distribution.h"
 #include "distribution/normal_distribution.h"
 #include "distribution/poisson_distribution.h"
 #include "distribution/uniform_distribution.h"
@@ -49,7 +50,7 @@ public:
     void setActivePage(Page activePage);
 
   private:
-    constexpr static int k_distributionSizes[] = {sizeof(BinomialDistribution),sizeof(ExponentialDistribution), sizeof(NormalDistribution), sizeof(PoissonDistribution), sizeof(UniformDistribution), 0};
+    constexpr static int k_distributionSizes[] = {sizeof(BinomialDistribution),sizeof(ExponentialDistribution), sizeof(NormalDistribution), sizeof(PoissonDistribution), sizeof(UniformDistribution), sizeof(HypergeometricDistribution), 0};
     constexpr static size_t k_distributionSize = max(k_distributionSizes);
     constexpr static int k_calculationSizes[] = {sizeof(LeftIntegralCalculation),sizeof(FiniteIntegralCalculation), sizeof(RightIntegralCalculation), 0};
     constexpr static size_t k_calculationSize = max(k_calculationSizes);
@@ -58,7 +59,7 @@ public:
     void initializeDistributionAndCalculation();
 
 #if __EMSCRIPTEN__
-    constexpr static int k_distributionAlignments[] = {alignof(BinomialDistribution),alignof(ExponentialDistribution), alignof(NormalDistribution), alignof(PoissonDistribution), alignof(UniformDistribution), 0};
+    constexpr static int k_distributionAlignments[] = {alignof(BinomialDistribution),alignof(ExponentialDistribution), alignof(NormalDistribution), alignof(PoissonDistribution), alignof(UniformDistribution), alignof(HypergeometricDistribution), 0};
     constexpr static size_t k_distributionAlignment = max(k_distributionAlignments);
     constexpr static int k_calculationAlignments[] = {alignof(LeftIntegralCalculation),alignof(FiniteIntegralCalculation), alignof(RightIntegralCalculation), 0};
     constexpr static size_t k_calculationAlignment = max(k_calculationAlignments);

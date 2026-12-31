@@ -7,7 +7,9 @@ app_probability_test_src = $(addprefix apps/probability/,\
   distribution/fisher_distribution.cpp \
   distribution/geometric_distribution.cpp \
   distribution/helper.cpp \
+  distribution/hypergeometric_distribution.cpp \
   distribution/hypergeometric_function.cpp\
+  distribution/negative_binomial_distribution.cpp \
   distribution/distribution.cpp \
   distribution/regularized_gamma.cpp \
   distribution/student_distribution.cpp \
@@ -62,11 +64,15 @@ $(eval $(call depends_on_image,apps/probability/distribution_controller.cpp,$(ad
   focused_exponential_icon.png \
   focused_fisher_icon.png \
   focused_geometric_icon.png \
+  focused_hypergeometric_icon.png \
+  focused_negative_binomial_icon.png \
   focused_normal_icon.png \
   focused_poisson_icon.png \
   focused_student_icon.png \
   focused_uniform_icon.png \
   geometric_icon.png \
+  hypergeometric_icon.png \
+  negative_binomial_icon.png \
   normal_icon.png \
   poisson_icon.png \
   student_icon.png \

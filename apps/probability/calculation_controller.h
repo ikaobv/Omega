@@ -70,7 +70,7 @@ private:
   CalculationCell m_calculationCells[k_numberOfCalculationCells];
   Calculation * m_calculation;
   Distribution * m_distribution;
-  constexpr static int k_titleBufferSize = 30;
+  constexpr static int k_titleBufferSize = 48;
   char m_titleBuffer[k_titleBufferSize];
 };
 
