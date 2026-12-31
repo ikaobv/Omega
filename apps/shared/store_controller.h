@@ -10,9 +10,17 @@
 #include "store_parameter_controller.h"
 #include "store_selectable_table_view.h"
 
+#if ION_QR_SCANNER
+#include <apps/qr/data_table.h>
+#endif
+
 namespace Shared {
 
-class StoreController : public EditableCellTableViewController, public ButtonRowDelegate  {
+class StoreController : public EditableCellTableViewController, public ButtonRowDelegate
+#if ION_QR_SCANNER
+  , public QR::DataDelegate
+#endif
+{
 public:
   StoreController(Responder * parentResponder, InputEventHandlerDelegate * inputEventHandlerDelegate, DoublePairStore * store, ButtonRowController * header);
   View * view() override { return &m_contentView; }
@@ -44,6 +52,11 @@ public:
   // Responder
   bool handleEvent(Ion::Events::Event event) override;
   void didBecomeFirstResponder() override;
+
+#if ION_QR_SCANNER
+  // QR::DataDelegate
+  void importData(const QR::DataTable * table) override;
+#endif
 
 protected:
   static constexpr KDCoordinate k_cellWidth = Poincare::PrintFloat::glyphLengthForFloatWithPrecision(Poincare::Preferences::LargeNumberOfSignificantDigits) * 7 + 2*Metric::CellMargin + Metric::TableSeparatorThickness; // KDFont::SmallFont->glyphSize().width() = 7

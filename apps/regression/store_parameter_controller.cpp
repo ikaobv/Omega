@@ -31,7 +31,7 @@ bool StoreParameterController::handleEvent(Ion::Events::Event event) {
 
 void StoreParameterController::didBecomeFirstResponder() {
   if (m_lastSelectionIsRegression) {
-    selectCellAtLocation(0, 2);
+    selectCellAtLocation(0, numberOfRows() - 1);
   } else {
     selectCellAtLocation(0, 0);
   }

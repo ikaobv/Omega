@@ -48,4 +48,10 @@ HighlightCell * StoreController::titleCells(int index) {
   return &m_titleCells[index];
 }
 
+#if ION_QR_SCANNER
+I18n::Message StoreController::checkData(const QR::DataTable * table) const {
+  return table->numberOfColumns() == 2 ? I18n::Message::Default : I18n::Message::QRDataUnsuitable;
+}
+#endif
+
 }

@@ -50,7 +50,7 @@ Payload::Status Payload::add(const char * code, size_t length) {
   uint32_t crc, part, numberOfParts;
   bool hasHeader = length > k_headerSize
     && memcmp(code, "DI1", 3) == 0
-    && (code[3] == 'L' || code[3] == 'P')
+    && (code[3] == 'L' || code[3] == 'P' || code[3] == 'D')
     && readHexadecimal(code + 4, 8, &crc)
     && readHexadecimal(code + 12, 2, &part)
     && readHexadecimal(code + 14, 2, &numberOfParts)
@@ -75,12 +75,12 @@ Payload::Status Payload::add(const char * code, size_t length) {
     bool looksLikePython = strstr(m_buffer, "print(") || strstr(m_buffer, "import ") || strstr(m_buffer, "def ") || strchr(m_buffer, '#') || strstr(m_buffer, "**");
     const char * lineFeed = strchr(m_buffer, '\n');
     bool looksLikeLatex = strchr(m_buffer, '\\') || strchr(m_buffer, '$') || strchr(m_buffer, '^') || lineFeed == nullptr;
-    m_type = m_expectsScript || looksLikePython || !looksLikeLatex ? Type::Python : Type::Latex;
+    m_type = m_expectedType != Type::None ? m_expectedType : (looksLikePython || !looksLikeLatex ? Type::Python : Type::Latex);
     cleanText();
     return m_length == 0 ? Status::Corrupted : Status::Complete;
   }
 
-  Type type = code[3] == 'L' ? Type::Latex : Type::Python;
+  Type type = code[3] == 'L' ? Type::Latex : (code[3] == 'P' ? Type::Python : Type::Data);
   if (m_numberOfParts != static_cast<int>(numberOfParts) || m_crc != crc || m_type != type) {
     // Something else is being imported from now on
     reset();

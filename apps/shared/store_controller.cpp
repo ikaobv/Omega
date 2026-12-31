@@ -276,4 +276,17 @@ bool StoreController::privateFillColumnWithFormula(Expression formula, Expressio
   return true;
 }
 
+#if ION_QR_SCANNER
+void StoreController::importData(const QR::DataTable * table) {
+  int series = seriesAtColumn(selectedColumn());
+  m_store->deleteAllPairsOfSeries(series);
+  for (int i = 0; i < table->numberOfRows(); i++) {
+    m_store->set(table->value(i, 0), series, 0, i);
+    // Without a second column, every value appears once
+    m_store->set(table->numberOfColumns() > 1 ? table->value(i, 1) : 1.0, series, 1, i);
+  }
+  selectableTableView()->reloadData();
+}
+#endif
+
 }
