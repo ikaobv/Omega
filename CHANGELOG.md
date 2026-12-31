@@ -2,6 +2,15 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## Próxima versión (sin publicar)
+
+### Corregido
+
+- **Tabla periódica al día** (aplicación Atomic). Las masas atómicas son las vigentes de la IUPAC, con las revisiones de 2024 de gadolinio, lutecio y circonio. Los elementos sin masa estándar muestran el isótopo más duradero según la lista de diciembre de 2026.
+- Nombres de elementos mal traducidos: el plomo aparecía como "Dirigir", el yodo como "Indino" y el rutenio como "Ruhemio", entre otros. También en los demás idiomas.
+- Neutrones de 25 elementos, que no correspondían al isótopo más abundante o más duradero; configuración electrónica de paladio, gadolinio, platino y oro; y electronegatividad de cobalto y níquel, que estaban intercambiadas.
+- Los elementos sin electronegatividad conocida muestran "-" en lugar de "-1".
+
 ## 0.24 (sin publicar)
 
 ### Nuevo
