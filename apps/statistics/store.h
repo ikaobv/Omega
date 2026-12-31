@@ -38,6 +38,7 @@ public:
   double variance(int series) const;
   double standardDeviation(int series) const;
   double sampleStandardDeviation(int series) const;
+  double sampleVariance(int series) const;
   double firstQuartile(int series) const;
   double thirdQuartile(int series) const;
   double quartileRange(int series) const;
@@ -45,6 +46,28 @@ public:
   double sum(int series) const;
   double squaredValueSum(int series) const;
   double squaredOffsettedValueSum(int series, double offset) const;
+
+  /* Fill the arrays, of size k_maxNumberOfPairs, with the values that have a
+   * frequency, in increasing order and without repetition. Return how many. */
+  int distinctValues(int series, double * values, double * frequencies) const;
+  /* The values with the largest frequency. There is none when several values
+   * all have the same frequency. frequency can be null. */
+  int modes(int series, double * modes, double * frequency) const;
+
+  /* What the box plot shows, from left to right: the low outliers, the five
+   * numbers and the high outliers. An outlier is more than 1.5 interquartile
+   * range away from the box, and the whiskers end at the last values which are
+   * not outliers. */
+  struct BoxSummary {
+    double values[k_maxNumberOfPairs + 5];
+    int numberOfLowOutliers;
+    int numberOfHighOutliers;
+    int numberOfValues() const { return numberOfLowOutliers + 5 + numberOfHighOutliers; }
+    bool isOutlier(int i) const { return i < numberOfLowOutliers || i >= numberOfLowOutliers + 5; }
+    // 0 is the end of the left whisker, 4 that of the right one
+    double fiveNumbers(int i) const { return values[numberOfLowOutliers + i]; }
+  };
+  void boxSummary(int series, BoxSummary * summary) const;
   constexpr static double k_maxNumberOfBars = 10000.0;
   constexpr static float k_displayTopMarginRatio = 0.1f;
   constexpr static float k_displayRightMarginRatio = 0.04f;

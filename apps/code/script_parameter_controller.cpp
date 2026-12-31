@@ -7,6 +7,7 @@ namespace Code {
 ScriptParameterController::ScriptParameterController(Responder * parentResponder, I18n::Message title, MenuController * menuController) :
   ViewController(parentResponder),
   m_pageTitle(title),
+  m_editScript(I18n::Message::EditScript),
   m_executeScript(I18n::Message::ExecuteScript),
   m_renameScript(I18n::Message::Rename),
   m_autoImportScript(I18n::Message::AutoImportScript),
@@ -38,30 +39,34 @@ bool ScriptParameterController::handleEvent(Ion::Events::Event event) {
     switch (selectedRow()) {
       case 0:
         dismissScriptParameterController();
-        m_menuController->openConsoleWithScript(s);
+        m_menuController->editSelectedScript();
         return true;
       case 1:
         dismissScriptParameterController();
-        m_menuController->renameSelectedScript();
+        m_menuController->openConsoleWithScript(s);
         return true;
       case 2:
+        dismissScriptParameterController();
+        m_menuController->renameSelectedScript();
+        return true;
+      case 3:
         m_script.toggleAutoimportationStatus();
         m_selectableTableView.reloadData();
         m_menuController->reloadConsole();
         Container::activeApp()->setFirstResponder(&m_selectableTableView);
         return true;
-      case 3:{
+      case 4:{
         MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
         m_sizedisplaypercent = !m_sizedisplaypercent;
         GetScriptSize(myCell);
         return true;
       }
-      case 4:
+      case 5:
         dismissScriptParameterController();
         m_menuController->duplicateScript(s);
         m_menuController->reloadConsole();
         return true;
-      case 5:
+      case 6:
         dismissScriptParameterController();
         m_menuController->deleteScript(s);
         m_menuController->reloadConsole();
@@ -88,7 +93,7 @@ void ScriptParameterController::didBecomeFirstResponder() {
 HighlightCell * ScriptParameterController::reusableCell(int index) {
   assert(index >= 0);
   assert(index < k_totalNumberOfCell);
-  HighlightCell * cells[] = {&m_executeScript, &m_renameScript, &m_autoImportScript, &m_size, &m_duplicateScript, &m_deleteScript};
+  HighlightCell * cells[] = {&m_editScript, &m_executeScript, &m_renameScript, &m_autoImportScript, &m_size, &m_duplicateScript, &m_deleteScript};
   return cells[index];
 }
 

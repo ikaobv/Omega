@@ -240,8 +240,8 @@ KDColor MicroPython::Color::Parse(mp_obj_t input, Mode mode){
       NamedColor("pink", Palette::Pink),
       NamedColor("orange", Palette::Orange),
       NamedColor("purple", Palette::Purple),
-      NamedColor("gray", Palette::GrayDark),
-      NamedColor("grey", Palette::GrayDark),
+      NamedColor("gray", KDColor::RGB24(0xa7a7a7)),
+      NamedColor("grey", KDColor::RGB24(0xa7a7a7)),
       NamedColor("cyan", Palette::Cyan),
       NamedColor("magenta", Palette::Magenta)
     };

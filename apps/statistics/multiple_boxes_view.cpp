@@ -5,11 +5,11 @@ using namespace Shared;
 
 namespace Statistics {
 
-MultipleBoxesView::MultipleBoxesView(Store * store, BoxView::Quantile * selectedQuantile) :
+MultipleBoxesView::MultipleBoxesView(Store * store, int * selectedValue) :
   MultipleDataView(store),
-  m_boxView1(store, 0, nullptr, selectedQuantile, DoublePairStore::colorOfSeriesAtIndex(0), DoublePairStore::colorLightOfSeriesAtIndex(0)),
-  m_boxView2(store, 1, nullptr, selectedQuantile, DoublePairStore::colorOfSeriesAtIndex(1), DoublePairStore::colorLightOfSeriesAtIndex(1)),
-  m_boxView3(store, 2, nullptr, selectedQuantile, DoublePairStore::colorOfSeriesAtIndex(2), DoublePairStore::colorLightOfSeriesAtIndex(2)),
+  m_boxView1(store, 0, nullptr, selectedValue, DoublePairStore::colorOfSeriesAtIndex(0), DoublePairStore::colorLightOfSeriesAtIndex(0)),
+  m_boxView2(store, 1, nullptr, selectedValue, DoublePairStore::colorOfSeriesAtIndex(1), DoublePairStore::colorLightOfSeriesAtIndex(1)),
+  m_boxView3(store, 2, nullptr, selectedValue, DoublePairStore::colorOfSeriesAtIndex(2), DoublePairStore::colorLightOfSeriesAtIndex(2)),
   m_axisView(store),
   m_bannerView()
 {

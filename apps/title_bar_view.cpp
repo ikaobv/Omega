@@ -33,6 +33,8 @@ TitleBarView::TitleBarView() :
 {
   setClock(Ion::RTC::dateTime().tm_hour, Ion::RTC::dateTime().tm_min, m_clockEnabled);
   m_examModeIconView.setImage(ImageStore::ExamIcon);
+  // It is drawn on the title bar, whose color is always the same
+  m_examModeIconView.setAdaptedToDarkMode(false);
 }
 
 void TitleBarView::drawRect(KDContext * ctx, KDRect rect) const {
@@ -75,16 +77,12 @@ bool TitleBarView::setClock(int hours, int mins, bool enabled) {
   return changed;
 }
 
-bool TitleBarView::setChargeState(Ion::Battery::Charge chargeState) {
-  return m_batteryView.setChargeState(chargeState);
+bool TitleBarView::setBatteryPercentage(Ion::Battery::Percentage percentage) {
+  return m_batteryView.setPercentage(percentage);
 }
 
 bool TitleBarView::setIsCharging(bool isCharging) {
   return m_batteryView.setIsCharging(isCharging);
-}
-
-bool TitleBarView::setIsPlugged(bool isPlugged) {
-  return m_batteryView.setIsPlugged(isPlugged);
 }
 
 bool TitleBarView::setShiftAlphaLockStatus(Ion::Events::ShiftAlphaStatus status) {

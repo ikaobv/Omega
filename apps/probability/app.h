@@ -8,12 +8,14 @@
 #include "../shared/text_field_delegate_app.h"
 #include "distribution/binomial_distribution.h"
 #include "distribution/exponential_distribution.h"
+#include "distribution/hypergeometric_distribution.h"
 #include "distribution/normal_distribution.h"
 #include "distribution/poisson_distribution.h"
 #include "distribution/uniform_distribution.h"
 #include "calculation/left_integral_calculation.h"
 #include "calculation/right_integral_calculation.h"
 #include "calculation/finite_integral_calculation.h"
+#include "inference/menu_controller.h"
 #include "../shared/shared_app.h"
 
 constexpr static size_t max(const int * data, int seed = 0) {
@@ -45,11 +47,12 @@ public:
     void reset() override;
     Distribution * distribution();
     Calculation * calculation();
+    Inference * inference() { return &m_inference; }
     Page activePage();
     void setActivePage(Page activePage);
 
   private:
-    constexpr static int k_distributionSizes[] = {sizeof(BinomialDistribution),sizeof(ExponentialDistribution), sizeof(NormalDistribution), sizeof(PoissonDistribution), sizeof(UniformDistribution), 0};
+    constexpr static int k_distributionSizes[] = {sizeof(BinomialDistribution),sizeof(ExponentialDistribution), sizeof(NormalDistribution), sizeof(PoissonDistribution), sizeof(UniformDistribution), sizeof(HypergeometricDistribution), 0};
     constexpr static size_t k_distributionSize = max(k_distributionSizes);
     constexpr static int k_calculationSizes[] = {sizeof(LeftIntegralCalculation),sizeof(FiniteIntegralCalculation), sizeof(RightIntegralCalculation), 0};
     constexpr static size_t k_calculationSize = max(k_calculationSizes);
@@ -58,7 +61,7 @@ public:
     void initializeDistributionAndCalculation();
 
 #if __EMSCRIPTEN__
-    constexpr static int k_distributionAlignments[] = {alignof(BinomialDistribution),alignof(ExponentialDistribution), alignof(NormalDistribution), alignof(PoissonDistribution), alignof(UniformDistribution), 0};
+    constexpr static int k_distributionAlignments[] = {alignof(BinomialDistribution),alignof(ExponentialDistribution), alignof(NormalDistribution), alignof(PoissonDistribution), alignof(UniformDistribution), alignof(HypergeometricDistribution), 0};
     constexpr static size_t k_distributionAlignment = max(k_distributionAlignments);
     constexpr static int k_calculationAlignments[] = {alignof(LeftIntegralCalculation),alignof(FiniteIntegralCalculation), alignof(RightIntegralCalculation), 0};
     constexpr static size_t k_calculationAlignment = max(k_calculationAlignments);
@@ -68,6 +71,7 @@ public:
     char m_distribution[k_distributionSize];
     char m_calculation[k_calculationSize];
 #endif
+    Inference m_inference;
     Page m_activePage;
   };
   static App * app() {
@@ -79,6 +83,8 @@ private:
   App(Snapshot * snapshot);
   CalculationController m_calculationController;
   ParametersController m_parametersController;
+  InferenceFormController m_inferenceFormController;
+  InferenceMenuController m_inferenceMenuController;
   DistributionController m_distributionController;
   StackViewController m_stackViewController;
 };

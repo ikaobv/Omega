@@ -5,6 +5,7 @@
 #include "qwerty_image.h"
 #include "qwerty_layout.h"
 
+#include <algorithm>
 #include <assert.h>
 #include <string.h>
 
@@ -20,6 +21,7 @@ static constexpr int k_noKey = -1;
 static constexpr int k_screenHeight = 240;
 
 static bool sShown = false;
+static bool sDark = false;
 static ShiftState sShiftState = ShiftState::Off;
 static int sPressedKey = k_noKey;
 static u64 sNextRepetition = 0;
@@ -28,11 +30,12 @@ static u64 sPendingEventTime = 0;
 
 static_assert(sizeof(k_qwertyImages[0]) == 320 * k_screenHeight, "The pictures should fill the bottom screen");
 
-static void darken(u8 * framebuffer, const QwertyKey & key) {
+// The key becomes closer to gray: darker, or lighter in dark mode
+static void showPressed(u8 * framebuffer, const QwertyKey & key) {
   for (int x = key.x; x < key.x + key.width; x++) {
     u8 * pixel = framebuffer + 3 * (x * k_screenHeight + k_screenHeight - key.y - key.height);
     for (int i = 0; i < 3 * key.height; i++) {
-      pixel[i] = pixel[i] * 5 / 8;
+      pixel[i] = pixel[i] * 5 / 8 + (sDark ? 96 : 0);
     }
   }
 }
@@ -86,26 +89,51 @@ void setShown(bool shown) {
   Simulator::Main::setNeedsRefresh();
 }
 
+void setDark(bool dark) {
+  sDark = dark;
+  Simulator::Main::setNeedsRefresh();
+}
+
 }
 
 namespace Simulator {
 namespace TouchKeyboard {
 
+bool isDark() {
+  return sDark;
+}
+
+void invertLightness(const u8 * source, u8 * destination) {
+  int offset = 255 - std::max(std::max(source[0], source[1]), source[2]) - std::min(std::min(source[0], source[1]), source[2]);
+  for (int i = 0; i < 3; i++) {
+    destination[i] = source[i] + offset;
+  }
+}
+
 void draw(u8 * framebuffer) {
   const unsigned char * source = k_qwertyImages[sShiftState == ShiftState::Off ? 0 : 1];
+  constexpr int k_numberOfColors = sizeof(k_qwertyPalette) / sizeof(k_qwertyPalette[0]);
+  u8 palette[k_numberOfColors][3];
+  for (int i = 0; i < k_numberOfColors; i++) {
+    if (sDark) {
+      invertLightness(k_qwertyPalette[i], palette[i]);
+    } else {
+      memcpy(palette[i], k_qwertyPalette[i], sizeof(palette[i]));
+    }
+  }
   for (size_t i = 0; i < sizeof(k_qwertyImages[0]); i++) {
-    const unsigned char * color = k_qwertyPalette[source[i]];
+    const u8 * color = palette[source[i]];
     framebuffer[3 * i] = color[0];
     framebuffer[3 * i + 1] = color[1];
     framebuffer[3 * i + 2] = color[2];
   }
   if (sPressedKey != k_noKey) {
-    darken(framebuffer, k_qwertyKeys[sPressedKey]);
+    showPressed(framebuffer, k_qwertyKeys[sPressedKey]);
   }
   if (sShiftState == ShiftState::Locked) {
     for (const QwertyKey & key : k_qwertyKeys) {
       if (key.action == QwertyKey::Action::Shift) {
-        darken(framebuffer, key);
+        showPressed(framebuffer, key);
       }
     }
   }

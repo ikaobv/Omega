@@ -52,17 +52,19 @@ const char * TabViewController::ContentView::className() const {
 }
 #endif
 
-TabViewController::TabViewController(Responder * parentResponder, TabViewDataSource * dataSource, ViewController * one, ViewController * two, ViewController * three, ViewController * four) :
+TabViewController::TabViewController(Responder * parentResponder, TabViewDataSource * dataSource, ViewController * one, ViewController * two, ViewController * three, ViewController * four, ViewController * five) :
   ViewController(parentResponder),
   m_dataSource(dataSource)
 {
   assert(one != nullptr);
   assert(two != nullptr || (three == nullptr && four == nullptr));
   assert(three != nullptr || four == nullptr);
+  assert(four != nullptr || five == nullptr);
   m_children[0] = one;
   m_children[1] = two;
   m_children[2] = three;
   m_children[3] = four;
+  m_children[4] = five;
 
   m_numberOfChildren = 0;
   while (m_numberOfChildren < k_maxNumberOfChildren && m_children[m_numberOfChildren] != nullptr) {

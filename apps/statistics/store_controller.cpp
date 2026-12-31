@@ -69,4 +69,18 @@ bool StoreController::setDataAtLocation(double floatBody, int columnIndex, int r
   return Shared::StoreController::setDataAtLocation(floatBody, columnIndex, rowIndex);
 }
 
+#if ION_QR_SCANNER
+I18n::Message StoreController::checkData(const QR::DataTable * table) const {
+  bool hasFrequencies = table->numberOfColumns() > 1;
+  double sum = 0.0;
+  for (int i = 0; i < table->numberOfRows() && hasFrequencies; i++) {
+    if (table->value(i, 1) < 0.0) {
+      return I18n::Message::QRDataUnsuitable;
+    }
+    sum += table->value(i, 1);
+  }
+  return hasFrequencies && sum == 0.0 ? I18n::Message::QRDataUnsuitable : I18n::Message::Default;
+}
+#endif
+
 }

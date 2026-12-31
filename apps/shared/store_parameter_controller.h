@@ -40,7 +40,11 @@ protected:
   SelectableTableView m_selectableTableView;
 private:
   virtual I18n::Message sortMessage() { return m_xColumnSelected ? I18n::Message::SortValues : I18n::Message::SortSizes; }
+#if ION_QR_SCANNER
+  constexpr static int k_totalNumberOfCell = 4;
+#else
   constexpr static int k_totalNumberOfCell = 3;
+#endif
   MessageTableCell m_cells[k_totalNumberOfCell];
   StoreController * m_storeController;
   bool m_xColumnSelected;

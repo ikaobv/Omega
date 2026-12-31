@@ -2,12 +2,15 @@ apps += Probability::App
 app_headers += apps/probability/app.h
 
 app_probability_test_src = $(addprefix apps/probability/,\
+  inference/inference.cpp \
   distribution/binomial_distribution.cpp \
   distribution/chi_squared_distribution.cpp \
   distribution/fisher_distribution.cpp \
   distribution/geometric_distribution.cpp \
   distribution/helper.cpp \
+  distribution/hypergeometric_distribution.cpp \
   distribution/hypergeometric_function.cpp\
+  distribution/negative_binomial_distribution.cpp \
   distribution/distribution.cpp \
   distribution/regularized_gamma.cpp \
   distribution/student_distribution.cpp \
@@ -33,6 +36,10 @@ app_probability_src = $(addprefix apps/probability/,\
   distribution/uniform_distribution.cpp \
   distribution_controller.cpp \
   distribution_curve_view.cpp \
+  inference/form_controller.cpp \
+  inference/menu_controller.cpp \
+  inference/result_controller.cpp \
+  inference/table_controller.cpp \
   parameters_controller.cpp \
   responder_image_cell.cpp \
 )
@@ -45,6 +52,7 @@ i18n_files += $(call i18n_with_universal_for,probability/base)
 tests_src += $(addprefix apps/probability/test/,\
   hypergeometric_function.cpp\
   distributions.cpp\
+  inference.cpp \
   regularized_gamma.cpp \
 )
 
@@ -62,11 +70,17 @@ $(eval $(call depends_on_image,apps/probability/distribution_controller.cpp,$(ad
   focused_exponential_icon.png \
   focused_fisher_icon.png \
   focused_geometric_icon.png \
+  focused_hypergeometric_icon.png \
+  focused_inference_icon.png \
+  focused_negative_binomial_icon.png \
   focused_normal_icon.png \
   focused_poisson_icon.png \
   focused_student_icon.png \
   focused_uniform_icon.png \
   geometric_icon.png \
+  hypergeometric_icon.png \
+  inference_icon.png \
+  negative_binomial_icon.png \
   normal_icon.png \
   poisson_icon.png \
   student_icon.png \

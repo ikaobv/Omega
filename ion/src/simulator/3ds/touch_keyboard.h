@@ -12,6 +12,11 @@ namespace TouchKeyboard {
 // The bottom screen is stored column by column, from bottom to top, in BGR
 void draw(u8 * framebuffer);
 
+// Of both keyboards
+bool isDark();
+// The colors have 3 bytes. White and black are swapped, red stays red.
+void invertLightness(const u8 * source, u8 * destination);
+
 /* Keys don't go through Keyboard::scan() because it can't hold every character:
  * they give an event, returned by popPendingEvent. */
 void touchDown(int x, int y);

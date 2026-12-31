@@ -11,13 +11,13 @@ namespace QR {
  * The codes of herramientas/generador-qr.html begin with a header of ASCII
  * characters, followed by a part of the content:
  *
- *   | "DI1" | type: 'L' or 'P' | CRC32: 8 digits | part: 2 | parts: 2 | bytes |
+ *   | "DI1" | type: L, P or D | CRC32: 8 digits | part: 2 | parts: 2 | bytes |
  *
  * Numbers are hexadecimal, in upper case, and the first part is 0. The CRC32,
  * the one of zip and PNG files, is that of the whole content: it identifies
  * what the part belongs to, and tells whether the result is right. The content
  * is a formula for 'L'. For 'P' it's the name of the script, without extension,
- * a line feed and the script. All parts but the last have the same length.
+ * a line feed and the script. For 'D' it's a table, see DataTable. All parts but the last have the same length.
  *
  * Any other code is taken as a whole. */
 
@@ -26,7 +26,8 @@ public:
   enum class Type {
     None,
     Latex,
-    Python
+    Python,
+    Data
   };
   enum class Status {
     AlreadyKnown,
@@ -40,9 +41,12 @@ public:
   static constexpr int k_maxNumberOfParts = 255;
   static constexpr size_t k_maxNameSize = 16;
 
-  Payload() { reset(); }
+  Payload() : m_expectedType(Type::None) { reset(); }
   Payload(const Payload &) = delete;
   void reset();
+  /* What a code without header is, instead of guessing it. Not changed by
+   * reset. */
+  void setExpectedType(Type type) { m_expectedType = type; }
   Status add(const char * code, size_t length);
   Type type() const { return m_type; }
   int numberOfParts() const { return m_numberOfParts; }
@@ -73,6 +77,7 @@ private:
   int m_numberOfParts;
   int m_numberOfReadParts;
   Type m_type;
+  Type m_expectedType;
 };
 
 }

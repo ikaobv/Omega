@@ -24,7 +24,7 @@ public:
   Responder * defaultController() override;
 
   // TableViewDataSource
-  int numberOfRows() const override { return k_totalNumberOfRows; }
+  int numberOfRows() const override;
   int numberOfColumns() const override;
   void willDisplayCellAtLocation(HighlightCell * cell, int i, int j) override;
   KDCoordinate columnWidth(int i) override;
@@ -43,7 +43,8 @@ public:
   bool handleEvent(Ion::Events::Event event) override;
   void didBecomeFirstResponder() override;
 private:
-  static constexpr int k_totalNumberOfRows = 15;
+  // Including the titles, and without the modes that come next
+  static constexpr int k_numberOfFixedRows = 16;
   static constexpr int k_maxNumberOfDisplayableRows = 11;
   static constexpr int k_numberOfCalculationCells = 3 * k_maxNumberOfDisplayableRows;
   static constexpr int k_numberOfSeriesTitleCells = 3;

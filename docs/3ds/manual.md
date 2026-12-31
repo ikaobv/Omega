@@ -21,8 +21,9 @@ Delta integrale convierte la consola en una calculadora gráfica. Este manual ex
 8. [Laboratorio](#laboratorio)
 9. [Python](#python)
 10. [Importar por QR](#importar-por-qr)
-11. [Las demás aplicaciones](#las-demás-aplicaciones)
-12. [Solución de problemas](#solución-de-problemas)
+11. [Estadística, Regresión, Sucesión y Probabilidad](#estadística-regresión-sucesión-y-probabilidad)
+12. [Las demás aplicaciones](#las-demás-aplicaciones)
+13. [Solución de problemas](#solución-de-problemas)
 
 ## Instalar y abrir
 
@@ -62,9 +63,9 @@ Desde la versión 0.23, la aplicación guarda sola tus datos en la microSD, un p
 | --- | --- |
 | [Scripts de Python](#dónde-se-guardan-los-scripts) | Historial de Cálculo y pila de RPN |
 | Funciones, superficies, sucesiones y ecuaciones, con su color y su intervalo | Encuadre y giro de las gráficas |
-| Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad |
+| Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad, incluidos los contrastes |
 | Datos de Estadística, Regresión (también 3D), Matrices y Laboratorio | Resultados y pasos de Matrices: vuelve a calcularlos |
-| Configuración: ángulos, formatos, idioma, tipografía | |
+| Configuración: ángulos, formatos, idioma, tipografía, modo oscuro, diferencia de hora con la consola | Brillo |
 
 Está todo en la carpeta `3ds/delta-integrale` de la microSD: los scripts en `scripts`, y lo demás en `session.txt`. Para tener una copia, copia esa carpeta al PC con la aplicación cerrada.
 
@@ -246,11 +247,14 @@ La primera línea inferior da el resultado y la segunda recuerda los botones que
 
 ## Python
 
+> En la 0.24 y anteriores no está el botón **Añadir archivo desde QR**, **A** edita el script y se ejecuta desde el menú `···`.
+
 La aplicación **Python** abre la lista de scripts con cuatro ejemplos.
 
 - **Crear:** baja hasta **Agregar un archivo**, pulsa **A** y escribe el nombre.
-- **Editar:** selecciona el script y pulsa **A**. Con **B** vuelves a la lista.
-- **Ejecutar:** selecciona los tres puntos `···` a la derecha del nombre, pulsa **A** y elige **Ejecutar el archivo**. En ese menú también puedes renombrar, duplicar y eliminar.
+- **Añadir desde un QR:** baja hasta los botones, elige **Añadir archivo desde QR** y pulsa **A**. Apunta al código, revisa el script y pulsa **A** para guardarlo: queda seleccionado en la lista, listo para ejecutarlo. [Cómo crear el QR](#importar-por-qr).
+- **Ejecutar:** selecciona el script y pulsa **A**. Con **B** vuelves a la lista.
+- **Editar:** selecciona los tres puntos `···` a la derecha del nombre, pulsa **A** y elige **Editar el archivo**. Con **B** vuelves a la lista, y con **A** lo ejecutas. En ese menú también puedes renombrar, duplicar y eliminar.
 - **Probar órdenes sueltas:** elige **Interprete de comandos**.
 - **Detener un script:** pulsa **B**.
 
@@ -269,7 +273,7 @@ Al eliminar un script en la calculadora se borra también su archivo. Los ejempl
 
 ## Importar por QR
 
-Pasa fórmulas de LaTeX y scripts de Python del PC o el móvil a la consola, usando su cámara trasera.
+Pasa fórmulas de LaTeX, scripts de Python y tablas de datos del PC o el móvil a la consola, usando su cámara trasera.
 
 ### 1. Crea el código
 
@@ -277,7 +281,7 @@ Abre [generador-qr.html](../../herramientas/generador-qr.html) en GitHub, pulsa 
 
 ![Página del generador de QR](manual/generador-qr.png)
 
-1. Elige **LaTeX** o **Python**.
+1. Elige **LaTeX**, **Python** o **Datos**.
 2. Pega el texto o usa **Abrir archivo**. Si es un script, ponle nombre.
 3. Deja el código a la vista. Los textos largos se reparten en varios QR que van cambiando solos.
 
@@ -302,6 +306,8 @@ También sirven los QR hechos con otras páginas o aplicaciones, si contienen di
 
 Si ya existe un script con ese nombre, el nuevo recibe un número, por ejemplo `raices2.py`. En el intérprete solo se pueden insertar scripts de una línea.
 
+Para añadir un script nuevo no hace falta la Caja de herramientas: en la lista de scripts de **Python**, usa el botón **Añadir archivo desde QR**. Desde ahí solo se importan scripts, no fórmulas.
+
 ### Qué LaTeX se puede importar
 
 | Tipo | Ejemplos |
@@ -318,9 +324,62 @@ Si ya existe un script con ese nombre, el nuevo recibe un número, por ejemplo `
 - En Python, la fórmula se escribe con su sintaxis (`x**2`, `sqrt(x)`). Ahí no se convierten integrales, derivadas ni productos con `\prod`.
 - Antes de calcular fórmulas con senos o cosenos, comprueba si necesitas [radianes](#primeros-pasos).
 
+### Tablas de datos
+
+Lo siguiente llega con la próxima versión.
+
+1. En la página, elige **Datos** y pega una o dos columnas de números, copiadas de una hoja de cálculo o escritas con `;`, comas o espacios entre ellas. También se abren archivos `.csv`. La primera línea puede tener títulos.
+2. Mira debajo del QR cuántas filas y columnas ha entendido. Si no es lo que esperabas, elige en **Decimales** si usas punto o coma.
+3. En la consola, abre **Estadística** o **Regresión**, pulsa **A** sobre el título de una columna y elige **Importar por QR**. Los datos importados sustituyen a los de esa serie.
+
+En Estadística, la segunda columna son las frecuencias; si solo hay una, todas valen 1. Regresión necesita dos columnas, X e Y. Caben 100 filas.
+
 ### Límites
 
 Un script puede ocupar hasta 24 KB y 999 líneas, y debe caber en la memoria de la calculadora: 32 KB compartidos entre todos los scripts y funciones. La importación está bloqueada en el modo examen.
+
+## Estadística, Regresión, Sucesión y Probabilidad
+
+Estas aplicaciones vienen de Epsilon y Omega. Aquí están las herramientas que añade este fork en la próxima versión.
+
+![Frecuencias acumuladas, residuos, telaraña y contraste de hipótesis](manual/estadistica.png)
+
+### Estadística
+
+- **Acumulada** es una pestaña nueva. La gráfica muestra qué parte de los datos no supera cada valor; izquierda y derecha pasan de un valor a otro. **Tabla**, arriba, muestra las frecuencias y sus sumas.
+- **Medidas** añade la varianza muestral y la moda, con su frecuencia. Si hay varias modas aparecen todas, y si todos los valores tienen la misma frecuencia no hay moda.
+- **Caja** separa los valores atípicos y los dibuja como puntos: son los que están a más de 1.5 veces el rango intercuartil de la caja. Los bigotes acaban en el último valor que no es atípico.
+
+### Regresión
+
+En **Gráfico**, pulsa **A** para abrir las opciones de la curva:
+
+- **Gráfica de residuos:** la diferencia entre cada punto y la curva. Si los residuos tienen una forma clara, otro modelo puede ser mejor.
+- **Llevar a Función:** añade la ecuación a la aplicación Función, donde puedes derivarla, integrarla o buscar sus raíces.
+- **Comparar modelos:** ordena todos los modelos por su R². **A** usa el elegido. Un modelo con más coeficientes tiene casi siempre un R² mayor, sin que por eso sea mejor.
+
+### Sucesión
+
+En **Gráfico**, pulsa **A** para abrir las opciones de la sucesión:
+
+- **Diagrama de telaraña:** para recurrencias de orden uno que no dependan de n, como `u(n+1)=0.5·u(n)+1`. Derecha avanza un paso y **A**, diez.
+- **Límite y tipo:** dice si es aritmética, geométrica u otra, si crece o decrece y cuál es su límite. Se calcula con los primeros términos: es una estimación, no una demostración.
+
+### Probabilidad
+
+- **Hipergeométrica:** éxitos al sacar `n` elementos, sin devolverlos, de una población de `N` en la que hay `K` éxitos.
+- **Binomial negativa:** número de intentos hasta conseguir `r` éxitos. Cuenta todos los intentos, no solo los fallos.
+- **Contrastes e intervalos**, al final de la lista:
+
+| Contraste | Cuándo usarlo |
+| --- | --- |
+| Media, σ conocida o desconocida | Comparar una media con un valor |
+| Dos medias, σ conocidas o desconocidas | Comparar dos muestras independientes. Con σ desconocidas usa el método de Welch |
+| Proporción y dos proporciones | Comparar porcentajes de éxitos |
+| Bondad de ajuste | Ver si unas frecuencias siguen las esperadas |
+| Independencia | Ver si las filas y las columnas de una tabla están relacionadas |
+
+Rellena los datos, elige la hipótesis alternativa **H1** y el nivel de significación, y pulsa **Calcular**. El resultado da el estadístico, el valor p y la decisión, y en medias y proporciones también el intervalo de confianza. En medias, pulsa **A** sobre **Datos** para tomarlos de una serie de Estadística. Si aparece el aviso de frecuencias menores de 5, no te fíes del resultado: hacen falta más datos.
 
 ## Las demás aplicaciones
 
@@ -330,17 +389,28 @@ Vienen de Epsilon y Omega y funcionan igual que en ellas.
 | --- | --- |
 | Cálculo | Operaciones, fracciones, unidades, números complejos y cálculo simbólico |
 | RPN | Calculadora de notación polaca inversa |
-| Estadística | Histograma, diagrama de caja y medidas de una serie |
-| Probabilidad | Distribuciones binomial, normal, Poisson, Student y otras |
+| Estadística | Histograma, diagrama de caja, [frecuencias acumuladas](#estadística) y medidas de una serie |
+| Probabilidad | Distribuciones binomial, normal, Poisson, Student y otras, y [contrastes de hipótesis](#probabilidad) |
 | Ecuaciones | Ecuaciones y sistemas |
 | Atomic | Tabla periódica |
 | Sucesión | Sucesiones explícitas y recurrentes, con gráfico y tabla |
 | Regresión | Ajuste de curvas en 2D, además de la pestaña 3D |
-| Configuración | Ángulos, formato de los resultados, idioma y tipografía de Python |
+| Configuración | Ángulos, formato de los resultados, idioma, brillo, modo oscuro, fecha y hora, y tipografía de Python |
 
 El [manual de NumWorks](https://www.numworks.com/manual/), en inglés, las explica con detalle. Describe una versión más reciente que la base de este fork, así que algunas pantallas cambian.
 
-El **brillo** de Configuración no tiene efecto en la 3DS: usa el del menú HOME. El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Lo guardado en la microSD no se borra: tus datos vuelven al salir de ese modo o al abrir de nuevo la aplicación. Lo que crees durante el examen solo se guarda si sales del modo antes de cerrar. Si creaste algo con el mismo nombre que una función o variable tuya, vuelve la tuya.
+### Pantalla, batería y reloj
+
+Lo siguiente llega con la 0.25. En la 0.24 y anteriores no hay modo oscuro, y el brillo y el cambio de hora de Configuración no tienen efecto.
+
+- **Modo oscuro:** actívalo en **Configuración > Modo oscuro**. Cambia todas las aplicaciones y los teclados de la pantalla táctil. Los dibujos hechos con Python mantienen el fondo blanco.
+- **Brillo:** el de Configuración vale mientras usas la aplicación. Al salir o ir al menú HOME vuelve el de la consola. En los modelos que no permiten leerlo no tiene efecto: usa el del menú HOME.
+- **Fecha y hora:** cambiarlas en Configuración solo afecta a la calculadora, no al reloj de la consola.
+- **Batería:** arriba a la derecha está el porcentaje, con un rayo si está cargando. El `.cia` muestra el valor exacto. El `.3dsx` no puede leerlo y muestra el tramo: `>60%` significa entre 61 y 100.
+
+### Modo examen
+
+El **modo examen** borra tus datos al activarse y no tiene validez oficial en la consola. Lo guardado en la microSD no se borra: tus datos vuelven al salir de ese modo o al abrir de nuevo la aplicación. Lo que crees durante el examen solo se guarda si sales del modo antes de cerrar. Si creaste algo con el mismo nombre que una función o variable tuya, vuelve la tuya.
 
 ## Solución de problemas
 

@@ -4,7 +4,9 @@
 #include <escher.h>
 #include "store.h"
 #include "../shared/curve_view_cursor.h"
+#include "comparison_controller.h"
 #include "go_to_parameter_controller.h"
+#include "residual_controller.h"
 
 namespace Regression {
 
@@ -31,11 +33,22 @@ public:
 private:
   constexpr static int k_regressionCellType = 0;
   constexpr static int k_parameterCelltype = 1;
-  constexpr static int k_numberOfParameterCells = 2;
+  enum class Row {
+    XPrediction,
+    YPrediction,
+    Residuals,
+    CopyToGraph,
+    Comparison,
+    Regression
+  };
+  constexpr static int k_numberOfParameterCells = static_cast<int>(Row::Regression);
+  void copyToGraph();
   MessageTableCellWithChevron m_parameterCells[k_numberOfParameterCells];
   MessageTableCellWithChevronAndExpression m_changeRegressionCell;
   SelectableTableView m_selectableTableView;
   GoToParameterController m_goToParameterController;
+  ResidualController m_residualController;
+  ComparisonController m_comparisonController;
   Store * m_store;
   GraphController * m_graphController;
 };

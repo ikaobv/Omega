@@ -12,6 +12,7 @@ public:
   constexpr static KDCoordinate k_logisticCellHeight = 47;
   RegressionController(Responder * parentResponder, Store * store);
   void setSeries(int series) { m_series = series; }
+  static I18n::Message ModelName(Model::Type model);
   // ViewController
   const char * title() override;
   View * view() override { return &m_selectableTableView; }

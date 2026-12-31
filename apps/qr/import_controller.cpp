@@ -38,16 +38,28 @@ bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node,
   if (node->label() != I18n::Message::QRImport || (event != Ion::Events::OK && event != Ion::Events::EXE)) {
     return false;
   }
+  Container::activeApp()->dismissModalViewController();
+  OpenImportController(sender, target, delegate);
+  return true;
+}
+
+static void openImportController(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate, DataDelegate * dataDelegate) {
   App * app = Container::activeApp();
-  app->dismissModalViewController();
   if (GlobalPreferences::sharedGlobalPreferences()->isInExamMode()) {
     app->displayWarning(I18n::Message::ForbidenAppInExamMode1, I18n::Message::ForbidenAppInExamMode2);
-    return true;
+    return;
   }
   ImportController * controller = AppsContainer::sharedAppsContainer()->qrImportController();
-  controller->configure(sender, target, delegate);
+  controller->configure(sender, target, delegate, dataDelegate);
   app->displayModalViewController(controller, 0.0f, 0.0f);
-  return true;
+}
+
+void OpenImportController(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate) {
+  openImportController(sender, target, delegate, nullptr);
+}
+
+void OpenDataImportController(DataDelegate * delegate) {
+  openImportController(nullptr, LatexTarget::Calculator, nullptr, delegate);
 }
 
 /* View */
@@ -177,11 +189,15 @@ void ImportController::ContentView::drawResult(KDContext * ctx) const {
   KDCoordinate width = bounds().width() - 2 * k_margin;
   KDCoordinate y = k_titleHeight;
   bool isFormula = payload.type() == Payload::Type::Latex;
+  bool isData = payload.type() == Payload::Type::Data;
   if (payload.type() != Payload::Type::None) {
-    KDPoint p = ctx->drawString(isFormula ? "LaTeX" : "Python", KDPoint(k_margin, k_margin), k_font, Palette::AccentText, Palette::BackgroundHard);
+    KDPoint p = ctx->drawString(isFormula ? "LaTeX" : (isData ? I18n::translate(I18n::Message::QRData) : "Python"), KDPoint(k_margin, k_margin), k_font, Palette::AccentText, Palette::BackgroundHard);
     if (!isFormula && payload.name()[0] != 0) {
       p = ctx->drawString(payload.name(), p.translatedBy(KDPoint(2 * k_font->glyphSize().width(), 0)), k_font, Palette::PrimaryText, Palette::BackgroundHard);
       ctx->drawString(".py", p, k_font, Palette::PrimaryText, Palette::BackgroundHard);
+    }
+    if (isData && m_controller->canInsert()) {
+      ctx->drawString(I18n::translate(I18n::Message::QRReplaces), p.translatedBy(KDPoint(2 * k_font->glyphSize().width(), 0)), k_font, Palette::SecondaryText, Palette::BackgroundHard);
     }
   }
   if (m_controller->m_message != I18n::Message::Default) {
@@ -234,6 +250,8 @@ ImportController::ImportController() :
   m_view(this),
   m_sender(nullptr),
   m_delegate(nullptr),
+  m_dataDelegate(nullptr),
+  m_table(),
   m_target(LatexTarget::Calculator),
   m_state(State::Closed),
   m_message(I18n::Message::Default),
@@ -245,10 +263,12 @@ ImportController::ImportController() :
   static_assert(sizeof(sPicture) == ContentView::k_pictureWidth * ContentView::k_pictureHeight * sizeof(KDColor), "sPicture should have the size of the view");
 }
 
-void ImportController::configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate) {
+void ImportController::configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate, DataDelegate * dataDelegate) {
+  assert(sender != nullptr || delegate != nullptr || dataDelegate != nullptr);
   m_sender = sender;
   m_target = target;
   m_delegate = delegate;
+  m_dataDelegate = dataDelegate;
 }
 
 void ImportController::viewWillAppear() {
@@ -266,6 +286,7 @@ void ImportController::viewDidDisappear() {
 
 void ImportController::startScanning() {
   m_payload.reset();
+  m_payload.setExpectedType(importsOnlyScripts() ? Payload::Type::Python : (importsOnlyData() ? Payload::Type::Data : Payload::Type::None));
   m_message = I18n::Message::Default;
   m_details[0] = 0;
   m_firstRow = 0;
@@ -354,7 +375,11 @@ void ImportController::finishScanning() {
   m_state = State::Result;
   m_message = I18n::Message::Default;
   const char * text = m_payload.text();
-  if (m_payload.type() == Payload::Type::Python) {
+  if (importsOnlyData() != (m_payload.type() == Payload::Type::Data)) {
+    showMessage(importsOnlyData() ? I18n::Message::QRNotData : I18n::Message::QRDataElsewhere);
+    return;
+  }
+  if (m_payload.type() != Payload::Type::Latex) {
     m_numberOfRows = std::count(text, text + m_payload.textLength(), '\n');
     if (m_payload.textLength() > 0 && text[m_payload.textLength() - 1] != '\n') {
       m_numberOfRows++;
@@ -362,7 +387,21 @@ void ImportController::finishScanning() {
     constexpr int k_maxNumberOfRows = 999; // Those of a TextArea
     if (m_numberOfRows > k_maxNumberOfRows || m_payload.textLength() == 0) {
       showMessage(m_numberOfRows > 1 ? I18n::Message::QRTooLong : I18n::Message::QRCorrupted);
+      return;
     }
+    if (importsOnlyData()) {
+      I18n::Message error = m_table.parse(text);
+      if (error == I18n::Message::Default) {
+        error = m_dataDelegate->checkData(&m_table);
+      }
+      if (error != I18n::Message::Default) {
+        showMessage(error);
+      }
+    }
+    return;
+  }
+  if (importsOnlyScripts()) {
+    showMessage(I18n::Message::QRNotAScript);
     return;
   }
   I18n::Message error = ConvertLatex(text, m_target, m_formula, sizeof(m_formula), m_details, sizeof(m_details));
@@ -385,10 +424,10 @@ void ImportController::finishScanning() {
 }
 
 bool ImportController::canInsert() const {
-  if (m_state != State::Result) {
+  if (m_state != State::Result || importsOnlyScripts()) {
     return false;
   }
-  if (m_payload.type() == Payload::Type::Latex) {
+  if (m_payload.type() != Payload::Type::Python) {
     return true;
   }
   // The console takes a single line, and calculations aren't written in Python
@@ -404,6 +443,12 @@ void ImportController::close() {
 }
 
 void ImportController::insert() {
+  if (importsOnlyData()) {
+    // The table has to be active again to select its cells
+    close();
+    m_dataDelegate->importData(&m_table);
+    return;
+  }
   const char * text = m_payload.type() == Payload::Type::Latex ? m_formula : m_payload.text();
   bool isScript = m_payload.type() == Payload::Type::Python && m_numberOfRows > 1;
   bool success = isScript ? m_delegate->insertLines(m_sender, text) : m_sender->handleEventWithText(text, m_target == LatexTarget::Python, true);
@@ -446,8 +491,14 @@ void ImportController::createScript() {
   bool success = isFree
     && recordSize + sizeof(Ion::Storage::record_size_t) <= storage->availableSize()
     && storage->createRecordWithExtension(name, ScriptStore::k_scriptExtension, m_payload.scriptRecord(k_status), size) == Ion::Storage::Record::ErrorStatus::None;
+  if (success && importsOnlyScripts()) {
+    // The delegate selects the script, so it has to be the active one again
+    close();
+    m_delegate->didCreateScript(true);
+    return;
+  }
   if (m_delegate) {
-    m_delegate->didCreateScript();
+    m_delegate->didCreateScript(success);
   }
   if (success) {
     strlcpy(m_details, name, sizeof(m_details));
@@ -486,7 +537,7 @@ bool ImportController::handleEvent(Ion::Events::Event event) {
     createScript();
     return true;
   }
-  if ((event == Ion::Events::Up || event == Ion::Events::Down) && canCreateScript()) {
+  if ((event == Ion::Events::Up || event == Ion::Events::Down) && m_state == State::Result && m_payload.type() != Payload::Type::Latex) {
     int lastFirstRow = std::max(0, m_numberOfRows - m_view.numberOfTextRows());
     int firstRow = m_firstRow + (event == Ion::Events::Down ? 1 : -1);
     if (firstRow >= 0 && firstRow <= lastFirstRow) {

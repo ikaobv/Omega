@@ -3,7 +3,7 @@
 #include <algorithm>
 
 WarningController::ContentView::ContentView() :
-  SolidColorView(KDColorBlack),
+  SolidColorView(Palette::PrimaryText),
   m_textView1(KDFont::SmallFont, (I18n::Message)0, k_middleAlignment, k_middleAlignment, Palette::BackgroundHard, Palette::PrimaryText),
   m_textView2(KDFont::SmallFont, (I18n::Message)0, k_middleAlignment, (1.0f-k_shiftedAlignment), Palette::BackgroundHard, Palette::PrimaryText)
 {

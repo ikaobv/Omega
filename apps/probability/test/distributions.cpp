@@ -6,6 +6,8 @@
 #include "../distribution/binomial_distribution.h"
 #include "../distribution/chi_squared_distribution.h"
 #include "../distribution/geometric_distribution.h"
+#include "../distribution/hypergeometric_distribution.h"
+#include "../distribution/negative_binomial_distribution.h"
 #include "../distribution/student_distribution.h"
 #include "../distribution/fisher_distribution.h"
 
@@ -152,4 +154,55 @@ QUIZ_CASE(fisher_distribution) {
   assert_finite_integral_between_abscissas_is(&distribution, 1.0, 1.0, 0.0);
   assert_finite_integral_between_abscissas_is(&distribution, 2.0, 1.0, 0.0);
   assert_finite_integral_between_abscissas_is(&distribution, 1.0, 2.0, 0.19555555555555555);
+}
+
+QUIZ_CASE(hypergeometric_distribution) {
+  Probability::HypergeometricDistribution distribution;
+  distribution.setParameterAtIndex(50.0, 0);
+  distribution.setParameterAtIndex(5.0, 1);
+  distribution.setParameterAtIndex(10.0, 2);
+  // binomial(5,4)*binomial(45,6)/binomial(50,10)
+  assert_finite_integral_between_abscissas_is(&distribution, 4.0, 4.0, 0.0039645830580150654);
+  assert_finite_integral_between_abscissas_is(&distribution, 0.0, 1.0, 0.7418999792331363);
+  assert_finite_integral_between_abscissas_is(&distribution, 6.0, 6.0, 0.0);
+  assert_cumulative_distributive_function_direct_and_inverse_is(&distribution, 1.0, 0.7418999792331363);
+
+  // There are at least 3 successes, and at most 5
+  distribution.setParameterAtIndex(8.0, 0);
+  distribution.setParameterAtIndex(5.0, 1);
+  distribution.setParameterAtIndex(6.0, 2);
+  assert_finite_integral_between_abscissas_is(&distribution, 2.0, 2.0, 0.0);
+  assert_finite_integral_between_abscissas_is(&distribution, 3.0, 3.0, 0.35714285714285715);
+  assert_finite_integral_between_abscissas_is(&distribution, 3.0, 5.0, 1.0);
+
+  // The other parameters can't be greater than N
+  distribution.setParameterAtIndex(4.0, 0);
+  quiz_assert(distribution.parameterValueAtIndex(1) == 4.0 && distribution.parameterValueAtIndex(2) == 4.0);
+  quiz_assert(!distribution.authorizedValueAtIndex(5.0, 1));
+  quiz_assert(!distribution.authorizedValueAtIndex(0.0, 0));
+  quiz_assert(!distribution.authorizedValueAtIndex(1.5, 2));
+}
+
+QUIZ_CASE(negative_binomial_distribution) {
+  Probability::NegativeBinomialDistribution distribution;
+  distribution.setParameterAtIndex(3.0, 0);
+  distribution.setParameterAtIndex(0.5, 1);
+  assert_finite_integral_between_abscissas_is(&distribution, 2.0, 2.0, 0.0);
+  assert_finite_integral_between_abscissas_is(&distribution, 3.0, 3.0, 0.125);
+  assert_finite_integral_between_abscissas_is(&distribution, 5.0, 5.0, 0.1875);
+  assert_cumulative_distributive_function_direct_and_inverse_is(&distribution, 5.0, 0.5);
+
+  // The same as the geometric distribution
+  Probability::GeometricDistribution geometric;
+  geometric.setParameterAtIndex(0.3, 0);
+  distribution.setParameterAtIndex(1.0, 0);
+  distribution.setParameterAtIndex(0.3, 1);
+  for (int k = 1; k < 10; k++) {
+    quiz_assert(std::fabs(distribution.finiteIntegralBetweenAbscissas(k, k) - geometric.finiteIntegralBetweenAbscissas(k, k)) < 1e-12);
+  }
+
+  distribution.setParameterAtIndex(4.0, 0);
+  distribution.setParameterAtIndex(1.0, 1);
+  assert_finite_integral_between_abscissas_is(&distribution, 4.0, 4.0, 1.0);
+  assert_finite_integral_between_abscissas_is(&distribution, 5.0, 5.0, 0.0);
 }

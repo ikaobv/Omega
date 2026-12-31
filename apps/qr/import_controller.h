@@ -1,6 +1,7 @@
 #ifndef QR_IMPORT_CONTROLLER_H
 #define QR_IMPORT_CONTROLLER_H
 
+#include "data_table.h"
 #include "latex.h"
 #include "payload.h"
 #include <apps/i18n.h>
@@ -17,12 +18,17 @@ public:
   /* The edited script takes all the free space of the storage: give it back
    * before creating another one. */
   virtual void willCreateScript() = 0;
-  virtual void didCreateScript() = 0;
+  virtual void didCreateScript(bool success) = 0;
   virtual bool isEditingScript() const = 0; // Rather than using the console
   // Only when a script is edited. Return false if there is no room.
   virtual bool insertLines(InputEventHandler * editor, const char * text) = 0;
 };
 
+/* Without a sender, there is nowhere to insert anything: only scripts can be
+ * imported, and the view closes once one has been created. */
+void OpenImportController(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate);
+// Only a table of numbers can be imported
+void OpenDataImportController(DataDelegate * delegate);
 bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node, InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate = nullptr);
 
 /* Shows what the camera sees until something has been read, then the result and
@@ -31,7 +37,8 @@ bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node,
 class ImportController : public ViewController {
 public:
   ImportController();
-  void configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate);
+  // See OpenImportController
+  void configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate, DataDelegate * dataDelegate = nullptr);
   /* To be called many times per second. Return true if the view has changed. */
   bool scan();
   bool isScanning() const { return m_state == State::Scanning; }
@@ -88,6 +95,8 @@ private:
   void finishScanning();
   void showMessage(I18n::Message message);
   void close();
+  bool importsOnlyData() const { return m_dataDelegate != nullptr; }
+  bool importsOnlyScripts() const { return m_sender == nullptr && !importsOnlyData(); }
   bool canInsert() const;
   bool canCreateScript() const;
   void insert();
@@ -97,6 +106,8 @@ private:
   Payload m_payload;
   InputEventHandler * m_sender;
   ScriptDelegate * m_delegate;
+  DataDelegate * m_dataDelegate;
+  DataTable m_table;
   LatexTarget m_target;
   State m_state;
   I18n::Message m_message; // Default if there is none

@@ -226,6 +226,17 @@ double Store::determinationCoefficientForSeries(int series, Poincare::Context * 
   return m_determinationCoefficient[series];
 }
 
+double Store::determinationCoefficientWithModel(int series, Model::Type model, Poincare::Context * globalContext) {
+  if (numberOfPairsOfSeries(series) < regressionModel(static_cast<int>(model))->numberOfCoefficients()) {
+    return NAN;
+  }
+  Model::Type currentModel = m_regressionTypes[series];
+  setSeriesRegressionType(series, model);
+  double result = determinationCoefficientForSeries(series, globalContext);
+  setSeriesRegressionType(series, currentModel);
+  return result;
+}
+
 double Store::doubleCastedNumberOfPairsOfSeries(int series) const {
   return DoublePairStore::numberOfPairsOfSeries(series);
 }

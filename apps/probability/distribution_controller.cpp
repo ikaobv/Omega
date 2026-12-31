@@ -7,15 +7,21 @@
 #include "distribution/exponential_distribution.h"
 #include "distribution/fisher_distribution.h"
 #include "distribution/geometric_distribution.h"
+#include "distribution/hypergeometric_distribution.h"
+#include "distribution/negative_binomial_distribution.h"
 #include "distribution/normal_distribution.h"
 #include "distribution/poisson_distribution.h"
 #include "distribution/student_distribution.h"
 #include "distribution/uniform_distribution.h"
+#include "inference/menu_controller.h"
 #include "images/binomial_icon.h"
 #include "images/chi_squared_icon.h"
 #include "images/exponential_icon.h"
 #include "images/fisher_icon.h"
 #include "images/geometric_icon.h"
+#include "images/hypergeometric_icon.h"
+#include "images/inference_icon.h"
+#include "images/negative_binomial_icon.h"
 #include "images/normal_icon.h"
 #include "images/poisson_icon.h"
 #include "images/student_icon.h"
@@ -25,6 +31,9 @@
 #include "images/focused_exponential_icon.h"
 #include "images/focused_fisher_icon.h"
 #include "images/focused_geometric_icon.h"
+#include "images/focused_hypergeometric_icon.h"
+#include "images/focused_inference_icon.h"
+#include "images/focused_negative_binomial_icon.h"
 #include "images/focused_normal_icon.h"
 #include "images/focused_poisson_icon.h"
 #include "images/focused_student_icon.h"
@@ -56,15 +65,19 @@ static I18n::Message sMessages[] = {
   I18n::Message::Student,
   I18n::Message::Geometric,
   I18n::Message::Poisson,
-  I18n::Message::Fisher
+  I18n::Message::Fisher,
+  I18n::Message::Hypergeometric,
+  I18n::Message::NegativeBinomial,
+  I18n::Message::Inference
 };
 
-DistributionController::DistributionController(Responder * parentResponder, Distribution * distribution, ParametersController * parametersController) :
+DistributionController::DistributionController(Responder * parentResponder, Distribution * distribution, ParametersController * parametersController, InferenceMenuController * inferenceMenuController) :
   ViewController(parentResponder),
   m_selectableTableView(this),
   m_contentView(&m_selectableTableView),
   m_distribution(distribution),
-  m_parametersController(parametersController)
+  m_parametersController(parametersController),
+  m_inferenceMenuController(inferenceMenuController)
 {
   assert(m_distribution != nullptr);
   m_messages = sMessages;
@@ -73,7 +86,9 @@ DistributionController::DistributionController(Responder * parentResponder, Dist
 
 void Probability::DistributionController::viewWillAppear() {
   ViewController::viewWillAppear();
-  selectRow((int)m_distribution->type());
+  if (selectedRow() != k_inferenceRow) {
+    selectRow((int)m_distribution->type());
+  }
 }
 
 void Probability::DistributionController::didBecomeFirstResponder() {
@@ -89,6 +104,10 @@ void Probability::DistributionController::didBecomeFirstResponder() {
 bool Probability::DistributionController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
     StackViewController * stack = (StackViewController *)parentResponder();
+    if (selectedRow() == k_inferenceRow) {
+      stack->push(m_inferenceMenuController, Palette::BannerFirstText, Palette::BannerFirstBackground, Palette::BannerFirstBorder);
+      return true;
+    }
     setDistributionAccordingToIndex(selectedRow());
     stack->push(m_parametersController, Palette::BannerFirstText, Palette::BannerFirstBackground, Palette::BannerFirstBorder);
     return true;
@@ -105,7 +124,7 @@ HighlightCell * Probability::DistributionController::reusableCell(int index) {
 void Probability::DistributionController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   Cell * myCell = (Cell *)cell;
   myCell->setLabel(m_messages[index]);
-  const Image * images[k_totalNumberOfModels] = {
+  const Image * images[k_totalNumberOfModels + 1] = {
     ImageStore::BinomialIcon,
     ImageStore::UniformIcon,
     ImageStore::ExponentialIcon,
@@ -114,9 +133,12 @@ void Probability::DistributionController::willDisplayCellForIndex(HighlightCell 
     ImageStore::StudentIcon,
     ImageStore::GeometricIcon,
     ImageStore::PoissonIcon,
-    ImageStore::FisherIcon
+    ImageStore::FisherIcon,
+    ImageStore::HypergeometricIcon,
+    ImageStore::NegativeBinomialIcon,
+    ImageStore::InferenceIcon
   };
-  const Image * focusedImages[k_totalNumberOfModels] = {
+  const Image * focusedImages[k_totalNumberOfModels + 1] = {
     ImageStore::FocusedBinomialIcon,
     ImageStore::FocusedUniformIcon,
     ImageStore::FocusedExponentialIcon,
@@ -125,7 +147,10 @@ void Probability::DistributionController::willDisplayCellForIndex(HighlightCell 
     ImageStore::FocusedStudentIcon,
     ImageStore::FocusedGeometricIcon,
     ImageStore::FocusedPoissonIcon,
-    ImageStore::FocusedFisherIcon
+    ImageStore::FocusedFisherIcon,
+    ImageStore::FocusedHypergeometricIcon,
+    ImageStore::FocusedNegativeBinomialIcon,
+    ImageStore::FocusedInferenceIcon
   };
   myCell->setImage(images[index], focusedImages[index]);
   myCell->reloadCell();
@@ -163,6 +188,12 @@ void Probability::DistributionController::setDistributionAccordingToIndex(int in
       break;
     case 8:
       new(m_distribution) FisherDistribution();
+      break;
+    case 9:
+      new(m_distribution) HypergeometricDistribution();
+      break;
+    case 10:
+      new(m_distribution) NegativeBinomialDistribution();
       break;
     default:
      return;

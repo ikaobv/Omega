@@ -13,15 +13,15 @@ extern "C" {
 
 namespace Code {
 
-constexpr KDColor CommentColor = Palette::CodeComment;
-constexpr KDColor NumberColor =  Palette::CodeNumber;
-constexpr KDColor KeywordColor = Palette::CodeKeyword;
+static const KDColor & CommentColor = Palette::CodeComment;
+static const KDColor & NumberColor = Palette::CodeNumber;
+static const KDColor & KeywordColor = Palette::CodeKeyword;
 // constexpr KDColor BuiltinColor = KDColor::RGB24(0x0086B3);
-constexpr KDColor OperatorColor = Palette::CodeOperator;
-constexpr KDColor StringColor = Palette::CodeString;
-constexpr KDColor BackgroundColor = Palette::CodeBackground;
-constexpr KDColor HighlightColor = Palette::CodeBackgroundSelected;
-constexpr KDColor AutocompleteColor = KDColor::RGB24(0xC6C6C6); // TODO Palette change
+static const KDColor & OperatorColor = Palette::CodeOperator;
+static const KDColor & StringColor = Palette::CodeString;
+static const KDColor & BackgroundColor = Palette::CodeBackground;
+static const KDColor & HighlightColor = Palette::CodeBackgroundSelected;
+static const KDColor & AutocompleteColor = Palette::CodeAutocomplete;
 
 static inline KDColor TokenColor(mp_token_kind_t tokenKind) {
   if (tokenKind == MP_TOKEN_STRING) {

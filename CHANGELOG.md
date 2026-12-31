@@ -2,6 +2,46 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## 0.26 (sin publicar)
+
+### Nuevo
+
+- **Contrastes e intervalos**, al final de la lista de Probabilidad: contrastes z y t para una o dos medias, z para una o dos proporciones, y chi-cuadrado de bondad de ajuste y de independencia. Dan el estadístico, el valor p, la decisión y, cuando corresponde, el intervalo de confianza. Los datos se escriben a mano o se toman de Estadística.
+- **Distribuciones hipergeométrica y binomial negativa** en Probabilidad.
+- **Estadística:** pestaña Acumulada, con la gráfica y la tabla de frecuencias acumuladas; moda y varianza muestral en Medidas; y valores atípicos como puntos separados en el diagrama de caja.
+- **Regresión:** gráfica de residuos, comparación de todos los modelos por su R², y "Llevar a Función", que copia la ecuación a esa aplicación.
+- **Sucesión:** diagrama de telaraña, y tipo, variación y límite de cada sucesión. El límite se estima con los primeros términos.
+- **Importar tablas por QR** en Estadística y Regresión, desde las opciones de una columna. El generador de QR tiene un tipo nuevo, Datos, que admite lo copiado de una hoja de cálculo y archivos `.csv`.
+
+### Cambiado
+
+- En el diagrama de caja, los bigotes llegan hasta el último valor que no es atípico, en lugar de al mínimo y al máximo.
+
+## 0.25 (sin publicar)
+
+### Nuevo
+
+- **Modo oscuro**, en Configuración, debajo de Brillo. Cambia todas las aplicaciones y los teclados de la pantalla táctil sin reiniciar, y se conserva al cerrar. Los dibujos hechos con Python mantienen el fondo blanco.
+- **La batería se muestra en porcentaje**, con un rayo si está cargando y en amarillo al llegar al 10 %. El `.cia` lee el valor exacto. El `.3dsx` no tiene acceso a ese dato y muestra el tramo en que está: `>60%`, `>30%`, `>10%`, `>5%` o `>0%`.
+- **Añadir archivo desde QR**, un botón en la lista de scripts de Python: lee el código, guarda el script y lo deja seleccionado, sin abrir el editor ni la Caja de herramientas.
+
+### Cambiado
+
+- **"Acerca de"** muestra la versión de Delta integrale, las de Omega y Epsilon en que se basa y, en Colaboradores, los de este fork. Se quitan el número de serie y el FCC ID, que son de la calculadora NumWorks y no de la consola.
+- En la lista de scripts de Python, el botón A ejecuta el script. Para editarlo, elige "Editar el archivo" en su menú `···`.
+
+### Corregido
+
+- El **brillo** de Configuración no hacía nada. Ahora cambia el de las dos pantallas, y al salir o ir al menú HOME vuelve el de la consola. En los modelos que no permiten leerlo sigue sin efecto.
+- **Cambiar la fecha o la hora** no hacía nada. Ahora cambia la de la calculadora, sin tocar el reloj de la consola. Ya no se aceptan fechas imposibles, como el 30 de febrero.
+- Textos mal traducidos en Configuración: "Cruz" en lugar de "Contrariar", entre otros. También en portugués, neerlandés e italiano.
+- **Tabla periódica al día** (aplicación Atomic). Las masas atómicas son las vigentes de la IUPAC, con las revisiones de 2024 de gadolinio, lutecio y circonio. Los elementos sin masa estándar muestran el isótopo más duradero según la lista de diciembre de 2026.
+- Nombres de elementos mal traducidos: el plomo aparecía como "Dirigir", el yodo como "Indino" y el rutenio como "Ruhemio", entre otros. También en los demás idiomas.
+- Neutrones de 25 elementos, que no correspondían al isótopo más abundante o más duradero; configuración electrónica de paladio, gadolinio, platino y oro; y electronegatividad de cobalto y níquel, que estaban intercambiadas.
+- Los elementos sin electronegatividad conocida muestran "-" en lugar de "-1".
+- La aplicación se congelaba al abrirla, y también en uso, si la consola daba la batería por agotada y no estaba cargando.
+- Se perdían pulsaciones de botones y de la pantalla táctil mientras se guardaban los datos en la microSD.
+
 ## 0.24 (sin publicar)
 
 ### Nuevo
@@ -14,10 +54,6 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 ### Cambiado
 
 - El teclado de la pantalla táctil se llama "Teclado QWERTY" en la Caja de herramientas; antes, "Teclado WASD".
-
-### Corregido
-
-- La aplicación se congelaba al abrirla, y también en uso, si la consola daba la batería por agotada y no estaba cargando.
 
 ### Limitaciones
 

@@ -1,6 +1,9 @@
 #include "store_parameter_controller.h"
 #include "store_controller.h"
 #include <poincare/helpers.h>
+#if ION_QR_SCANNER
+#include <apps/qr/import_controller.h>
+#endif
 #include <assert.h>
 
 namespace Shared {
@@ -10,7 +13,11 @@ StoreParameterController::StoreParameterController(Responder * parentResponder, 
   m_store(store),
   m_series(0),
   m_selectableTableView(this, this, this),
+#if ION_QR_SCANNER
+  m_cells{I18n::Message::ClearColumn, I18n::Message::FillWithFormula, I18n::Message::Default, I18n::Message::QRImport},
+#else
   m_cells{I18n::Message::ClearColumn, I18n::Message::FillWithFormula},
+#endif
   m_storeController(storeController),
   m_xColumnSelected(true)
 {
@@ -43,6 +50,7 @@ bool StoreParameterController::handleEvent(Ion::Events::Event event) {
   if (event != Ion::Events::OK && event != Ion::Events::EXE) {
     return false;
   }
+  StackViewController * stack = static_cast<StackViewController *>(parentResponder());
   switch (selectedRow()) {
     case 0:
     {
@@ -90,9 +98,15 @@ bool StoreParameterController::handleEvent(Ion::Events::Event event) {
       }
       break;
     }
+#if ION_QR_SCANNER
+    case 3:
+      // The table is displayed again before the camera
+      stack->pop();
+      QR::OpenDataImportController(m_storeController);
+      return true;
+#endif
   }
   assert(selectedRow() >= 0 && selectedRow() <= 2);
-  StackViewController * stack = static_cast<StackViewController *>(parentResponder());
   stack->pop();
   return true;
 }

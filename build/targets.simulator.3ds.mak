@@ -1,11 +1,12 @@
 
 # Shown in the Homebrew Launcher and the HOME menu. Increase the version for
 # each build given for testing.
-N3DS_TEST_VERSION ?= 0.24
-# Shown in the title of the home of the application. The dependency compiles it
-# again when the version changes.
-$(BUILD_DIR)/apps/title_bar_view.o: SFLAGS += -DAPPS_HOME_TITLE_VERSION='"$(N3DS_TEST_VERSION)"'
-$(BUILD_DIR)/apps/title_bar_view.o: build/targets.simulator.3ds.mak
+N3DS_TEST_VERSION ?= 0.26
+# Shown in the title of the home of the application and in the settings. The
+# dependency compiles them again when the version changes.
+objects_with_version = $(addprefix $(BUILD_DIR)/apps/,title_bar_view.o settings/sub_menu/about_controller.o)
+$(objects_with_version): SFLAGS += -DAPPS_HOME_TITLE_VERSION='"$(N3DS_TEST_VERSION)"'
+$(objects_with_version): build/targets.simulator.3ds.mak
 N3DS_APP_NAME ?= Delta integrale
 N3DS_APP_AUTHOR ?= ikaobv
 # Use N3DS_RELEASE=1 for the files that are published.

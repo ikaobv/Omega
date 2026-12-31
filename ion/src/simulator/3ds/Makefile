@@ -17,6 +17,7 @@ ion_src += $(addprefix ion/src/simulator/3ds/, \
   driver/language.cpp \
   driver/led.cpp \
   driver/usb.cpp \
+  driver/backlight.cpp \
   driver/battery.cpp \
   driver/common.cpp \
 )
@@ -40,6 +41,7 @@ ion_src += $(addprefix ion/src/external/quirc/, \
 # Remove the dummy drivers and the SDL simulator files that are re-implemented
 # for the 3DS.
 sdl_simu_needs_to_be_removed += $(addprefix ion/src/shared/dummy/, \
+  backlight.cpp \
   battery.cpp \
   display.cpp \
   led.cpp \

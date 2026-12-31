@@ -33,7 +33,7 @@ void ParametersController::ContentView::setNumberOfParameters(int numberOfParame
 }
 
 int ParametersController::ContentView::numberOfSubviews() const {
-  return m_numberOfParameters+2;
+  return 2 + (canDisplayAllDefinitions() ? m_numberOfParameters : 1);
 }
 
 View * ParametersController::ContentView::subviewAtIndex(int index) {
@@ -53,6 +53,9 @@ View * ParametersController::ContentView::subviewAtIndex(int index) {
 void ParametersController::ContentView::layoutSubviews(bool force) {
   KDCoordinate titleHeight = KDFont::SmallFont->glyphSize().height()+k_titleMargin;
   m_titleView.setFrame(KDRect(0, 0, bounds().width(), titleHeight), force);
+  // Three parameters barely fit in the height of the screen
+  m_selectableTableView->setTopMargin(canDisplayAllDefinitions() ? Metric::CommonTopMargin : k_smallMargin);
+  m_selectableTableView->setBottomMargin(canDisplayAllDefinitions() ? Metric::CommonBottomMargin : k_smallMargin);
   KDCoordinate tableHeight = m_selectableTableView->minimalSizeForOptimalDisplay().height();
   m_selectableTableView->setFrame(KDRect(0, titleHeight, bounds().width(),  tableHeight), force);
   KDCoordinate textHeight = KDFont::SmallFont->glyphSize().height();
@@ -75,6 +78,7 @@ ParametersController::ParametersController(Responder * parentResponder, InputEve
   m_calculationController(calculationController)
 {
   assert(m_distribution != nullptr);
+  m_selectableTableView.setDelegate(this);
   m_okButton.setMessage(I18n::Message::Next);
   for (int i = 0; i < k_maxNumberOfCells; i++) {
     m_menuListCell[i].setParentResponder(&m_selectableTableView);
@@ -104,11 +108,27 @@ void ParametersController::didBecomeFirstResponder() {
 
 void ParametersController::viewWillAppear() {
   m_contentView.setNumberOfParameters(m_distribution->numberOfParameter());
-  for (int i = 0; i < m_distribution->numberOfParameter(); i++) {
-    m_contentView.parameterDefinitionAtIndex(i)->setMessage(m_distribution->parameterDefinitionAtIndex(i));
-  }
   m_contentView.layoutSubviews();
   FloatParameterController::viewWillAppear();
+  reloadDefinitions();
+}
+
+void ParametersController::reloadDefinitions() {
+  int numberOfParameters = m_distribution->numberOfParameter();
+  if (m_contentView.canDisplayAllDefinitions()) {
+    for (int i = 0; i < numberOfParameters; i++) {
+      m_contentView.parameterDefinitionAtIndex(i)->setMessage(m_distribution->parameterDefinitionAtIndex(i));
+    }
+    return;
+  }
+  int row = selectedRow();
+  m_contentView.parameterDefinitionAtIndex(0)->setMessage(row >= 0 && row < numberOfParameters ? m_distribution->parameterDefinitionAtIndex(row) : I18n::Message::Default);
+}
+
+void ParametersController::tableViewDidChangeSelection(SelectableTableView * t, int previousSelectedCellX, int previousSelectedCellY, bool withinTemporarySelection) {
+  if (!withinTemporarySelection) {
+    reloadDefinitions();
+  }
 }
 
 int ParametersController::numberOfRows() const {
@@ -129,7 +149,7 @@ void ParametersController::willDisplayCellForIndex(HighlightCell * cell, int ind
 
 HighlightCell * ParametersController::reusableParameterCell(int index, int type) {
   assert(index >= 0);
-  assert(index < 2);
+  assert(index < k_maxNumberOfCells);
   return &m_menuListCell[index];
 }
 

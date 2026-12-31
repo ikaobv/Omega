@@ -17,6 +17,9 @@ public:
   void setFormulaLabel() override;
   bool fillColumnWithFormula(Poincare::Expression formula) override;
   void willDisplayCellAtLocation(HighlightCell * cell, int i, int j) override;
+#if ION_QR_SCANNER
+  I18n::Message checkData(const QR::DataTable * table) const override;
+#endif
 private:
   HighlightCell * titleCells(int index) override;
   Shared::StoreParameterController * storeParameterController() override { return &m_storeParameterController; }

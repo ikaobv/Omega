@@ -10,6 +10,10 @@ Ion::Battery::Charge Ion::Battery::level() {
   return Ion::Simulator::CommonDriver::getLevel();
 }
 
+Ion::Battery::Percentage Ion::Battery::percentage() {
+  return Ion::Simulator::CommonDriver::getPercentage();
+}
+
 float Ion::Battery::voltage() {
   return 0.0f;
 }

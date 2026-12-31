@@ -19,7 +19,9 @@ public:
     Student,
     Geometric,
     Poisson,
-    Fisher
+    Fisher,
+    Hypergeometric,
+    NegativeBinomial
   };
   virtual ~Distribution() = default;
   virtual I18n::Message title() = 0;

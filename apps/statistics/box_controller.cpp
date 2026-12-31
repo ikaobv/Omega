@@ -1,23 +1,35 @@
 #include "box_controller.h"
 #include "app.h"
 #include "../shared/poincare_helpers.h"
+#include <algorithm>
 
 using namespace Poincare;
 using namespace Shared;
 
 namespace Statistics {
 
-BoxController::BoxController(Responder * parentResponder, ButtonRowController * header, Store * store, BoxView::Quantile * selectedQuantile, int * selectedSeriesIndex) :
-  MultipleDataViewController(parentResponder, store, (int *)(selectedQuantile), selectedSeriesIndex),
+BoxController::BoxController(Responder * parentResponder, ButtonRowController * header, Store * store, int * selectedValue, int * selectedSeriesIndex) :
+  MultipleDataViewController(parentResponder, store, selectedValue, selectedSeriesIndex),
   ButtonRowDelegate(header, nullptr),
-  m_view(store, selectedQuantile)
+  m_view(store, selectedValue)
 {
 }
 
+void BoxController::viewWillAppear() {
+  // The data may have changed: there may be less outliers
+  if (selectedSeriesIndex() >= 0 && !m_store->seriesIsEmpty(selectedSeriesIndex())) {
+    Store::BoxSummary summary;
+    m_store->boxSummary(selectedSeriesIndex(), &summary);
+    *m_selectedBarIndex = std::min(*m_selectedBarIndex, summary.numberOfValues() - 1);
+  } else {
+    *m_selectedBarIndex = 0;
+  }
+  MultipleDataViewController::viewWillAppear();
+}
+
 bool BoxController::moveSelectionHorizontally(int deltaIndex) {
-  int selectedQuantile = (int)m_view.dataViewAtIndex(selectedSeriesIndex())->selectedQuantile();
-  int nextSelectedQuantile = selectedQuantile + deltaIndex;
-  if (m_view.dataViewAtIndex(selectedSeriesIndex())->selectQuantile(nextSelectedQuantile)) {
+  BoxView * boxView = m_view.dataViewAtIndex(selectedSeriesIndex());
+  if (boxView->selectValue(boxView->selectedValue() + deltaIndex)) {
     reloadBannerView();
     return true;
   }
@@ -37,7 +49,9 @@ void BoxController::reloadBannerView() {
     return;
   }
 
-  int selectedQuantile = (int)m_view.dataViewAtIndex(selectedSeriesIndex())->selectedQuantile();
+  Store::BoxSummary summary;
+  m_store->boxSummary(selectedSeriesIndex(), &summary);
+  int selectedValue = m_view.dataViewAtIndex(selectedSeriesIndex())->selectedValue();
 
   // Set series name
   char seriesChar = '0' + selectedSeriesIndex() + 1;
@@ -45,18 +59,21 @@ void BoxController::reloadBannerView() {
   m_view.bannerView()->seriesName()->setText(bufferName);
 
   // Set calculation name
-  I18n::Message calculationName[5] = {I18n::Message::Minimum, I18n::Message::FirstQuartile, I18n::Message::Median, I18n::Message::ThirdQuartile, I18n::Message::Maximum};
-  m_view.bannerView()->calculationName()->setMessage(calculationName[selectedQuantile]);
+  I18n::Message calculationName[5] = {
+    summary.numberOfLowOutliers > 0 ? I18n::Message::LowWhisker : I18n::Message::Minimum,
+    I18n::Message::FirstQuartile,
+    I18n::Message::Median,
+    I18n::Message::ThirdQuartile,
+    summary.numberOfHighOutliers > 0 ? I18n::Message::HighWhisker : I18n::Message::Maximum
+  };
+  m_view.bannerView()->calculationName()->setMessage(summary.isOutlier(selectedValue) ? I18n::Message::Outlier : calculationName[selectedValue - summary.numberOfLowOutliers]);
 
   // Set calculation result
   assert(UTF8Decoder::CharSizeOfCodePoint(' ') == 1);
   constexpr int precision = Preferences::LargeNumberOfSignificantDigits;
   constexpr int bufferSize = PrintFloat::charSizeForFloatsWithPrecision(precision) + 1;
   char buffer[bufferSize];
-  CalculPointer calculationMethods[5] = {&Store::minValue, &Store::firstQuartile, &Store::median, &Store::thirdQuartile,
-    &Store::maxValue};
-  double calculation = (m_store->*calculationMethods[selectedQuantile])(selectedSeriesIndex());
-  int numberOfChar = PoincareHelpers::ConvertFloatToText<double>(calculation, buffer, bufferSize, precision);
+  int numberOfChar = PoincareHelpers::ConvertFloatToText<double>(summary.values[selectedValue], buffer, bufferSize, precision);
   buffer[numberOfChar++] = ' ';
   assert(numberOfChar <= bufferSize - 1);
   buffer[numberOfChar] = 0;

@@ -17,7 +17,7 @@ void AppsWindow::setTitle(I18n::Message title) {
 }
 
 bool AppsWindow::updateBatteryLevel() {
-  return m_titleBarView.setChargeState(Ion::Battery::level());
+  return m_titleBarView.setBatteryPercentage(Ion::Battery::percentage());
 }
 
 bool AppsWindow::updateClock() {
@@ -27,10 +27,6 @@ bool AppsWindow::updateClock() {
 
 bool AppsWindow::updateIsChargingState() {
   return m_titleBarView.setIsCharging(Ion::Battery::isCharging());
-}
-
-bool AppsWindow::updatePluggedState() {
-  return m_titleBarView.setIsPlugged(Ion::USB::isPlugged());
 }
 
 void AppsWindow::refreshPreferences() {

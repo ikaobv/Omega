@@ -1,4 +1,5 @@
 app_qr_test_src = $(addprefix apps/qr/,\
+  data_table.cpp \
   latex.cpp \
   payload.cpp \
 )
@@ -13,6 +14,7 @@ apps_src += apps/qr/import_controller.cpp
 endif
 
 tests_src += $(addprefix apps/qr/test/,\
+  data_table.cpp \
   latex.cpp \
   payload.cpp \
 )

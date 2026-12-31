@@ -2,6 +2,7 @@
 #include "../shared/poincare_helpers.h"
 #include <poincare/preferences.h>
 #include <apps/i18n.h>
+#include <algorithm>
 #include <assert.h>
 
 using namespace Shared;
@@ -51,6 +52,18 @@ Responder * CalculationController::defaultController() {
 
 // TableViewDataSource
 
+int CalculationController::numberOfRows() const {
+  // One row per mode, after its frequency
+  int maxNumberOfModes = 1;
+  double modes[Store::k_maxNumberOfPairs];
+  for (int i = 0; i < Store::k_numberOfSeries; i++) {
+    if (!m_store->seriesIsEmpty(i)) {
+      maxNumberOfModes = std::max(maxNumberOfModes, m_store->modes(i, modes, nullptr));
+    }
+  }
+  return k_numberOfFixedRows + 1 + maxNumberOfModes;
+}
+
 int CalculationController::numberOfColumns() const {
   return 1 + m_store->numberOfNonEmptySeries();
 }
@@ -73,7 +86,7 @@ void CalculationController::willDisplayCellAtLocation(HighlightCell * cell, int 
   }
   if (i == 0) {
     // Display a calculation title cell
-    I18n::Message titles[k_totalNumberOfRows] = {
+    I18n::Message titles[] = {
       I18n::Message::TotalFrequency,
       I18n::Message::Minimum,
       I18n::Message::Maximum,
@@ -87,18 +100,34 @@ void CalculationController::willDisplayCellAtLocation(HighlightCell * cell, int 
       I18n::Message::InterquartileRange,
       I18n::Message::SumValues,
       I18n::Message::SumSquareValues,
-      I18n::Message::SampleStandardDeviationS};
+      I18n::Message::SampleStandardDeviationS,
+      I18n::Message::SampleVariance};
+    static_assert(sizeof(titles) / sizeof(titles[0]) == k_numberOfFixedRows - 1, "A row has no title");
     EvenOddMessageTextCell * calcTitleCell = static_cast<EvenOddMessageTextCell *>(cell);
-    calcTitleCell->setMessage(titles[j-1]);
+    calcTitleCell->setMessage(j < k_numberOfFixedRows ? titles[j-1] : (j == k_numberOfFixedRows ? I18n::Message::ModeFrequency : I18n::Message::Mode));
     return;
   }
   // Display a calculation cell
-  CalculPointer calculationMethods[k_totalNumberOfRows] = {&Store::sumOfOccurrences, &Store::minValue,
+  CalculPointer calculationMethods[] = {&Store::sumOfOccurrences, &Store::minValue,
     &Store::maxValue, &Store::range, &Store::mean, &Store::standardDeviation, &Store::variance, &Store::firstQuartile,
-    &Store::thirdQuartile, &Store::median, &Store::quartileRange, &Store::sum, &Store::squaredValueSum, &Store::sampleStandardDeviation};
+    &Store::thirdQuartile, &Store::median, &Store::quartileRange, &Store::sum, &Store::squaredValueSum, &Store::sampleStandardDeviation, &Store::sampleVariance};
   int seriesIndex = m_store->indexOfKthNonEmptySeries(i-1);
-  double calculation = (m_store->*calculationMethods[j-1])(seriesIndex);
   EvenOddBufferTextCell * calculationCell = static_cast<EvenOddBufferTextCell *>(cell);
+  double calculation;
+  if (j < k_numberOfFixedRows) {
+    calculation = (m_store->*calculationMethods[j-1])(seriesIndex);
+  } else {
+    double modes[Store::k_maxNumberOfPairs];
+    double frequency;
+    int numberOfModes = m_store->modes(seriesIndex, modes, &frequency);
+    int mode = j - k_numberOfFixedRows - 1;
+    if (mode >= numberOfModes) {
+      // The first row tells that there is no mode
+      calculationCell->setText(numberOfModes == 0 && mode <= 0 ? "-" : "");
+      return;
+    }
+    calculation = mode < 0 ? frequency : modes[mode];
+  }
   constexpr int precision = Preferences::LargeNumberOfSignificantDigits;
   constexpr int bufferSize = PrintFloat::charSizeForFloatsWithPrecision(precision);
   char buffer[bufferSize];

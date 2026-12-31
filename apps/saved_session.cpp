@@ -11,9 +11,12 @@
 #include <apps/shared/interval.h>
 #include <apps/shared/sequence_store.h>
 #include <apps/solver/equation.h>
+#include <ion/keyboard_recorder.h>
 #include <poincare/exception_checkpoint.h>
 #include <algorithm>
 #include <cmath>
+#include <ion/rtc.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -385,6 +388,12 @@ static const Setting k_settings[] = {
   {"small-font", 1,
     []() { return static_cast<int>(GlobalPreferences::sharedGlobalPreferences()->font() == KDFont::SmallFont); },
     [](int value) { GlobalPreferences::sharedGlobalPreferences()->setFont(value ? KDFont::SmallFont : KDFont::LargeFont); }},
+  {"dark-mode", 1,
+    []() { return static_cast<int>(Palette::isDark()); },
+    [](int value) { AppsContainer::sharedAppsContainer()->setDarkMode(value); }},
+  {"clock", 1,
+    []() { return static_cast<int>(Ion::RTC::mode() != Ion::RTC::Mode::Disabled); },
+    [](int value) { Ion::RTC::setMode(value ? Ion::RTC::Mode::HSE : Ion::RTC::Mode::Disabled); }},
   {"invert-colors", 1,
     []() { return static_cast<int>(KDIonContext::sharedContext()->invertEnabled); },
     [](int value) { KDIonContext::sharedContext()->invertEnabled = value; }},
@@ -399,6 +408,9 @@ static const Setting k_settings[] = {
 void SavedSession::saveSettings(SessionText * text) const {
   for (const Setting & setting : k_settings) {
     text->line(setting.key).add(setting.get());
+  }
+  if (Ion::RTC::clockOffset() != 0) {
+    text->line("clock-offset").add(Ion::RTC::clockOffset());
   }
   int red, green, blue;
   KDIonContext::sharedContext()->gamma.gamma(red, green, blue);
@@ -435,6 +447,14 @@ bool SavedSession::restoreSetting(SessionLine * line) const {
       }
     }
     KDIonContext::sharedContext()->gamma.setGamma(levels[0], levels[1], levels[2]);
+    return true;
+  }
+  if (line->is("clock-offset")) {
+    int offset;
+    if (!line->read(&offset, -INT_MAX, INT_MAX)) {
+      return false;
+    }
+    Ion::RTC::setClockOffset(offset);
     return true;
   }
   if (line->is("language")) {
@@ -571,6 +591,7 @@ bool SavedSession::save() {
   if (!m_lastSaveFailed && !m_tracker.hasChanged(currentChecksum)) {
     return true;
   }
+  Ion::Keyboard::Recorder recorder; // Writing takes a while
   SessionText text;
   saveSettings(&text);
   SaveSnapshots(m_container, &text);

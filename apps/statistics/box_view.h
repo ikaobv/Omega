@@ -13,19 +13,11 @@ class BoxController;
 
 class BoxView : public Shared::CurveView {
 public:
-  enum class Quantile : int {
-    None = -1,
-    Min = 0,
-    FirstQuartile = 1,
-    Median = 2,
-    ThirdQuartile = 3,
-    Max = 4
-  };
-  BoxView(Store * store, int series, Shared::BannerView * bannerView, Quantile * selectedQuantile, KDColor color, KDColor lightColor);
-  Quantile selectedQuantile() const { return *m_selectedQuantile; }
-  bool selectQuantile(int selectedQuantile);
+  BoxView(Store * store, int series, Shared::BannerView * bannerView, int * selectedValue, KDColor color, KDColor lightColor);
+  // The values are those of Store::BoxSummary
+  int selectedValue() const { return *m_selectedValue; }
+  bool selectValue(int selectedValue);
   int series() const { return m_series; }
-  void reloadQuantile();
 
   // CurveView
   void reload() override;
@@ -40,7 +32,7 @@ private:
   Store * m_store;
   BoxRange m_boxRange;
   int m_series;
-  Quantile * m_selectedQuantile;
+  int * m_selectedValue;
   KDColor m_selectedHistogramColor;
   KDColor m_selectedHistogramLightColor;
 };

@@ -2,16 +2,18 @@ apps += Sequence::App
 app_headers += apps/sequence/app.h
 
 app_sequence_test_src = $(addprefix apps/sequence/,\
- \
+  graph/sequence_analysis.cpp \
 )
 
 app_sequence_src = $(addprefix apps/sequence/,\
   app.cpp \
+  graph/cobweb_controller.cpp \
   graph/curve_parameter_controller.cpp \
   graph/curve_view_range.cpp \
   graph/go_to_parameter_controller.cpp \
   graph/graph_controller.cpp \
   graph/graph_view.cpp \
+  graph/limit_controller.cpp \
   graph/term_sum_controller.cpp \
   list/list_controller.cpp \
   list/list_parameter_controller.cpp \
@@ -28,6 +30,7 @@ i18n_files += $(call i18n_without_universal_for,sequence/base)
 
 tests_src += $(addprefix apps/sequence/test/,\
   sequence.cpp\
+  sequence_analysis.cpp\
 )
 
 $(eval $(call depends_on_image,apps/sequence/app.cpp,apps/sequence/sequence_icon.png))

@@ -26,6 +26,8 @@ app_shared_test_src = $(addprefix apps/shared/,\
 
 app_shared_src = $(addprefix apps/shared/,\
   banner_view.cpp \
+  plot_controller.cpp \
+  text_table_controller.cpp \
   buffer_function_title_cell.cpp \
   buffer_text_view_with_text_field.cpp \
   button_with_separator.cpp \

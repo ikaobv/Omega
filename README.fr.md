@@ -35,6 +35,8 @@ Depuis la version 0.23, les scripts Python, les fonctions, les tableaux et les r
 - **Laboratoire :** 20 outils interactifs de calcul vectoriel, systèmes dynamiques, topologie et géométrie différentielle.
 - **Clavier QWERTY** sur l'écran tactile, avec tous les signes de Python. Il s'ouvre tout seul dans l'application Python, et dans les autres depuis la Boîte à outils ou avec SELECT.
 - **Importer par QR :** la caméra lit des formules LaTeX et des scripts Python depuis la Boîte à outils. Les QR se créent avec [generador-qr.html](herramientas/generador-qr.html).
+- **Plus de statistiques** (dans la prochaine version) : tests d'hypothèses et intervalles de confiance, effectifs cumulés, valeurs aberrantes, résidus, comparaison de modèles de régression, diagrammes en toile d'araignée et tableaux de données par QR.
+- **Mode sombre** (dans la prochaine version) : pour toutes les applications et les claviers de l'écran tactile, depuis les Paramètres.
 - **Adaptation à la console :** interface sur les 400 pixels de largeur de l'écran supérieur et clavier tactile repensé sur l'écran inférieur.
 
 ![Équations 3D de la Boîte à outils et selle de cheval](docs/3ds/manual/fr/graphs-3d.png)
