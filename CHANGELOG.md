@@ -10,6 +10,13 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 - Nombres de elementos mal traducidos: el plomo aparecía como "Dirigir", el yodo como "Indino" y el rutenio como "Ruhemio", entre otros. También en los demás idiomas.
 - Neutrones de 25 elementos, que no correspondían al isótopo más abundante o más duradero; configuración electrónica de paladio, gadolinio, platino y oro; y electronegatividad de cobalto y níquel, que estaban intercambiadas.
 - Los elementos sin electronegatividad conocida muestran "-" en lugar de "-1".
+### Nuevo
+
+- **Añadir archivo desde QR**, un botón en la lista de scripts de Python: lee el código, guarda el script y lo deja seleccionado, sin abrir el editor ni la Caja de herramientas.
+
+### Cambiado
+
+- En la lista de scripts de Python, el botón A ejecuta el script. Para editarlo, elige "Editar el archivo" en su menú `···`.
 
 ## 0.24 (sin publicar)
 

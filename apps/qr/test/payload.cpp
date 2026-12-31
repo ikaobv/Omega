@@ -81,6 +81,10 @@ QUIZ_CASE(qr_payload_other_codes) {
   quiz_assert(payload.name()[0] == 0);
   quiz_assert(add(&payload, "a=1\nb=2") == Payload::Status::Complete && payload.type() == Payload::Type::Python);
   quiz_assert(add(&payload, "DI1L") == Payload::Status::Complete && payload.type() == Payload::Type::Latex);
+  // From the list of scripts
+  payload.setExpectsScript(true);
+  quiz_assert(add(&payload, "x^2+1") == Payload::Status::Complete && payload.type() == Payload::Type::Python);
+  quiz_assert(add(&payload, part('L', "x^2+1", 100, 0)) == Payload::Status::Complete && payload.type() == Payload::Type::Latex);
 }
 
 QUIZ_CASE(qr_payload_encoding) {

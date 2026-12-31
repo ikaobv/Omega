@@ -246,11 +246,14 @@ The first line at the bottom gives the result and the second one reminds you of 
 
 ## Python
 
+> In 0.24 and earlier there is no **Add script from QR** button, **A** edits the script and you run it from the `···` menu.
+
 The **Python** application opens the list of scripts, with four examples.
 
 - **Create:** move down to **Add a script**, press **A** and type the name.
-- **Edit:** select the script and press **A**. **B** returns to the list.
-- **Run:** select the three dots `···` to the right of the name, press **A** and choose **Execute script**. You can also rename, duplicate and delete it from that menu.
+- **Add from a QR:** move down to the buttons, choose **Add script from QR** and press **A**. Point at the code, check the script and press **A** to save it: it is then selected in the list, ready to run. [How to create the QR](#import-from-qr).
+- **Run:** select the script and press **A**. **B** returns to the list.
+- **Edit:** select the three dots `···` to the right of the name, press **A** and choose **Edit script**. **B** returns to the list, and **A** then runs it. You can also rename, duplicate and delete it from that menu.
 - **Try single commands:** choose **Python shell**.
 - **Stop a script:** press **B**.
 
@@ -313,6 +316,8 @@ QR codes made with other pages or applications also work, as long as they contai
 | Up and down | Scroll through a long script |
 
 If a script with that name already exists, the new one gets a number, for example `roots2.py`. Only one-line scripts can be inserted in the shell.
+
+You don't need the Toolbox to add a new script: in the script list of **Python**, use the **Add script from QR** button. Only scripts can be imported from there, not formulas.
 
 ### Which LaTeX can be imported
 
