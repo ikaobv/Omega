@@ -4,6 +4,7 @@
 
 #include "script.h"
 #include "script_store.h"
+#include <ion/keyboard_recorder.h>
 #include <algorithm>
 #include <stdio.h>
 #include <string.h>
@@ -164,6 +165,7 @@ bool ScriptFiles::save() {
   if (!m_lastSaveFailed && !m_tracker.hasChanged(checksum)) {
     return true;
   }
+  Ion::Keyboard::Recorder recorder; // Writing takes a while
   CreateDirectories(Directory());
 
   bool success = true;

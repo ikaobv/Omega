@@ -35,6 +35,7 @@ Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más a
 ### Corregido
 
 - La aplicación se congelaba al abrirla, y también en uso, si la consola daba la batería por agotada y no estaba cargando.
+- Se perdían pulsaciones de botones y de la pantalla táctil mientras se guardaban los datos en la microSD.
 
 ### Limitaciones
 
