@@ -1,6 +1,6 @@
 AtomSymbol = "Símbolo"
 AtomNeutrons = "Neutrones"
-AtomTypes = "Escribe"
+AtomTypes = "Tipo"
 AtomTypeUNKNOWN = "Desconocido"
 AtomTypeALKALIMETAL = "Metal alcalino"
 AtomTypeALKALIEARTHMETAL = "Metal alcalinotérreo"
