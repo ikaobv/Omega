@@ -35,7 +35,7 @@ void ComparisonController::setSeries(int series, Poincare::Context * context) {
 }
 
 KDCoordinate ComparisonController::columnWidth(int i) {
-  constexpr KDCoordinate width = Ion::Display::Width - 2 * k_margin;
+  constexpr KDCoordinate width = Ion::Display::Width - k_margin - k_rightMargin;
   return i == 0 ? width - 2 * (width / 3) : width / 3;
 }
 

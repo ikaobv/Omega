@@ -22,7 +22,7 @@ void LimitController::viewWillAppear() {
 }
 
 KDCoordinate LimitController::columnWidth(int i) {
-  return i == 0 ? k_nameWidth : Ion::Display::Width - 2 * k_margin - k_nameWidth;
+  return i == 0 ? k_nameWidth : Ion::Display::Width - k_margin - k_rightMargin - k_nameWidth;
 }
 
 void LimitController::addRow(I18n::Message name, I18n::Message value, double number, int precision) {
