@@ -8,6 +8,7 @@ namespace Shared {
 
 constexpr int TextTableController::k_textSize;
 constexpr KDCoordinate TextTableController::k_margin;
+constexpr KDCoordinate TextTableController::k_rightMargin;
 
 /* Content view */
 
@@ -58,7 +59,7 @@ TextTableController::TextTableController(Responder * parentResponder) :
 {
   m_selectableTableView.setBackgroundColor(Palette::BackgroundAppsSecondary);
   m_selectableTableView.setVerticalCellOverlap(0);
-  m_selectableTableView.setMargins(k_margin);
+  m_selectableTableView.setMargins(k_margin, k_rightMargin, k_margin, k_margin);
 }
 
 void TextTableController::PrintValue(double value, char * buffer, int precision) {
@@ -81,7 +82,7 @@ bool TextTableController::handleEvent(Ion::Events::Event event) {
 }
 
 KDCoordinate TextTableController::columnWidth(int i) {
-  return (Ion::Display::Width - 2 * k_margin) / numberOfColumns();
+  return (Ion::Display::Width - k_margin - k_rightMargin) / numberOfColumns();
 }
 
 void TextTableController::willDisplayCellAtLocation(HighlightCell * cell, int i, int j) {

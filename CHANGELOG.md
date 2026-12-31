@@ -2,6 +2,21 @@
 
 Cambios de este fork para Nintendo 3DS, de la versión más reciente a la más antigua. Los cambios de Omega están en [su propio registro](https://github.com/Omega-Numworks/Omega/wiki/Changelog).
 
+## Próxima versión (sin publicar)
+
+### Nuevo
+
+- **Contrastes e intervalos**, al final de la lista de Probabilidad: contrastes z y t para una o dos medias, z para una o dos proporciones, y chi-cuadrado de bondad de ajuste y de independencia. Dan el estadístico, el valor p, la decisión y, cuando corresponde, el intervalo de confianza. Los datos se escriben a mano o se toman de Estadística.
+- **Distribuciones hipergeométrica y binomial negativa** en Probabilidad.
+- **Estadística:** pestaña Acumulada, con la gráfica y la tabla de frecuencias acumuladas; moda y varianza muestral en Medidas; y valores atípicos como puntos separados en el diagrama de caja.
+- **Regresión:** gráfica de residuos, comparación de todos los modelos por su R², y "Llevar a Función", que copia la ecuación a esa aplicación.
+- **Sucesión:** diagrama de telaraña, y tipo, variación y límite de cada sucesión. El límite se estima con los primeros términos.
+- **Importar tablas por QR** en Estadística y Regresión, desde las opciones de una columna. El generador de QR tiene un tipo nuevo, Datos, que admite lo copiado de una hoja de cálculo y archivos `.csv`.
+
+### Cambiado
+
+- En el diagrama de caja, los bigotes llegan hasta el último valor que no es atípico, en lugar de al mínimo y al máximo.
+
 ## 0.25 (sin publicar)
 
 ### Nuevo

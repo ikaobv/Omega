@@ -21,8 +21,9 @@ Delta integrale convierte la consola en una calculadora gráfica. Este manual ex
 8. [Laboratorio](#laboratorio)
 9. [Python](#python)
 10. [Importar por QR](#importar-por-qr)
-11. [Las demás aplicaciones](#las-demás-aplicaciones)
-12. [Solución de problemas](#solución-de-problemas)
+11. [Estadística, Regresión, Sucesión y Probabilidad](#estadística-regresión-sucesión-y-probabilidad)
+12. [Las demás aplicaciones](#las-demás-aplicaciones)
+13. [Solución de problemas](#solución-de-problemas)
 
 ## Instalar y abrir
 
@@ -62,7 +63,7 @@ Desde la versión 0.23, la aplicación guarda sola tus datos en la microSD, un p
 | --- | --- |
 | [Scripts de Python](#dónde-se-guardan-los-scripts) | Historial de Cálculo y pila de RPN |
 | Funciones, superficies, sucesiones y ecuaciones, con su color y su intervalo | Encuadre y giro de las gráficas |
-| Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad |
+| Variables y matrices guardadas con `sto→` | Parámetros de Probabilidad, incluidos los contrastes |
 | Datos de Estadística, Regresión (también 3D), Matrices y Laboratorio | Resultados y pasos de Matrices: vuelve a calcularlos |
 | Configuración: ángulos, formatos, idioma, tipografía, modo oscuro, diferencia de hora con la consola | Brillo |
 
@@ -272,7 +273,7 @@ Al eliminar un script en la calculadora se borra también su archivo. Los ejempl
 
 ## Importar por QR
 
-Pasa fórmulas de LaTeX y scripts de Python del PC o el móvil a la consola, usando su cámara trasera.
+Pasa fórmulas de LaTeX, scripts de Python y tablas de datos del PC o el móvil a la consola, usando su cámara trasera.
 
 ### 1. Crea el código
 
@@ -280,7 +281,7 @@ Abre [generador-qr.html](../../herramientas/generador-qr.html) en GitHub, pulsa 
 
 ![Página del generador de QR](manual/generador-qr.png)
 
-1. Elige **LaTeX** o **Python**.
+1. Elige **LaTeX**, **Python** o **Datos**.
 2. Pega el texto o usa **Abrir archivo**. Si es un script, ponle nombre.
 3. Deja el código a la vista. Los textos largos se reparten en varios QR que van cambiando solos.
 
@@ -323,9 +324,62 @@ Para añadir un script nuevo no hace falta la Caja de herramientas: en la lista 
 - En Python, la fórmula se escribe con su sintaxis (`x**2`, `sqrt(x)`). Ahí no se convierten integrales, derivadas ni productos con `\prod`.
 - Antes de calcular fórmulas con senos o cosenos, comprueba si necesitas [radianes](#primeros-pasos).
 
+### Tablas de datos
+
+Lo siguiente llega con la próxima versión.
+
+1. En la página, elige **Datos** y pega una o dos columnas de números, copiadas de una hoja de cálculo o escritas con `;`, comas o espacios entre ellas. También se abren archivos `.csv`. La primera línea puede tener títulos.
+2. Mira debajo del QR cuántas filas y columnas ha entendido. Si no es lo que esperabas, elige en **Decimales** si usas punto o coma.
+3. En la consola, abre **Estadística** o **Regresión**, pulsa **A** sobre el título de una columna y elige **Importar por QR**. Los datos importados sustituyen a los de esa serie.
+
+En Estadística, la segunda columna son las frecuencias; si solo hay una, todas valen 1. Regresión necesita dos columnas, X e Y. Caben 100 filas.
+
 ### Límites
 
 Un script puede ocupar hasta 24 KB y 999 líneas, y debe caber en la memoria de la calculadora: 32 KB compartidos entre todos los scripts y funciones. La importación está bloqueada en el modo examen.
+
+## Estadística, Regresión, Sucesión y Probabilidad
+
+Estas aplicaciones vienen de Epsilon y Omega. Aquí están las herramientas que añade este fork en la próxima versión.
+
+![Frecuencias acumuladas, residuos, telaraña y contraste de hipótesis](manual/estadistica.png)
+
+### Estadística
+
+- **Acumulada** es una pestaña nueva. La gráfica muestra qué parte de los datos no supera cada valor; izquierda y derecha pasan de un valor a otro. **Tabla**, arriba, muestra las frecuencias y sus sumas.
+- **Medidas** añade la varianza muestral y la moda, con su frecuencia. Si hay varias modas aparecen todas, y si todos los valores tienen la misma frecuencia no hay moda.
+- **Caja** separa los valores atípicos y los dibuja como puntos: son los que están a más de 1.5 veces el rango intercuartil de la caja. Los bigotes acaban en el último valor que no es atípico.
+
+### Regresión
+
+En **Gráfico**, pulsa **A** para abrir las opciones de la curva:
+
+- **Gráfica de residuos:** la diferencia entre cada punto y la curva. Si los residuos tienen una forma clara, otro modelo puede ser mejor.
+- **Llevar a Función:** añade la ecuación a la aplicación Función, donde puedes derivarla, integrarla o buscar sus raíces.
+- **Comparar modelos:** ordena todos los modelos por su R². **A** usa el elegido. Un modelo con más coeficientes tiene casi siempre un R² mayor, sin que por eso sea mejor.
+
+### Sucesión
+
+En **Gráfico**, pulsa **A** para abrir las opciones de la sucesión:
+
+- **Diagrama de telaraña:** para recurrencias de orden uno que no dependan de n, como `u(n+1)=0.5·u(n)+1`. Derecha avanza un paso y **A**, diez.
+- **Límite y tipo:** dice si es aritmética, geométrica u otra, si crece o decrece y cuál es su límite. Se calcula con los primeros términos: es una estimación, no una demostración.
+
+### Probabilidad
+
+- **Hipergeométrica:** éxitos al sacar `n` elementos, sin devolverlos, de una población de `N` en la que hay `K` éxitos.
+- **Binomial negativa:** número de intentos hasta conseguir `r` éxitos. Cuenta todos los intentos, no solo los fallos.
+- **Contrastes e intervalos**, al final de la lista:
+
+| Contraste | Cuándo usarlo |
+| --- | --- |
+| Media, σ conocida o desconocida | Comparar una media con un valor |
+| Dos medias, σ conocidas o desconocidas | Comparar dos muestras independientes. Con σ desconocidas usa el método de Welch |
+| Proporción y dos proporciones | Comparar porcentajes de éxitos |
+| Bondad de ajuste | Ver si unas frecuencias siguen las esperadas |
+| Independencia | Ver si las filas y las columnas de una tabla están relacionadas |
+
+Rellena los datos, elige la hipótesis alternativa **H1** y el nivel de significación, y pulsa **Calcular**. El resultado da el estadístico, el valor p y la decisión, y en medias y proporciones también el intervalo de confianza. En medias, pulsa **A** sobre **Datos** para tomarlos de una serie de Estadística. Si aparece el aviso de frecuencias menores de 5, no te fíes del resultado: hacen falta más datos.
 
 ## Las demás aplicaciones
 
@@ -335,8 +389,8 @@ Vienen de Epsilon y Omega y funcionan igual que en ellas.
 | --- | --- |
 | Cálculo | Operaciones, fracciones, unidades, números complejos y cálculo simbólico |
 | RPN | Calculadora de notación polaca inversa |
-| Estadística | Histograma, diagrama de caja y medidas de una serie |
-| Probabilidad | Distribuciones binomial, normal, Poisson, Student y otras |
+| Estadística | Histograma, diagrama de caja, [frecuencias acumuladas](#estadística) y medidas de una serie |
+| Probabilidad | Distribuciones binomial, normal, Poisson, Student y otras, y [contrastes de hipótesis](#probabilidad) |
 | Ecuaciones | Ecuaciones y sistemas |
 | Atomic | Tabla periódica |
 | Sucesión | Sucesiones explícitas y recurrentes, con gráfico y tabla |

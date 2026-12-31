@@ -30,6 +30,7 @@ protected:
   static constexpr int k_textSize = 64;
   static constexpr int k_maxNumberOfColumns = 4;
   static constexpr KDCoordinate k_margin = 8;
+  static constexpr KDCoordinate k_rightMargin = 14; // For the scroll bar
   static void PrintValue(double value, char * buffer, int precision = Poincare::Preferences::LargeNumberOfSignificantDigits);
   void setNotes(I18n::Message first, I18n::Message second = I18n::Message::Default) { m_contentView.setNotes(first, second); }
   SelectableTableView * selectableTableView() { return &m_selectableTableView; }

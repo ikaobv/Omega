@@ -21,8 +21,9 @@ Delta integrale turns the console into a graphing calculator. This manual explai
 8. [Lab](#lab)
 9. [Python](#python)
 10. [Import from QR](#import-from-qr)
-11. [The other applications](#the-other-applications)
-12. [Troubleshooting](#troubleshooting)
+11. [Statistics, Regression, Sequences and Probability](#statistics-regression-sequences-and-probability)
+12. [The other applications](#the-other-applications)
+13. [Troubleshooting](#troubleshooting)
 
 ## Install and open
 
@@ -62,7 +63,7 @@ Since version 0.23, the application saves your data to the microSD card by itsel
 | --- | --- |
 | [Python scripts](#where-scripts-are-saved) | Calculation history and RPN stack |
 | Functions, surfaces, sequences and equations, with their color and range | Framing and rotation of graphs |
-| Variables and matrices stored with `sto→` | Probability parameters |
+| Variables and matrices stored with `sto→` | Probability parameters, including the tests |
 | Data in Statistics, Regression (3D too), Matrices and Lab | Results and steps in Matrices: compute them again |
 | Settings: angles, formats, language, font, dark mode, time difference with the console | Brightness |
 
@@ -272,7 +273,7 @@ Deleting a script on the calculator also deletes its file. Examples you delete d
 
 ## Import from QR
 
-Brings LaTeX formulas and Python scripts from your computer or phone to the console, using its rear camera.
+Brings LaTeX formulas, Python scripts and data tables from your computer or phone to the console, using its rear camera.
 
 ### 1. Create the code
 
@@ -287,12 +288,13 @@ The page is only in Spanish. These are the controls you need:
 | Abrir archivo | Open file |
 | Ver un ejemplo | Show an example |
 | Nombre del script | Script name |
+| Decimales | Decimal separator: *Automático* (automatic), point or comma |
 | Datos por QR | Data per QR: *Automático* (automatic), *Pocos* (little, for phones), *Normal* (for computers) and *Muchos* (a lot, large QR) |
 | Cambio de QR | How often the QR changes |
 | Pausar | Pause |
 | Pantalla completa | Full screen |
 
-1. Choose **LaTeX** or **Python**.
+1. Choose **LaTeX**, **Python** or **Datos** (data).
 2. Paste the text or use **Abrir archivo**. If it is a script, give it a name.
 3. Leave the code on the screen. Long texts are split into several QR codes that change by themselves.
 
@@ -335,9 +337,62 @@ You don't need the Toolbox to add a new script: in the script list of **Python**
 - In Python, the formula is written in Python syntax (`x**2`, `sqrt(x)`). Integrals, derivatives and `\prod` products are not converted there.
 - Before calculating formulas with sines or cosines, check whether you need [radians](#first-steps).
 
+### Data tables
+
+This comes with the next version.
+
+1. On the page, choose **Datos** and paste one or two columns of numbers, copied from a spreadsheet or typed with `;`, commas or spaces between them. You can also open `.csv` files. The first line can have titles.
+2. Below the QR code, check how many rows (*filas*) and columns (*columnas*) it found. If they are not what you expected, choose under **Decimales** whether you use a point or a comma.
+3. On the console, open **Statistics** or **Regression**, press **A** on a column title and choose **Import from QR**. The imported data replaces the data in that series.
+
+In Statistics, the second column is the frequencies; if there is only one column, they are all 1. Regression needs two columns, X and Y. There is room for 100 rows.
+
 ### Limits
 
 A script can have up to 24 KB and 999 lines, and must fit in the calculator's memory: 32 KB shared by all scripts and functions. Importing is blocked in exam mode.
+
+## Statistics, Regression, Sequences and Probability
+
+These applications come from Epsilon and Omega. Here are the tools this fork adds in the next version.
+
+![Cumulative frequencies, residuals, cobweb and hypothesis test](manual/en/statistics.png)
+
+### Statistics
+
+- **Cumulative** is a new tab. The graph shows what share of the data is not above each value; left and right move from one value to the next. **Table**, at the top, shows the frequencies and their sums.
+- **Stats** adds the sample variance and the mode, with its frequency. If there are several modes, all of them appear; if every value has the same frequency, there is no mode.
+- **Box** separates the outliers and draws them as dots: they are more than 1.5 times the interquartile range away from the box. The whiskers end at the last value that is not an outlier.
+
+### Regression
+
+In **Graph**, press **A** to open the options of the curve:
+
+- **Residual plot:** the difference between each point and the curve. If the residuals have a clear shape, another model may be better.
+- **Add to Functions:** adds the equation to the Functions application, where you can differentiate it, integrate it or find its zeros.
+- **Compare models:** sorts all the models by their R². **A** uses the selected one. A model with more coefficients almost always has a higher R², which doesn't make it better.
+
+### Sequences
+
+In **Graph**, press **A** to open the options of the sequence:
+
+- **Cobweb diagram:** for first-order recurrences that don't depend on n, such as `u(n+1)=0.5·u(n)+1`. Right moves one step forward and **A**, ten.
+- **Limit and type:** tells whether it is arithmetic, geometric or other, whether it increases or decreases, and its limit. It is calculated from the first terms: it is an estimate, not a proof.
+
+### Probability
+
+- **Hypergeometric:** successes when drawing `n` items, without replacement, from a population of `N` that has `K` successes.
+- **Negative binomial:** number of trials needed to get `r` successes. It counts all the trials, not only the failures.
+- **Tests and intervals**, at the end of the list:
+
+| Test | When to use it |
+| --- | --- |
+| Mean, known or unknown σ | Compare a mean with a value |
+| Two means, known or unknown σ | Compare two independent samples. With unknown σ it uses Welch's method |
+| Proportion and two proportions | Compare percentages of successes |
+| Goodness of fit | See whether some frequencies follow the expected ones |
+| Independence | See whether the rows and columns of a table are related |
+
+Fill in the data, choose the alternative hypothesis **H1** and the significance level, and press **Compute**. The result gives the test statistic, the p-value and the decision, and for means and proportions also the confidence interval. For means, press **A** on **Data** to take it from a series in Statistics. If you see the warning about counts below 5, don't trust the result: you need more data.
 
 ## The other applications
 
@@ -347,8 +402,8 @@ These come from Epsilon and Omega and work the same way as there.
 | --- | --- |
 | Calculation | Operations, fractions, units, complex numbers and symbolic calculation |
 | RPN | Reverse Polish notation calculator |
-| Statistics | Histogram, box plot and measures of a data set |
-| Probability | Binomial, normal, Poisson, Student and other distributions |
+| Statistics | Histogram, box plot, [cumulative frequencies](#statistics) and measures of a data set |
+| Probability | Binomial, normal, Poisson, Student and other distributions, and [hypothesis tests](#probability) |
 | Equations | Equations and systems |
 | Atomic | Periodic table |
 | Sequences | Explicit and recursive sequences, with graph and table |

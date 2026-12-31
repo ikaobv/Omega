@@ -37,6 +37,7 @@ Desde la versión 0.23, los scripts de Python, las funciones, las tablas y los a
 - **Laboratorio:** 20 herramientas interactivas de cálculo vectorial, sistemas dinámicos, topología y geometría diferencial.
 - **Teclado QWERTY:** con todos los signos de Python en la pantalla táctil. Se abre solo en la aplicación Python, y en las demás desde la Caja de herramientas o con SELECT.
 - **Importar por QR:** la cámara lee fórmulas de LaTeX y scripts de Python desde la Caja de herramientas. Los QR se crean con [generador-qr.html](herramientas/generador-qr.html).
+- **Más estadística** (en la próxima versión): contrastes de hipótesis e intervalos de confianza, frecuencias acumuladas, valores atípicos, residuos, comparación de modelos de regresión, diagramas de telaraña y tablas de datos por QR.
 - **Modo oscuro** (en la próxima versión): para todas las aplicaciones y los teclados de la pantalla táctil, desde Configuración.
 - **Adaptación a la consola:** interfaz a los 400 píxeles de ancho de la pantalla superior y teclado táctil rediseñado en la inferior.
 

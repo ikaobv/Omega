@@ -62,6 +62,7 @@ apps_src += $(app_regression_src)
 i18n_files += $(call i18n_with_universal_for,regression/base)
 
 tests_src += $(addprefix apps/regression/test/,\
+  formula.cpp \
   model.cpp\
 )
 

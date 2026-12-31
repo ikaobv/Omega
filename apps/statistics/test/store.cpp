@@ -366,4 +366,88 @@ QUIZ_CASE(data_statistics) {
       /* squaredValueSum */ 8943540.158675);
 }
 
+static void setData(Store * store, const double * values, const double * frequencies, int numberOfData) {
+  for (int i = 0; i < numberOfData; i++) {
+    store->set(values[i], 0, 0, i);
+    store->set(frequencies[i], 0, 1, i);
+  }
+}
+
+static void assert_modes_are(const double * values, const double * frequencies, int numberOfData, const double * modes, int numberOfModes, double modeFrequency) {
+  Store store;
+  setData(&store, values, frequencies, numberOfData);
+  double result[Store::k_maxNumberOfPairs];
+  double frequency;
+  quiz_assert(store.modes(0, result, &frequency) == numberOfModes);
+  for (int i = 0; i < numberOfModes; i++) {
+    quiz_assert(result[i] == modes[i]);
+  }
+  assert_value_approximately_equal_to(frequency, modeFrequency, 1e-12, 0.0);
+}
+
+QUIZ_CASE(statistics_modes) {
+  // The frequencies of a repeated value add up
+  constexpr double v1[] = {5.0, 2.0, 5.0, 3.0};
+  constexpr double n1[] = {1.0, 1.0, 1.0, 1.0};
+  constexpr double m1[] = {5.0};
+  assert_modes_are(v1, n1, 4, m1, 1, 2.0);
+  // Two modes, in increasing order. Values without frequency don't count
+  constexpr double v2[] = {9.0, 1.0, 4.0, 7.0};
+  constexpr double n2[] = {3.0, 3.0, 2.0, 0.0};
+  constexpr double m2[] = {1.0, 9.0};
+  assert_modes_are(v2, n2, 4, m2, 2, 3.0);
+  // No mode
+  assert_modes_are(v1 + 1, n1, 3, nullptr, 0, NAN);
+  // A single value is the mode
+  assert_modes_are(v2, n2, 1, v2, 1, 3.0);
+  // 0.1 + 0.2 is as frequent as 0.3
+  constexpr double v3[] = {1.0, 1.0, 2.0, 3.0};
+  constexpr double n3[] = {0.1, 0.2, 0.3, 0.05};
+  constexpr double m3[] = {1.0, 2.0};
+  assert_modes_are(v3, n3, 4, m3, 2, 0.3);
+}
+
+QUIZ_CASE(statistics_sample_variance) {
+  Store store;
+  constexpr double v[] = {2.0, 4.0, 9.0};
+  constexpr double n[] = {2.0, 1.0, 1.0};
+  setData(&store, v, n, 3);
+  // Mean 17/4, sum of squared deviations 105 - 289/4 = 131/4
+  assert_value_approximately_equal_to(store.sampleVariance(0), 131.0 / 12.0, 1e-12, 0.0);
+  assert_value_approximately_equal_to(store.variance(0), 131.0 / 16.0, 1e-12, 0.0);
+}
+
+static void assert_box_is(const double * values, const double * frequencies, int numberOfData, int lowOutliers, int highOutliers, const double * summary) {
+  Store store;
+  setData(&store, values, frequencies, numberOfData);
+  Store::BoxSummary box;
+  store.boxSummary(0, &box);
+  quiz_assert(box.numberOfLowOutliers == lowOutliers && box.numberOfHighOutliers == highOutliers);
+  for (int i = 0; i < box.numberOfValues(); i++) {
+    assert_value_approximately_equal_to(box.values[i], summary[i], 1e-12, 1.0);
+    quiz_assert(box.isOutlier(i) == (i < lowOutliers || i >= lowOutliers + 5));
+  }
+}
+
+QUIZ_CASE(statistics_box_outliers) {
+  constexpr double ones[] = {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+  // Without outliers, the whiskers end at the extreme values
+  constexpr double v1[] = {4.0, 1.0, 3.0, 2.0};
+  constexpr double b1[] = {1.0, 1.5, 2.5, 3.5, 4.0};
+  assert_box_is(v1, ones, 4, 0, 0, b1);
+  // Quartiles 11 and 15: outliers are below 5 and above 21
+  constexpr double v2[] = {30.0, 10.0, 11.0, 12.0, 12.0, 13.0, 14.0, 15.0, -5.0, 25.0};
+  constexpr double b2[] = {-5.0, 10.0, 11.0, 12.5, 15.0, 15.0, 25.0, 30.0};
+  assert_box_is(v2, ones, 10, 1, 2, b2);
+  // A value exactly at 1.5 interquartile ranges is not an outlier: 14 + 4.5
+  constexpr double v3[] = {10.0, 11.0, 12.0, 13.0, 14.0, 18.5};
+  constexpr double b3[] = {10.0, 11.0, 12.5, 14.0, 18.5};
+  assert_box_is(v3, ones, 6, 0, 0, b3);
+  // The same data
+  constexpr double v4[] = {3.0};
+  constexpr double b4[] = {3.0, 3.0, 3.0, 3.0, 3.0};
+  constexpr double n4[] = {5.0};
+  assert_box_is(v4, n4, 1, 0, 0, b4);
+}
+
 }
