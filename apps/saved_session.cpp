@@ -11,6 +11,7 @@
 #include <apps/shared/interval.h>
 #include <apps/shared/sequence_store.h>
 #include <apps/solver/equation.h>
+#include <ion/keyboard_recorder.h>
 #include <poincare/exception_checkpoint.h>
 #include <algorithm>
 #include <cmath>
@@ -571,6 +572,7 @@ bool SavedSession::save() {
   if (!m_lastSaveFailed && !m_tracker.hasChanged(currentChecksum)) {
     return true;
   }
+  Ion::Keyboard::Recorder recorder; // Writing takes a while
   SessionText text;
   saveSettings(&text);
   SaveSnapshots(m_container, &text);
