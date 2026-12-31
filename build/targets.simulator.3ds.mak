@@ -1,7 +1,7 @@
 
 # Shown in the Homebrew Launcher and the HOME menu. Increase the version for
 # each build given for testing.
-N3DS_TEST_VERSION ?= 0.25
+N3DS_TEST_VERSION ?= 0.26
 # Shown in the title of the home of the application and in the settings. The
 # dependency compiles them again when the version changes.
 objects_with_version = $(addprefix $(BUILD_DIR)/apps/,title_bar_view.o settings/sub_menu/about_controller.o)
