@@ -38,16 +38,20 @@ bool HandleEventOnImportLeaf(Ion::Events::Event event, const MessageTree * node,
   if (node->label() != I18n::Message::QRImport || (event != Ion::Events::OK && event != Ion::Events::EXE)) {
     return false;
   }
+  Container::activeApp()->dismissModalViewController();
+  OpenImportController(sender, target, delegate);
+  return true;
+}
+
+void OpenImportController(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate) {
   App * app = Container::activeApp();
-  app->dismissModalViewController();
   if (GlobalPreferences::sharedGlobalPreferences()->isInExamMode()) {
     app->displayWarning(I18n::Message::ForbidenAppInExamMode1, I18n::Message::ForbidenAppInExamMode2);
-    return true;
+    return;
   }
   ImportController * controller = AppsContainer::sharedAppsContainer()->qrImportController();
   controller->configure(sender, target, delegate);
   app->displayModalViewController(controller, 0.0f, 0.0f);
-  return true;
 }
 
 /* View */
@@ -246,6 +250,7 @@ ImportController::ImportController() :
 }
 
 void ImportController::configure(InputEventHandler * sender, LatexTarget target, ScriptDelegate * delegate) {
+  assert(sender != nullptr || delegate != nullptr);
   m_sender = sender;
   m_target = target;
   m_delegate = delegate;
@@ -266,6 +271,7 @@ void ImportController::viewDidDisappear() {
 
 void ImportController::startScanning() {
   m_payload.reset();
+  m_payload.setExpectsScript(importsOnlyScripts());
   m_message = I18n::Message::Default;
   m_details[0] = 0;
   m_firstRow = 0;
@@ -365,6 +371,10 @@ void ImportController::finishScanning() {
     }
     return;
   }
+  if (importsOnlyScripts()) {
+    showMessage(I18n::Message::QRNotAScript);
+    return;
+  }
   I18n::Message error = ConvertLatex(text, m_target, m_formula, sizeof(m_formula), m_details, sizeof(m_details));
   if (error != I18n::Message::Default) {
     showMessage(error);
@@ -385,7 +395,7 @@ void ImportController::finishScanning() {
 }
 
 bool ImportController::canInsert() const {
-  if (m_state != State::Result) {
+  if (m_state != State::Result || importsOnlyScripts()) {
     return false;
   }
   if (m_payload.type() == Payload::Type::Latex) {
@@ -446,8 +456,14 @@ void ImportController::createScript() {
   bool success = isFree
     && recordSize + sizeof(Ion::Storage::record_size_t) <= storage->availableSize()
     && storage->createRecordWithExtension(name, ScriptStore::k_scriptExtension, m_payload.scriptRecord(k_status), size) == Ion::Storage::Record::ErrorStatus::None;
+  if (success && importsOnlyScripts()) {
+    // The delegate selects the script, so it has to be the active one again
+    close();
+    m_delegate->didCreateScript(true);
+    return;
+  }
   if (m_delegate) {
-    m_delegate->didCreateScript();
+    m_delegate->didCreateScript(success);
   }
   if (success) {
     strlcpy(m_details, name, sizeof(m_details));

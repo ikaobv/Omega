@@ -40,9 +40,12 @@ public:
   static constexpr int k_maxNumberOfParts = 255;
   static constexpr size_t k_maxNameSize = 16;
 
-  Payload() { reset(); }
+  Payload() : m_expectsScript(false) { reset(); }
   Payload(const Payload &) = delete;
   void reset();
+  /* A code without header is then never taken for a formula. Not changed by
+   * reset. */
+  void setExpectsScript(bool expectsScript) { m_expectsScript = expectsScript; }
   Status add(const char * code, size_t length);
   Type type() const { return m_type; }
   int numberOfParts() const { return m_numberOfParts; }
@@ -73,6 +76,7 @@ private:
   int m_numberOfParts;
   int m_numberOfReadParts;
   Type m_type;
+  bool m_expectsScript;
 };
 
 }

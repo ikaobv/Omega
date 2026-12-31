@@ -246,11 +246,14 @@ La primera línea inferior da el resultado y la segunda recuerda los botones que
 
 ## Python
 
+> En la 0.24 y anteriores no está el botón **Añadir archivo desde QR**, **A** edita el script y se ejecuta desde el menú `···`.
+
 La aplicación **Python** abre la lista de scripts con cuatro ejemplos.
 
 - **Crear:** baja hasta **Agregar un archivo**, pulsa **A** y escribe el nombre.
-- **Editar:** selecciona el script y pulsa **A**. Con **B** vuelves a la lista.
-- **Ejecutar:** selecciona los tres puntos `···` a la derecha del nombre, pulsa **A** y elige **Ejecutar el archivo**. En ese menú también puedes renombrar, duplicar y eliminar.
+- **Añadir desde un QR:** baja hasta los botones, elige **Añadir archivo desde QR** y pulsa **A**. Apunta al código, revisa el script y pulsa **A** para guardarlo: queda seleccionado en la lista, listo para ejecutarlo. [Cómo crear el QR](#importar-por-qr).
+- **Ejecutar:** selecciona el script y pulsa **A**. Con **B** vuelves a la lista.
+- **Editar:** selecciona los tres puntos `···` a la derecha del nombre, pulsa **A** y elige **Editar el archivo**. Con **B** vuelves a la lista, y con **A** lo ejecutas. En ese menú también puedes renombrar, duplicar y eliminar.
 - **Probar órdenes sueltas:** elige **Interprete de comandos**.
 - **Detener un script:** pulsa **B**.
 
@@ -301,6 +304,8 @@ También sirven los QR hechos con otras páginas o aplicaciones, si contienen di
 | Arriba y abajo | Recorrer un script largo |
 
 Si ya existe un script con ese nombre, el nuevo recibe un número, por ejemplo `raices2.py`. En el intérprete solo se pueden insertar scripts de una línea.
+
+Para añadir un script nuevo no hace falta la Caja de herramientas: en la lista de scripts de **Python**, usa el botón **Añadir archivo desde QR**. Desde ahí solo se importan scripts, no fórmulas.
 
 ### Qué LaTeX se puede importar
 
