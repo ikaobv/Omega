@@ -347,7 +347,7 @@ El [manual de NumWorks](https://www.numworks.com/manual/), en inglés, las expli
 
 ### Pantalla, batería y reloj
 
-Lo siguiente llega con la próxima versión. En la 0.24 y anteriores no hay modo oscuro, y el brillo y el cambio de hora de Configuración no tienen efecto.
+Lo siguiente llega con la 0.25. En la 0.24 y anteriores no hay modo oscuro, y el brillo y el cambio de hora de Configuración no tienen efecto.
 
 - **Modo oscuro:** actívalo en **Configuración > Modo oscuro**. Cambia todas las aplicaciones y los teclados de la pantalla táctil. Los dibujos hechos con Python mantienen el fondo blanco.
 - **Brillo:** el de Configuración vale mientras usas la aplicación. Al salir o ir al menú HOME vuelve el de la consola. En los modelos que no permiten leerlo no tiene efecto: usa el del menú HOME.

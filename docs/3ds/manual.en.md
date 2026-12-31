@@ -359,7 +359,7 @@ The [NumWorks manual](https://www.numworks.com/manual/) explains them in detail.
 
 ### Screen, battery and clock
 
-The following comes with the next version. In 0.24 and earlier there is no dark mode, and the brightness and time settings have no effect.
+The following comes with 0.25. In 0.24 and earlier there is no dark mode, and the brightness and time settings have no effect.
 
 - **Dark mode:** turn it on in **Settings > Dark mode**. It changes every application and the keyboards on the touch screen. Drawings made with Python keep their white background.
 - **Brightness:** the one in Settings applies while you use the application. When you leave it or go to the HOME Menu, the console's own brightness comes back. On models that don't let it be read it has no effect: use the one in the HOME Menu.
