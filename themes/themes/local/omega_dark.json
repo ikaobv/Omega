@@ -4,25 +4,25 @@
     "colors": {
         "PrimaryText": "ffffff",
         "SecondaryText": "949494",
-        "AccentText": "00857f",
+        "AccentText": "30c0b8",
         "ApproximateSignText": "a6a6a6",
         "ApproximateExpressionText": "a6a6a6",
         "Background": {
             "Hard": "000000",
-            "Apps": "050505",
-            "AppsSecondary": "0f0f0f"
+            "Apps": "080808",
+            "AppsSecondary": "101010"
         },
         "Toolbar": {
             "": "c03535",
             "Text": "ffffff"
         },
         "ExpressionInput": {
-            "Background": "1f1f1f",
-            "Border": "262626"
+            "Background": "202020",
+            "Border": "282828"
         },
         "Grid": {
-            "PrimaryLine": "262626",
-            "SecondaryLine": "0a0a0a"
+            "PrimaryLine": "282828",
+            "SecondaryLine": "080808"
         },
         "Battery": {
             "": "ffffff",
@@ -31,15 +31,15 @@
         },
         "ScrollBar": {
             "Foreground": "b5b5b5",
-            "Background": "262626"
+            "Background": "282828"
         },
         "Control": {
-            "": "00857f",
+            "": "20a8a0",
             "Enabled": "00b2b0",
-            "Disabled": "616161"
+            "Disabled": "707070"
         },
         "Calculation": {
-            "BackgroundOdd": "050505",
+            "BackgroundOdd": "080808",
             "BackgroundEven": "000000",
             "EmptyBox": "3b3b3b",
             "EmptyBoxNeeded": "00857f",
@@ -47,77 +47,77 @@
         },
         "Code": {
             "Background": "000000",
-            "BackgroundSelected": "1f1f1f",
+            "BackgroundSelected": "303030",
             "Text": "ffffff",
-            "Comment": "999988",
-            "Number": "009999",
-            "Keyword": "ff000c",
-            "Operator": "d73a49",
-            "String": "032f62",
-            "GutterViewBackground": "E4E6E7"
+            "Comment": "909080",
+            "Number": "20b8b8",
+            "Keyword": "ff5050",
+            "Operator": "f07880",
+            "String": "80b0e8",
+            "GutterViewBackground": "202020"
         },
         "Probability": {
             "Curve": "00857f",
-            "CellBorder": "131313",
-            "HistogramBar": "262626"
+            "CellBorder": "181818",
+            "HistogramBar": "686868"
         },
         "Statistics": {
             "Box": "00857f",
-            "BoxVerticalLine": "262626",
+            "BoxVerticalLine": "505050",
             "Selected": "00857f",
-            "NotSelected": "0a0a0a"
+            "NotSelected": "404040"
         },
         "Graph": {
             "Tangent": "a6a6a6"
         },
         "SubMenu": {
-            "Background": "1f1f1f",
-            "Border": "050505",
+            "Background": "202020",
+            "Border": "080808",
             "Text": "ffffff"
         },
         "Toolbox": {
-            "HeaderBackground": "b5b5b5",
-            "HeaderText": "000000",
-            "HeaderBorder": "b5b5b5",
+            "HeaderBackground": "303030",
+            "HeaderText": "ffffff",
+            "HeaderBorder": "303030",
             "Background": "ffffff"
         },
         "List": {
             "CellBackground": "000000",
-            "CellBackgroundSelected": "1f1f1f",
-            "CellBorder": "121210"
+            "CellBackgroundSelected": "303030",
+            "CellBorder": "202020"
         },
         "Button": {
-            "Background": "1f1f1f",
-            "BackgroundSelected": "2e2e2e",
-            "BackgroundSelectedHighContrast": "a6a6a6",
+            "Background": "202020",
+            "BackgroundSelected": "303030",
+            "BackgroundSelectedHighContrast": "007c78",
             "Border": "525252",
-            "RowBorder": "262626",
-            "BorderOut": "0a0a0a",
+            "RowBorder": "282828",
+            "BorderOut": "080808",
             "Shadow": "003833",
             "Text": "ffffff"
         },
         "Tab": {
-            "Background": "b5b5b5",
-            "BackgroundSelected": "8a8a8a",
-            "BackgroundActive": "050505",
-            "BackgroundSelectedAndActive": "1c1c1c",
-            "Text": "000000",
+            "Background": "303030",
+            "BackgroundSelected": "505050",
+            "BackgroundActive": "080808",
+            "BackgroundSelectedAndActive": "202020",
+            "Text": "c8c8c8",
             "TextActive": "ffffff"
         },
         "SubTab": {
-            "Background": "1f1f1f",
-            "BackgroundSelected": "2e2e2e",
+            "Background": "202020",
+            "BackgroundSelected": "303030",
             "Text": "ffffff"
         },
         "Banner": {
-            "FirstBackground": "b5b5b5",
-            "FirstBorder": "b5b5b5",
-            "FirstText": "000000",
-            "FirstVariantBackground": "b5b5b5",
-            "FirstVariantBorder": "050505",
-            "FirstVariantText": "000000",
-            "SecondBackground": "1f1f1f",
-            "SecondBorder": "050505",
+            "FirstBackground": "303030",
+            "FirstBorder": "303030",
+            "FirstText": "ffffff",
+            "FirstVariantBackground": "303030",
+            "FirstVariantBorder": "080808",
+            "FirstVariantText": "ffffff",
+            "SecondBackground": "202020",
+            "SecondBorder": "080808",
             "SecondText": "ffffff"
         },
         "Home": {
@@ -142,9 +142,9 @@
             "Halogen": "84ABE3",
             "ReactiveNonmetal": "Fb7b19",
             "NobleGas": "348989",
-            "TableLines": "323532",
+            "TableLines": "707070",
             "Highlight": "000000",
-            "Background": "d9d9d9"
+            "Background": "303030"
         }
     }
 }

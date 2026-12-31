@@ -4,23 +4,25 @@
 #include "vector.h"
 #include <apps/graph/surface/surface_renderer.h>
 #include <kandinsky/font.h>
+#include <escher/palette.h>
 
 namespace Lab {
 
 namespace Color {
-constexpr KDColor Ink = KDColor::RGB24(0x303030);
-constexpr KDColor Gray = KDColor::RGB24(0x909090);
-constexpr KDColor LightGray = KDColor::RGB24(0xD0D0D0);
-constexpr KDColor Red = KDColor::RGB24(0xD03030);
-constexpr KDColor Blue = KDColor::RGB24(0x2860D0);
-constexpr KDColor Green = KDColor::RGB24(0x189048);
+// These change with the dark mode
+static const KDColor & Ink = Palette::LabInk;
+static const KDColor & Gray = Palette::LabGray;
+static const KDColor & LightGray = Palette::LabLightGray;
+static const KDColor & Red = Palette::LabRed;
+static const KDColor & Blue = Palette::LabBlue;
+static const KDColor & Green = Palette::LabGreen;
+static const KDColor & Purple = Palette::LabPurple;
+static const KDColor & Paper = Palette::LabPaper;
 constexpr KDColor Orange = KDColor::RGB24(0xF08000);
-constexpr KDColor Purple = KDColor::RGB24(0x9030B0);
-constexpr KDColor Paper = KDColorWhite;
 
 // The weight is between 0 (only the first color) and 1
 KDColor Mix(KDColor a, KDColor b, float weight);
-// Blue for -1, white for 0 and red for 1. Undefined values are gray.
+// Blue for -1, the color of the paper for 0 and red for 1. Undefined values are gray.
 KDColor Diverging(float value);
 // From dark blue for 0 to red for 1
 KDColor Rainbow(float value);

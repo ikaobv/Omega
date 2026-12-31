@@ -46,6 +46,14 @@ if ((event == Ion::Events::Six || event == Ion::Events::LowerT || event == Ion::
       return true;
     }
     if (!(event == Ion::Events::Right)) {
+#ifdef _3DS
+      if (childLabel == I18n::Message::DeltaIntegraleVersion) {
+        MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
+        bool isVersion = strcmp(myCell->accessoryText(), APPS_HOME_TITLE_VERSION) == 0;
+        myCell->setAccessoryText(isVersion ? Ion::patchLevel() : APPS_HOME_TITLE_VERSION);
+        return true;
+      }
+#else
       if (childLabel == I18n::Message::SoftwareVersion) {
         MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
         const char * currentText = myCell->accessoryText();
@@ -59,6 +67,7 @@ if ((event == Ion::Events::Six || event == Ion::Events::LowerT || event == Ion::
         }
         return true;
       }
+#endif
       if (childLabel == I18n::Message::OmegaVersion) {
         MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
         if (strcmp(myCell->accessoryText(), Ion::omegaVersion()) == 0) {
@@ -159,8 +168,17 @@ void AboutController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   } else {
     MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)cell;
     static const char * mpVersion = MICROPY_VERSION_STRING;
-    static const char * messages[] = {
+    const char * messages[] = {
       (const char*) Ion::username(),
+#ifdef _3DS
+      // The console has neither the serial number nor the FCC ID of a calculator
+      APPS_HOME_TITLE_VERSION,
+      Ion::omegaVersion(),
+      Ion::softwareVersion(),
+      mpVersion,
+      "",
+      ""
+#else
       Ion::softwareVersion(),
       Ion::omegaVersion(),
       mpVersion,
@@ -168,6 +186,7 @@ void AboutController::willDisplayCellForIndex(HighlightCell * cell, int index) {
       Ion::serialNumber(),
       Ion::fccId(),
       ""
+#endif
     };
     myCell->setAccessoryText(messages[i]);
   }

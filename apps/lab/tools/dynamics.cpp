@@ -19,7 +19,7 @@ static Vector rungeKutta(Field f, Vector p, float h) {
 }
 
 static KDColor trajectoryColor(int index) {
-  constexpr KDColor colors[] = {Color::Red, Color::Blue, Color::Green, Color::Orange, Color::Purple, KDColor::RGB24(0x008890)};
+  const KDColor colors[] = {Color::Red, Color::Blue, Color::Green, Color::Orange, Color::Purple, KDColor::RGB24(0x008890)};
   return colors[index % (sizeof(colors) / sizeof(colors[0]))];
 }
 

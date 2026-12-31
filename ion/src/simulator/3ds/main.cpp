@@ -14,6 +14,7 @@
 
 #include <3ds.h>
 
+#include "driver/backlight.h"
 #include "driver/common.h"
 
 uint64_t Ion::Timing::millis() {
@@ -60,8 +61,8 @@ void init() {
   gfxInitDefault();
   cfguInit();
   Ion::Simulator::CommonDriver::init();
-  // mcuHwcInit();
   ptmuInit();
+  BacklightDriver::init();
   Stereo::init();
   relayout();
 }
@@ -111,7 +112,7 @@ bool isExitRequested() {
 }
 
 void quit() {
-  // mcuHwcExit();
+  BacklightDriver::quit();
   Stereo::quit();
   ptmuExit();
   cfguExit();

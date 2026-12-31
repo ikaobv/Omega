@@ -1,4 +1,5 @@
 #include <escher/icon_view.h>
+#include <escher/palette.h>
 extern "C" {
 #include <assert.h>
 }
@@ -42,6 +43,13 @@ void IconView::drawRect(KDContext * ctx, KDRect rect) const {
     size,
     iconBufferSize * sizeof(KDColor)
   );
+
+  if (Palette::isDark()) {
+    // The icons have the background of the light theme
+    for (KDColor & pixel : pixelBuffer) {
+      pixel = pixel.invertLightness();
+    }
+  }
 
   //We push the first 6 lines of the image so that they are truncated on the sides
   ctx->fillRectWithPixels(KDRect(6, 0, m_frame.width()-12, 1),pixelBuffer+6, nullptr);

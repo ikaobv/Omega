@@ -35,6 +35,7 @@ Since version 0.23, Python scripts, functions, tables and settings are saved aut
 - **Lab:** 20 interactive tools for vector calculus, dynamical systems, topology and differential geometry.
 - **QWERTY keyboard** on the touch screen, with every symbol Python uses. It opens by itself in the Python application, and from the Toolbox or with SELECT in the others.
 - **Import from QR:** the camera reads LaTeX formulas and Python scripts from the Toolbox. The QR codes are created with [generador-qr.html](herramientas/generador-qr.html).
+- **Dark mode** (in the next version): for every application and the touch screen keyboards, from Settings.
 - **Adapted to the console:** the interface uses the full 400-pixel width of the top screen, with a redesigned touch keyboard on the bottom one.
 
 ![3D equations in the Toolbox and a saddle](docs/3ds/manual/en/graphs-3d.png)

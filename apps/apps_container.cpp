@@ -8,6 +8,8 @@
 #include <poincare/init.h>
 #include <poincare/exception_checkpoint.h>
 #include <ion/backlight.h>
+#include <ion/touch_keyboard.h>
+#include <new>
 #include <poincare/preferences.h>
 
 #include <algorithm>
@@ -329,6 +331,10 @@ void AppsContainer::run() {
   SavedSession::sharedSavedSession()->load(this);
 #endif
   refreshPreferences();
+#ifdef _3DS
+  // Start with the brightness chosen in the settings of the console
+  GlobalPreferences::sharedGlobalPreferences()->setBrightnessLevel(Ion::Backlight::brightness());
+#endif
 
   /* ExceptionCheckpoint stores the value of the stack pointer when setjump is
    * called. During a longjump, the stack pointer is set to this stored stack
@@ -379,9 +385,8 @@ bool AppsContainer::updateClock() {
 
 bool AppsContainer::updateBatteryState() {
   bool batteryLevelUpdated = m_window.updateBatteryLevel();
-  bool pluggedStateUpdated = m_window.updatePluggedState();
   bool chargingStateUpdated = m_window.updateIsChargingState();
-  if (batteryLevelUpdated || pluggedStateUpdated || chargingStateUpdated) {
+  if (batteryLevelUpdated || chargingStateUpdated) {
     return true;
   }
   return false;
@@ -393,6 +398,37 @@ void AppsContainer::refreshPreferences() {
 
 void AppsContainer::reloadTitleBarView() {
   m_window.reloadTitleBarView();
+}
+
+template<typename T, typename... Arguments>
+static void createAgain(T * object, Arguments... arguments) {
+  object->~T();
+  new (object) T(arguments...);
+}
+
+void AppsContainer::setDarkMode(bool dark) {
+  if (dark == Palette::isDark()) {
+    return;
+  }
+  // The views keep the colors they were created with
+  App::Snapshot * snapshot = s_activeApp == nullptr ? nullptr : s_activeApp->snapshot();
+  if (!Container::switchTo(nullptr)) {
+    return;
+  }
+  Palette::setDark(dark);
+  createAgain(&m_mathToolbox);
+  createAgain(&m_variableBoxController);
+  createAgain(&m_examPopUpController, static_cast<ExamPopUpControllerDelegate *>(this));
+#if ION_QR_SCANNER
+  createAgain(&m_qrImportController);
+#endif
+#if ION_TOUCH_KEYBOARD
+  Ion::TouchKeyboard::setDark(dark);
+#endif
+  if (snapshot != nullptr) {
+    switchTo(snapshot);
+    window()->redraw(true);
+  }
 }
 
 void AppsContainer::displayExamModePopUp(GlobalPreferences::ExamMode mode) {

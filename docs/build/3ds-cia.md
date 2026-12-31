@@ -18,7 +18,7 @@ The result is `output/release/simulator/3ds/epsilon.cia`. Its version comes from
 
 - `ion/src/simulator/3ds/assets/app.rsf`: title ID, permissions, memory and New 3DS settings.
   - The title ID is `000400000E3D5A00`, different from the one of the original Omega. Keep it: with another one the console would install a second application instead of replacing the previous version.
-  - Services have to be listed there. A `.3dsx` can use every service, but an installed title only gets the ones in the list. `ptm:sysm`, for instance, sets the CPU speed.
+  - Services have to be listed there. An installed title only gets the ones in the list, and a `.3dsx` the ones Luma3DS gives to the Homebrew Launcher. `ptm:sysm`, for instance, sets the CPU speed, `gsp::Lcd` the brightness, and `mcu::HWC` reads the battery percentage. A `.3dsx` doesn't get the last one, so it only shows a range.
   - On New 3DS it runs at 804 MHz with the L2 cache and 124 MB of memory. Other models ignore those settings.
 - The icon comes from `logo.png`. The name, the author and the description come from the `N3DS_APP_*` variables in `build/targets.simulator.3ds.mak`.
 - `banner.bnr` is the banner of the HOME menu: an animated 3D model of the logo, with the surface z = cos(r) and the title. `banner.py` generates it, keeping the sound of the current file. It needs [pycgfx](https://github.com/skyfloogle/pycgfx) (MIT) and the font [Righteous](https://github.com/google/fonts/tree/main/ofl/righteous) (OFL):

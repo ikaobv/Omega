@@ -1,4 +1,6 @@
 #include "battery_view.h"
+#include <poincare/integer.h>
+#include <assert.h>
 
 const uint8_t flashMask[BatteryView::k_flashHeight][BatteryView::k_flashWidth] = {
   {0xDB, 0x00, 0x00, 0xFF},
@@ -11,25 +13,9 @@ const uint8_t flashMask[BatteryView::k_flashHeight][BatteryView::k_flashWidth] =
   {0xFF, 0x00, 0x00, 0xDB},
 };
 
-const uint8_t tickMask[BatteryView::k_tickHeight][BatteryView::k_tickWidth] = {
-  {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xDB, 0x00, 0x24},
-  {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x6D, 0x00, 0xDB},
-  {0x6D, 0x00, 0xB7, 0xFF, 0xB7, 0x00, 0x24, 0xFF},
-  {0xDB, 0x00, 0x00, 0xFF, 0x00, 0x00, 0xFF, 0xFF},
-  {0xFF, 0xB7, 0x00, 0x24, 0x00, 0xB7, 0xFF, 0xFF},
-  {0xFF, 0xFF, 0x24, 0x00, 0x24, 0xFF, 0xFF, 0xFF},
-
-};
-
-bool BatteryView::setChargeState(Ion::Battery::Charge chargeState) {
-  /* There is no specific battery picto for 'empty' battery as the whole device
-   * shut down. Still, there might be a redrawing of the window before shutting
-   * down so we handle this case as the 'low' battery one. Plus, we avoid
-   * trigerring a redrawing by not marking anything as dirty when switching
-   * from 'low' to 'empty' battery. */
-  chargeState = chargeState == Ion::Battery::Charge::EMPTY ? Ion::Battery::Charge::LOW : chargeState;
-  if (chargeState != m_chargeState) {
-    m_chargeState = chargeState;
+bool BatteryView::setPercentage(Ion::Battery::Percentage percentage) {
+  if (percentage.value != m_percentage.value || percentage.isExact != m_percentage.isExact) {
+    m_percentage = percentage;
     markRectAsDirty(bounds());
     return true;
   }
@@ -45,60 +31,38 @@ bool BatteryView::setIsCharging(bool isCharging) {
   return false;
 }
 
-bool BatteryView::setIsPlugged(bool isPlugged) {
-  if (m_isPlugged != isPlugged) {
-    m_isPlugged = isPlugged;
-    markRectAsDirty(bounds());
-    return true;
-  }
-  return false;
-}
-
 void BatteryView::drawRect(KDContext * ctx, KDRect rect) const {
-  assert(m_chargeState != Ion::Battery::Charge::EMPTY);
-  /* We draw from left to right. The middle part representing the battery
-   *'content' depends on the charge */
-
-  // Draw the left part
-  ctx->fillRect(KDRect(0, 0, k_elementWidth, k_batteryHeight), Palette::Battery);
-
-  // Draw the middle part
-  constexpr KDCoordinate batteryInsideX = k_elementWidth+k_separatorThickness;
-  constexpr KDCoordinate batteryInsideWidth = k_batteryWidth-3*k_elementWidth-2*k_separatorThickness;
-  if (m_isCharging) {
-    // Charging: Yellow background with flash
-    ctx->fillRect(KDRect(batteryInsideX, 0, batteryInsideWidth, k_batteryHeight), Palette::BatteryInCharge);
-    KDRect frame((k_batteryWidth-k_flashWidth)/2, 0, k_flashWidth, k_flashHeight);
-    KDColor flashWorkingBuffer[BatteryView::k_flashHeight*BatteryView::k_flashWidth];
-    ctx->blendRectWithMask(frame, Palette::Battery, (const uint8_t *)flashMask, flashWorkingBuffer);
-  } else if (m_chargeState == Ion::Battery::Charge::LOW) {
-    assert(!m_isPlugged);
-    // Low: Quite empty battery
-    ctx->fillRect(KDRect(batteryInsideX, 0, 2*k_elementWidth, k_batteryHeight), Palette::BatteryLow);
-    ctx->fillRect(KDRect(3*k_elementWidth+k_separatorThickness, 0, k_batteryWidth-5*k_elementWidth-2*k_separatorThickness, k_batteryHeight), Palette::BatteryInCharge);
-  } else if (m_chargeState == Ion::Battery::Charge::SOMEWHERE_INBETWEEN) {
-    assert(!m_isPlugged);
-    // Middle: Half full battery
-    constexpr KDCoordinate middleChargeWidth = batteryInsideWidth/2;
-    ctx->fillRect(KDRect(batteryInsideX, 0, middleChargeWidth, k_batteryHeight), Palette::Battery);
-    ctx->fillRect(KDRect(batteryInsideX+middleChargeWidth, 0, middleChargeWidth, k_batteryHeight), Palette::BatteryInCharge);
+  ctx->fillRect(bounds(), Palette::Toolbar);
+  char text[k_maxTextLength + 1];
+  char * c = text;
+  bool isLow = false;
+  if (m_percentage.value == Ion::Battery::Percentage::k_unknown) {
+    *c++ = '-';
+    *c++ = '-';
   } else {
-    assert(m_chargeState == Ion::Battery::Charge::FULL);
-    // Full but not plugged: Full battery
-    ctx->fillRect(KDRect(batteryInsideX, 0, batteryInsideWidth, k_batteryHeight), Palette::Battery);
-    if (m_isPlugged) {
-      // Plugged and full: Full battery with tick
-      KDRect frame((k_batteryWidth-k_tickWidth)/2, (k_batteryHeight-k_tickHeight)/2, k_tickWidth, k_tickHeight);
-      KDColor tickWorkingBuffer[BatteryView::k_tickHeight*BatteryView::k_tickWidth];
-      ctx->blendRectWithMask(frame, Palette::Toolbar, (const uint8_t *)tickMask, tickWorkingBuffer);
+    int value = m_percentage.value;
+    assert(value >= 0 && value <= 100);
+    isLow = value <= k_lowPercentage && !m_isCharging;
+    if (!m_percentage.isExact && value > 0) {
+      // "At least 61%" is ">60%"
+      *c++ = '>';
+      value--;
     }
+    c += Poincare::Integer(value).serialize(c, text + k_maxTextLength - c);
   }
-
-  // Draw the right part
-  ctx->fillRect(KDRect(k_batteryWidth-2*k_elementWidth, 0, k_elementWidth, k_batteryHeight), Palette::Battery);
-  ctx->fillRect(KDRect(k_batteryWidth-k_elementWidth, (k_batteryHeight-k_capHeight)/2, k_elementWidth, k_capHeight), Palette::Battery);
+  *c++ = '%';
+  *c = 0;
+  KDCoordinate textLeft = bounds().width() - Font()->stringSize(text).width();
+  ctx->drawString(text, KDPoint(textLeft, 0), Font(), isLow ? Palette::YellowLight : Palette::Battery, Palette::Toolbar);
+  if (m_isCharging) {
+    KDRect frame(textLeft - k_flashMargin - k_flashWidth, (bounds().height() - k_flashHeight) / 2, k_flashWidth, k_flashHeight);
+    KDColor flashWorkingBuffer[k_flashHeight * k_flashWidth];
+    ctx->blendRectWithMask(frame, Palette::Battery, (const uint8_t *)flashMask, flashWorkingBuffer);
+  }
 }
 
 KDSize BatteryView::minimalSizeForOptimalDisplay() const {
-  return KDSize(k_batteryWidth, k_batteryHeight);
+  // Always the same, for the other views not to move
+  KDSize glyphSize = Font()->glyphSize();
+  return KDSize(k_flashWidth + k_flashMargin + k_maxTextLength * glyphSize.width(), glyphSize.height());
 }

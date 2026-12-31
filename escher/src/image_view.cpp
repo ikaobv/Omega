@@ -1,4 +1,5 @@
 #include <escher/image_view.h>
+#include <escher/palette.h>
 extern "C" {
 #include <assert.h>
 }
@@ -8,7 +9,8 @@ ImageView::ImageView() :
   View(),
   m_image(nullptr),
   m_data(nullptr),
-  m_dataLength(0)
+  m_dataLength(0),
+  m_isAdaptedToDarkMode(true)
 {
 }
 
@@ -49,6 +51,13 @@ void ImageView::drawRect(KDContext * ctx, KDRect rect) const {
     size,
     pixelBufferSize * sizeof(KDColor)
   );
+
+  if (m_isAdaptedToDarkMode && Palette::isDark()) {
+    // The images have the background of the light theme
+    for (size_t i = 0; i < pixelBufferSize; i++) {
+      pixelBuffer[i] = pixelBuffer[i].invertLightness();
+    }
+  }
 
   ctx->fillRectWithPixels(bounds(), pixelBuffer, nullptr);
 }

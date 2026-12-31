@@ -17,8 +17,18 @@ public:
   };
   class Snapshot : public ::App::Snapshot {
   public:
+    Snapshot() : m_isChangingDarkMode(false) {}
     App * unpack(Container * container) override;
     Descriptor * descriptor() override;
+    // The app is about to be opened again, on the same row
+    void willChangeDarkMode() { m_isChangingDarkMode = true; }
+    bool didChangeDarkMode() {
+      bool result = m_isChangingDarkMode;
+      m_isChangingDarkMode = false;
+      return result;
+    }
+  private:
+    bool m_isChangingDarkMode;
   };
   TELEMETRY_ID("Settings");
 private:

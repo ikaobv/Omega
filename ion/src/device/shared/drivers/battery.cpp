@@ -46,6 +46,12 @@ Charge level() {
   return previousLevel;
 }
 
+Percentage percentage() {
+  // The voltage only tells roughly how much is left
+  constexpr int8_t minimums[] = {0, 0, 30, 70};
+  return {minimums[static_cast<uint8_t>(level())], false};
+}
+
 float voltage() {
   ADC.CR2()->setSWSTART(true);
   while (ADC.SR()->getEOC() != true) {

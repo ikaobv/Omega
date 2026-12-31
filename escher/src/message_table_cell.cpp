@@ -5,7 +5,7 @@
 MessageTableCell::MessageTableCell(I18n::Message label, const KDFont * font, Layout layout) :
   TableCell(layout),
   m_messageTextView(font, label, 0, 0.5, Palette::PrimaryText, Palette::ListCellBackground),
-  m_backgroundColor(KDColorWhite)
+  m_backgroundColor(Palette::ListCellBackground)
 {
 }
 

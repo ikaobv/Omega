@@ -24,6 +24,7 @@ void pullData();
 bool isPlugged();
 bool isCharging();
 Ion::Battery::Charge getLevel();
+Ion::Battery::Percentage getPercentage();
 Result common_ptmsysmSetInfoLedPattern(RGBLedPattern pattern);
 
 }
