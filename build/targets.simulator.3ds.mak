@@ -1,7 +1,7 @@
 
 # Shown in the Homebrew Launcher and the HOME menu. Increase the version for
 # each build given for testing.
-N3DS_TEST_VERSION ?= 0.25
+N3DS_TEST_VERSION ?= 0.24
 # Shown in the title of the home of the application. The dependency compiles it
 # again when the version changes.
 $(BUILD_DIR)/apps/title_bar_view.o: SFLAGS += -DAPPS_HOME_TITLE_VERSION='"$(N3DS_TEST_VERSION)"'
