@@ -2,7 +2,9 @@
 #define SEQUENCE_CURVE_PARAMETER_CONTROLLER_H
 
 #include "../../shared/function_curve_parameter_controller.h"
+#include "cobweb_controller.h"
 #include "go_to_parameter_controller.h"
+#include "limit_controller.h"
 
 namespace Sequence {
 
@@ -17,10 +19,17 @@ public:
   HighlightCell * reusableCell(int index) override;
   int reusableCellCount() const override;
 private:
-  constexpr static int k_totalNumberOfCells = 2;
+  constexpr static int k_totalNumberOfCells = 4;
+  void push(ViewController * controller);
+  void showCobweb();
+  void showLimit();
   GoToParameterController * goToParameterController() override;
+  CobwebController m_cobwebController;
   GoToParameterController m_goToParameterController;
+  LimitController m_limitController;
   MessageTableCell m_sumCell;
+  MessageTableCellWithChevron m_cobwebCell;
+  MessageTableCellWithChevron m_limitCell;
   GraphController * m_graphController;
 };
 

@@ -2,6 +2,7 @@ apps += Regression::App
 app_headers += apps/regression/app.h
 
 app_regression_test_src += $(addprefix apps/regression/,\
+  formula.cpp \
   linear_model_helper.cpp \
   regression_context.cpp \
   store.cpp \
@@ -26,12 +27,14 @@ app_regression_src = $(addprefix apps/regression/,\
   banner_view.cpp \
   calculation_controller.cpp \
   column_title_cell.cpp \
+  comparison_controller.cpp \
   even_odd_double_buffer_text_cell_with_separator.cpp \
   graph_controller.cpp \
   graph_options_controller.cpp \
   graph_view.cpp \
   go_to_parameter_controller.cpp \
   regression_controller.cpp \
+  residual_controller.cpp \
   store_controller.cpp \
   store_parameter_controller.cpp \
 )

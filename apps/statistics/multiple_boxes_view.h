@@ -14,7 +14,7 @@ class BoxController;
 
 class MultipleBoxesView : public MultipleDataView {
 public:
-  MultipleBoxesView(Store * store, BoxView::Quantile * selectedQuantile);
+  MultipleBoxesView(Store * store, int * selectedValue);
   // MultipleDataView
   int seriesOfSubviewAtIndex(int index) override;
   BoxBannerView * bannerView() override { return &m_bannerView; }

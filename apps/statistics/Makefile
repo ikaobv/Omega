@@ -14,6 +14,7 @@ app_statistics_src = $(addprefix apps/statistics/,\
   box_view.cpp \
   calculation_controller.cpp \
   calculation_selectable_table_view.cpp \
+  cumulative_controller.cpp \
   histogram_banner_view.cpp \
   histogram_controller.cpp \
   histogram_parameter_controller.cpp \

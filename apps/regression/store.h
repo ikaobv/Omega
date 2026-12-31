@@ -60,6 +60,8 @@ public:
   void updateCoefficients(int series, Poincare::Context * globalContext);
   double * coefficientsForSeries(int series, Poincare::Context * globalContext);
   double determinationCoefficientForSeries(int series, Poincare::Context * globalContext); // R2
+  // Undefined if there are less points than coefficients. The model of the series doesn't change.
+  double determinationCoefficientWithModel(int series, Model::Type model, Poincare::Context * globalContext);
   double doubleCastedNumberOfPairsOfSeries(int series) const;
   double squaredOffsettedValueSumOfColumn(int series, int i, bool lnOfSeries = false, double offset = 0) const;
   double squaredValueSumOfColumn(int series, int i, bool lnOfSeries = false) const;

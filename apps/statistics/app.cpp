@@ -32,7 +32,7 @@ App::Snapshot::Snapshot() :
   m_selectedHistogramSeriesIndex(-1),
   m_selectedHistogramBarIndex(0),
   m_selectedBoxSeriesIndex(-1),
-  m_selectedBoxQuantile(BoxView::Quantile::Min)
+  m_selectedBoxValue(0)
 {
 }
 
@@ -46,7 +46,7 @@ void App::Snapshot::reset() {
   m_barVersion = 0;
   m_rangeVersion = 0;
   m_selectedHistogramBarIndex = 0;
-  m_selectedBoxQuantile = BoxView::Quantile::Min;
+  m_selectedBoxValue = 0;
   setActiveTab(0);
 }
 
@@ -73,9 +73,13 @@ App::App(Snapshot * snapshot, Poincare::Context * parentContext) :
   m_calculationController(&m_calculationAlternateEmptyViewController, &m_calculationHeader, snapshot->store()),
   m_calculationAlternateEmptyViewController(&m_calculationHeader, &m_calculationController, &m_calculationController),
   m_calculationHeader(&m_tabViewController, &m_calculationAlternateEmptyViewController, &m_calculationController),
-  m_boxController(&m_boxAlternateEmptyViewController, &m_boxHeader, snapshot->store(), snapshot->selectedBoxQuantile(), snapshot->selectedBoxSeriesIndex()),
+  m_boxController(&m_boxAlternateEmptyViewController, &m_boxHeader, snapshot->store(), snapshot->selectedBoxValue(), snapshot->selectedBoxSeriesIndex()),
   m_boxAlternateEmptyViewController(&m_boxHeader, &m_boxController, &m_boxController),
   m_boxHeader(&m_tabViewController, &m_boxAlternateEmptyViewController, &m_boxController),
+  m_cumulativeController(&m_cumulativeAlternateEmptyViewController, &m_cumulativeHeader, snapshot->store()),
+  m_cumulativeAlternateEmptyViewController(&m_cumulativeHeader, &m_cumulativeController, &m_cumulativeController),
+  m_cumulativeHeader(&m_cumulativeStackViewController, &m_cumulativeAlternateEmptyViewController, &m_cumulativeController),
+  m_cumulativeStackViewController(&m_tabViewController, &m_cumulativeHeader),
   m_histogramController(&m_histogramAlternateEmptyViewController, this, &m_histogramHeader, snapshot->store(), snapshot->storeVersion(), snapshot->barVersion(), snapshot->rangeVersion(), snapshot->selectedHistogramBarIndex(), snapshot->selectedHistogramSeriesIndex()),
   m_histogramAlternateEmptyViewController(&m_histogramHeader, &m_histogramController, &m_histogramController),
   m_histogramHeader(&m_histogramStackViewController, &m_histogramAlternateEmptyViewController, &m_histogramController),
@@ -83,7 +87,7 @@ App::App(Snapshot * snapshot, Poincare::Context * parentContext) :
   m_storeController(&m_storeHeader, this, snapshot->store(), &m_storeHeader, parentContext),
   m_storeHeader(&m_storeStackViewController, &m_storeController, &m_storeController),
   m_storeStackViewController(&m_tabViewController, &m_storeHeader),
-  m_tabViewController(&m_modalViewController, snapshot, &m_storeStackViewController, &m_histogramStackViewController, &m_boxHeader, &m_calculationHeader)
+  m_tabViewController(&m_modalViewController, snapshot, &m_storeStackViewController, &m_histogramStackViewController, &m_boxHeader, &m_cumulativeStackViewController, &m_calculationHeader)
 {
 }
 

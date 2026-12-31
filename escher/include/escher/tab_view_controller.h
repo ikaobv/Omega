@@ -7,7 +7,7 @@
 
 class TabViewController : public ViewController {
 public:
-  TabViewController(Responder * parentResponder, TabViewDataSource * dataSource, ViewController * one, ViewController * two, ViewController * three, ViewController * four = nullptr);
+  TabViewController(Responder * parentResponder, TabViewDataSource * dataSource, ViewController * one, ViewController * two, ViewController * three, ViewController * four = nullptr, ViewController * five = nullptr);
   View * view() override;
   int activeTab() const;
   void setSelectedTab(int8_t index);
@@ -44,7 +44,7 @@ private:
 
   ContentView m_view;
 
-  static constexpr uint8_t k_maxNumberOfChildren = 4;
+  static constexpr uint8_t k_maxNumberOfChildren = 5;
   ViewController * m_children[k_maxNumberOfChildren];
   uint8_t m_numberOfChildren;
   TabViewDataSource * m_dataSource;

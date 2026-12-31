@@ -1,7 +1,10 @@
 #include "graph_options_controller.h"
 #include "app.h"
 #include "graph_controller.h"
+#include "formula.h"
 #include "regression_controller.h"
+#include <apps/apps_container.h>
+#include <apps/shared/continuous_function.h>
 #include <assert.h>
 
 using namespace Shared;
@@ -13,6 +16,8 @@ GraphOptionsController::GraphOptionsController(Responder * parentResponder, Inpu
   m_changeRegressionCell(I18n::Message::Regression),
   m_selectableTableView(this),
   m_goToParameterController(this, inputEventHandlerDelegate, store, cursor, graphController),
+  m_residualController(store),
+  m_comparisonController(store),
   m_store(store),
   m_graphController(graphController)
 {
@@ -39,19 +44,62 @@ void GraphOptionsController::viewWillAppear() {
 
 bool GraphOptionsController::handleEvent(Ion::Events::Event event) {
   if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
-    if (selectedRow() == numberOfRows() -1) {
-      RegressionController * regressionController = App::app()->regressionController();
-      regressionController->setSeries(m_graphController->selectedSeriesIndex());
-      StackViewController * stack = static_cast<StackViewController *>(parentResponder());
-      stack->push(regressionController);
-    } else {
-      m_goToParameterController.setXPrediction(selectedRow() == 0);
-      StackViewController * stack = (StackViewController *)parentResponder();
-      stack->push(&m_goToParameterController);
+    StackViewController * stack = static_cast<StackViewController *>(parentResponder());
+    int series = m_graphController->selectedSeriesIndex();
+    Poincare::Context * context = AppsContainer::sharedAppsContainer()->globalContext();
+    Row row = static_cast<Row>(selectedRow());
+    switch (row) {
+      case Row::Regression:
+      {
+        RegressionController * regressionController = App::app()->regressionController();
+        regressionController->setSeries(series);
+        stack->push(regressionController);
+        break;
+      }
+      case Row::Residuals:
+        if (!m_residualController.setSeries(series, context)) {
+          Container::activeApp()->displayWarning(I18n::Message::DataNotSuitableForRegression);
+          break;
+        }
+        stack->push(&m_residualController);
+        break;
+      case Row::CopyToGraph:
+        if (event != Ion::Events::Right) {
+          copyToGraph();
+        }
+        break;
+      case Row::Comparison:
+        m_comparisonController.setSeries(series, context);
+        stack->push(&m_comparisonController);
+        break;
+      default:
+        m_goToParameterController.setXPrediction(row == Row::XPrediction);
+        stack->push(&m_goToParameterController);
     }
     return true;
   }
   return false;
+}
+
+void GraphOptionsController::copyToGraph() {
+  int series = m_graphController->selectedSeriesIndex();
+  Poincare::Context * context = AppsContainer::sharedAppsContainer()->globalContext();
+  char formula[TextField::maxBufferSize()];
+  if (!RegressionFormula(m_store->seriesRegressionType(series), m_store->coefficientsForSeries(series, context), formula, sizeof(formula))) {
+    Container::activeApp()->displayWarning(I18n::Message::DataNotSuitableForRegression);
+    return;
+  }
+  /* The storage displays its own message when it's full. */
+  Ion::Storage::Record::ErrorStatus error;
+  ContinuousFunction function = ContinuousFunction::NewModel(&error);
+  if (error != Ion::Storage::Record::ErrorStatus::None) {
+    return;
+  }
+  if (function.setContent(formula, context) != Ion::Storage::Record::ErrorStatus::None) {
+    function.destroy();
+    return;
+  }
+  Container::activeApp()->displayWarning(I18n::Message::CopiedToGraph1, I18n::Message::CopiedToGraph2);
 }
 
 int GraphOptionsController::numberOfRows() const {
@@ -119,7 +167,7 @@ void GraphOptionsController::willDisplayCellForIndex(HighlightCell * cell, int i
   }
   assert(index >=0 && index < k_numberOfParameterCells);
   MessageTableCellWithChevron * myCell = (MessageTableCellWithChevron *)cell;
-  I18n::Message titles[k_numberOfParameterCells] = {I18n::Message::XPrediction, I18n::Message::YPrediction};
+  I18n::Message titles[k_numberOfParameterCells] = {I18n::Message::XPrediction, I18n::Message::YPrediction, I18n::Message::ResidualPlot, I18n::Message::CopyToGraph, I18n::Message::CompareModels};
   myCell->setMessage(titles[index]);
 }
 

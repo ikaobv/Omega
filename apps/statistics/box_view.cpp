@@ -7,48 +7,35 @@ using namespace Shared;
 
 namespace Statistics {
 
-BoxView::BoxView(Store * store, int series, Shared::BannerView * bannerView, Quantile * selectedQuantile, KDColor color, KDColor lightColor) :
+BoxView::BoxView(Store * store, int series, Shared::BannerView * bannerView, int * selectedValue, KDColor color, KDColor lightColor) :
   CurveView(&m_boxRange, nullptr, bannerView, nullptr),
   m_store(store),
   m_boxRange(BoxRange(store)),
   m_series(series),
-  m_selectedQuantile(selectedQuantile),
+  m_selectedValue(selectedValue),
   m_selectedHistogramColor(color),
   m_selectedHistogramLightColor(lightColor)
 {
 }
 
-bool BoxView::selectQuantile(int selectedQuantile) {
-  if (selectedQuantile < 0 || selectedQuantile > 4) {
+bool BoxView::selectValue(int selectedValue) {
+  Store::BoxSummary summary;
+  m_store->boxSummary(m_series, &summary);
+  if (selectedValue < 0 || selectedValue >= summary.numberOfValues()) {
     return false;
   }
-  if ((int)*m_selectedQuantile != selectedQuantile) {
-    reloadQuantile();
-    *m_selectedQuantile = (Quantile)selectedQuantile;
-    reloadQuantile();
+  if (*m_selectedValue != selectedValue) {
+    *m_selectedValue = selectedValue;
+    reload();
   }
   return true;
-}
-
-void BoxView::reloadQuantile() {
-  CurveView::reload();
-  KDCoordinate minY = boxLowerBoundPixel();
-  KDCoordinate maxY = boxUpperBoundPixel();
-  CalculPointer calculationMethods[5] = {&Store::minValue, &Store::firstQuartile, &Store::median, &Store::thirdQuartile, &Store::maxValue};
-  double calculation = (m_store->*calculationMethods[(int)*m_selectedQuantile])(m_series);
-  KDCoordinate minX = std::round(floatToPixel(Axis::Horizontal, calculation));
-  KDRect dirtyRect = KDRect(minX, minY, k_quantileBarWidth, maxY - minY);
-  markRectAsDirty(dirtyRect);
 }
 
 void BoxView::reload() {
   CurveView::reload();
   KDCoordinate minY = boxLowerBoundPixel();
-  KDCoordinate maxY = boxUpperBoundPixel();
-  KDCoordinate minX = std::round(floatToPixel(Axis::Horizontal, m_store->minValue(m_series)));
-  KDCoordinate maxX = std::round(floatToPixel(Axis::Horizontal, m_store->maxValue(m_series)));
-  KDRect dirtyRect = KDRect(minX, minY, maxX - minX + k_quantileBarWidth, maxY - minY);
-  markRectAsDirty(dirtyRect);
+  // The outliers are wider than their pixel
+  markRectAsDirty(KDRect(0, minY, bounds().width(), boxUpperBoundPixel() - minY));
 }
 
 void BoxView::drawRect(KDContext * ctx, KDRect rect) const {
@@ -58,10 +45,12 @@ void BoxView::drawRect(KDContext * ctx, KDRect rect) const {
   KDCoordinate upBoundPixel = boxUpperBoundPixel();
   float lowBound = pixelToFloat(Axis::Vertical, upBoundPixel);
   float upBound = pixelToFloat(Axis::Vertical, lowBoundPixel);
-  double minVal = m_store->minValue(m_series);
-  double firstQuart = m_store->firstQuartile(m_series);
-  double thirdQuart = m_store->thirdQuartile(m_series);
-  double maxVal = m_store->maxValue(m_series);
+  Store::BoxSummary summary;
+  m_store->boxSummary(m_series, &summary);
+  double minVal = summary.fiveNumbers(0);
+  double firstQuart = summary.fiveNumbers(1);
+  double thirdQuart = summary.fiveNumbers(3);
+  double maxVal = summary.fiveNumbers(4);
 
   KDColor boxColor = isMainViewSelected() ? m_selectedHistogramLightColor : Palette::StatisticsNotSelected;
   // Draw the main box
@@ -76,17 +65,26 @@ void BoxView::drawRect(KDContext * ctx, KDRect rect) const {
   drawHorizontalOrVerticalSegment(ctx, rect, Axis::Horizontal, segmentOrd, minVal, firstQuart, horizontalColor);
   drawHorizontalOrVerticalSegment(ctx, rect, Axis::Horizontal, segmentOrd, thirdQuart, maxVal, horizontalColor);
 
-  double calculations[5] = {minVal, firstQuart, m_store->median(m_series), thirdQuart, maxVal};
   /* We then draw all the vertical lines of the box and then recolor the
    * the selected quantile (if there is one). As two quantiles can have the same
    * value, we cannot choose line colors and then color only once the vertical
    * lines. This solution could hide the highlighted line by coloring the next
    * quantile if it has the same value. */
   for (int k = 0; k < 5; k++) {
-    drawHorizontalOrVerticalSegment(ctx, rect, Axis::Vertical, calculations[k], lowBound, upBound, Palette::StatisticsBoxVerticalLine, k_quantileBarWidth);
+    drawHorizontalOrVerticalSegment(ctx, rect, Axis::Vertical, summary.fiveNumbers(k), lowBound, upBound, Palette::StatisticsBoxVerticalLine, k_quantileBarWidth);
   }
-  if (isMainViewSelected()) {
-    drawHorizontalOrVerticalSegment(ctx, rect, Axis::Vertical, calculations[(int)*m_selectedQuantile], lowBound, upBound, Palette::StatisticsBox, k_quantileBarWidth);
+  for (int k = 0; k < summary.numberOfValues(); k++) {
+    if (summary.isOutlier(k)) {
+      drawDot(ctx, rect, summary.values[k], segmentOrd, horizontalColor, Size::Small);
+    }
+  }
+  int selected = *m_selectedValue;
+  if (isMainViewSelected() && selected >= 0 && selected < summary.numberOfValues()) {
+    if (summary.isOutlier(selected)) {
+      drawDot(ctx, rect, summary.values[selected], segmentOrd, Palette::StatisticsBox, Size::Large);
+    } else {
+      drawHorizontalOrVerticalSegment(ctx, rect, Axis::Vertical, summary.values[selected], lowBound, upBound, Palette::StatisticsBox, k_quantileBarWidth);
+    }
   }
 }
 

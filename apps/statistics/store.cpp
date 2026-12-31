@@ -2,6 +2,7 @@
 #include <apps/global_preferences.h>
 #include <assert.h>
 #include <float.h>
+#include <algorithm>
 #include <cmath>
 #include <string.h>
 #include <ion.h>
@@ -177,6 +178,94 @@ double Store::sampleStandardDeviation(int series) const {
   double n = sumOfOccurrences(series);
   double s = std::sqrt(n/(n-1.0));
   return s*standardDeviation(series);
+}
+
+double Store::sampleVariance(int series) const {
+  double n = sumOfOccurrences(series);
+  return variance(series) * (n / (n - 1.0));
+}
+
+int Store::distinctValues(int series, double * values, double * frequencies) const {
+  int result = 0;
+  int numberOfPairs = numberOfPairsOfSeries(series);
+  for (int k = 0; k < numberOfPairs; k++) {
+    double value = m_data[series][0][k];
+    double frequency = m_data[series][1][k];
+    if (!(frequency > 0.0)) {
+      continue;
+    }
+    int i = 0;
+    while (i < result && values[i] < value) {
+      i++;
+    }
+    if (i < result && values[i] == value) {
+      frequencies[i] += frequency;
+      continue;
+    }
+    for (int j = result; j > i; j--) {
+      values[j] = values[j - 1];
+      frequencies[j] = frequencies[j - 1];
+    }
+    values[i] = value;
+    frequencies[i] = frequency;
+    result++;
+  }
+  return result;
+}
+
+int Store::modes(int series, double * modes, double * frequency) const {
+  double frequencies[k_maxNumberOfPairs];
+  int numberOfValues = distinctValues(series, modes, frequencies);
+  double maximum = 0.0;
+  for (int i = 0; i < numberOfValues; i++) {
+    maximum = std::max(maximum, frequencies[i]);
+  }
+  int result = 0;
+  for (int i = 0; i < numberOfValues; i++) {
+    // Sums of decimal frequencies are not exact
+    if (frequencies[i] >= maximum * (1.0 - 1e-12)) {
+      modes[result++] = modes[i];
+    }
+  }
+  if (result == numberOfValues && numberOfValues > 1) {
+    result = 0;
+  }
+  if (frequency != nullptr) {
+    *frequency = result == 0 ? NAN : maximum;
+  }
+  return result;
+}
+
+void Store::boxSummary(int series, BoxSummary * summary) const {
+  double values[k_maxNumberOfPairs];
+  double frequencies[k_maxNumberOfPairs];
+  int numberOfValues = distinctValues(series, values, frequencies);
+  assert(numberOfValues > 0);
+  double q1 = firstQuartile(series);
+  double q3 = thirdQuartile(series);
+  double reach = 1.5 * (q3 - q1);
+  int first = 0;
+  while (first < numberOfValues - 1 && values[first] < q1 - reach) {
+    first++;
+  }
+  int last = numberOfValues - 1;
+  while (last > first && values[last] > q3 + reach) {
+    last--;
+  }
+  int n = 0;
+  for (int i = 0; i < first; i++) {
+    summary->values[n++] = values[i];
+  }
+  summary->numberOfLowOutliers = first;
+  summary->values[n++] = values[first];
+  summary->values[n++] = q1;
+  summary->values[n++] = median(series);
+  summary->values[n++] = q3;
+  summary->values[n++] = values[last];
+  for (int i = last + 1; i < numberOfValues; i++) {
+    summary->values[n++] = values[i];
+  }
+  summary->numberOfHighOutliers = numberOfValues - 1 - last;
 }
 
 /* Below is the equivalence between quartiles and cumulated population, for the
